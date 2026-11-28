@@ -7,6 +7,7 @@ const chips = {
   info: 'bg-info-soft text-info-ink',
   warn: 'bg-warn-soft text-warn-ink',
   ok: 'bg-ok-soft text-ok-ink',
+  err: 'bg-err-soft text-err-ink',
 } as const
 
 type StatCardProps = {
