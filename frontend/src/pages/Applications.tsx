@@ -22,6 +22,7 @@ const initialFilters: ApplicationFilters = { search: '', status: '' }
 const NETWORK_TEXT = 'Could not reach the server. Check that the backend is running, then try again.'
 const GONE_TEXT = 'This application no longer exists.'
 const DELETED_TEXT = 'Application deleted.'
+const UNDONE_TEXT = 'Status change undone.'
 
 type Loaded = {
   requestKey: string
@@ -283,6 +284,42 @@ export default function Applications() {
     }
   }
 
+  async function handleUndo(eventId: number): Promise<boolean> {
+    if (selectedId === null || busyRef.current) return false
+    const id = selectedId
+    const key = detailKey
+    busyRef.current = true
+    setBusy('undo')
+    setActionError(null)
+    setNotice(null)
+    try {
+      const updated = await api.post<ApplicationDetail>(`/application-events/${eventId}/undo`)
+      setDetail({ requestKey: key, data: updated })
+      setLoaded((current) =>
+        current === null
+          ? current
+          : {
+              ...current,
+              items: current.items.map((item) => (item.id === id ? toSummary(updated) : item)),
+            },
+      )
+      setVersion((value) => value + 1)
+      setReloadKey((value) => value + 1)
+      setNotice({ message: UNDONE_TEXT, tone: 'ok' })
+      return true
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404 && error.detail === 'Application not found') {
+        handleGone()
+        return false
+      }
+      setActionError(errorText(error, 'Could not undo this status change.'))
+      return false
+    } finally {
+      busyRef.current = false
+      setBusy(null)
+    }
+  }
+
   function renderList() {
     if (listError !== null) {
       return (
@@ -321,6 +358,7 @@ export default function Applications() {
           error={null}
           onSave={handleSave}
           onDelete={handleDelete}
+          onUndo={handleUndo}
         />
       )
     }
@@ -346,6 +384,7 @@ export default function Applications() {
         error={actionError}
         onSave={handleSave}
         onDelete={handleDelete}
+        onUndo={handleUndo}
       />
     )
   }

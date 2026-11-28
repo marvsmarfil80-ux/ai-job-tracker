@@ -31,6 +31,8 @@ export type ApplicationEvent = {
   from_status: ApplicationStatus | null
   to_status: ApplicationStatus
   changed_at: string
+  source: 'manual' | 'email' | 'undo'
+  email_id: number | null
 }
 
 export type ApplicationDetail = ApplicationOut & {
@@ -85,4 +87,17 @@ export function applicationStatusTone(status: string): Tone {
 
 export function canDelete(detail: ApplicationDetail): boolean {
   return detail.status === 'applied' && detail.events.length === 1
+}
+
+export function undoableEventId(detail: ApplicationDetail): number | null {
+  let latest: ApplicationEvent | null = null
+  let latestTime = 0
+  for (const event of detail.events) {
+    const time = Date.parse(event.changed_at)
+    if (latest === null || time > latestTime || (time === latestTime && event.id > latest.id)) {
+      latest = event
+      latestTime = time
+    }
+  }
+  return latest !== null && latest.source === 'email' ? latest.id : null
 }

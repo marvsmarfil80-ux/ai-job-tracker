@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, CircleAlert, ExternalLink, Pencil } from 'lucide-react'
+import { Check, CircleAlert, ExternalLink, Pencil, RotateCcw } from 'lucide-react'
 import type { ApplicationChanges, ApplicationDetail, ApplicationStatus } from '../lib/applications'
 import {
   HISTORY_TEXT,
@@ -7,6 +7,7 @@ import {
   applicationStatusLabel,
   applicationStatusTone,
   canDelete,
+  undoableEventId,
 } from '../lib/applications'
 import { sourceLabel } from '../lib/sources'
 import { formatDateTime } from '../lib/time'
@@ -15,7 +16,7 @@ import EmptyState from './EmptyState'
 import StatusMenu from './StatusMenu'
 import SkeletonBlock from './SkeletonBlock'
 
-export type DetailBusy = 'status' | 'notes' | 'delete'
+export type DetailBusy = 'status' | 'notes' | 'delete' | 'undo'
 
 type ApplicationDetailPanelProps = {
   detail: ApplicationDetail | null
@@ -24,6 +25,7 @@ type ApplicationDetailPanelProps = {
   error: string | null
   onSave: (changes: ApplicationChanges) => Promise<boolean>
   onDelete: () => Promise<boolean>
+  onUndo: (eventId: number) => Promise<boolean>
 }
 
 type DetailBodyProps = Omit<ApplicationDetailPanelProps, 'detail'> & {
@@ -44,16 +46,18 @@ const confirmButton =
 
 const sectionLabel = 'text-xs font-semibold uppercase tracking-widest text-ink-muted'
 
-function DetailBody({ detail, busy, disabled, error, onSave, onDelete }: DetailBodyProps) {
+function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }: DetailBodyProps) {
   const [draftStatus, setDraftStatus] = useState<ApplicationStatus>(detail.status)
   const [editingNotes, setEditingNotes] = useState(false)
   const [draftNotes, setDraftNotes] = useState(detail.notes ?? '')
   const [confirming, setConfirming] = useState(false)
+  const [confirmingUndo, setConfirmingUndo] = useState(false)
 
   const statusChanged = draftStatus !== detail.status
   const trimmedNotes = draftNotes.trim()
   const notesChanged = trimmedNotes !== (detail.notes ?? '')
   const deletable = canDelete(detail)
+  const undoEventId = undoableEventId(detail)
   const history = [...detail.events].reverse()
   const notesId = `application-notes-${detail.id}`
   const notesHeadingId = `application-notes-heading-${detail.id}`
@@ -76,6 +80,12 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete }: DetailB
   async function handleDelete() {
     const ok = await onDelete()
     if (!ok) setConfirming(false)
+  }
+
+  async function handleUndo() {
+    if (undoEventId === null) return
+    const ok = await onUndo(undoEventId)
+    if (!ok) setConfirmingUndo(false)
   }
 
   return (
@@ -157,6 +167,41 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete }: DetailB
             )}
           </div>
         )}
+        {undoEventId !== null && !statusChanged && (
+          <div className="mt-3 rounded-lg bg-info-soft px-4 py-3">
+            {confirmingUndo ? (
+              <div className="flex flex-wrap items-center gap-3">
+                <p className="text-sm text-info-ink">Undo this status change from email?</p>
+                <div className="ml-auto flex items-center gap-2">
+                  <button type="button" onClick={handleUndo} disabled={disabled} className={primaryButton}>
+                    {busy === 'undo' ? 'Undoing...' : 'Undo'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingUndo(false)}
+                    disabled={disabled}
+                    className={outlineButton}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-3">
+                <p className="text-sm text-info-ink">The latest status change came from an email.</p>
+                <button
+                  type="button"
+                  onClick={() => setConfirmingUndo(true)}
+                  disabled={disabled || editingNotes}
+                  className={`ml-auto ${outlineButton}`}
+                >
+                  <RotateCcw size={14} aria-hidden="true" />
+                  Undo
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="mt-6">
@@ -171,7 +216,14 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete }: DetailB
                 <Check size={14} />
               </span>
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-ink">{applicationStatusLabel(event.to_status)}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-sm font-semibold text-ink">{applicationStatusLabel(event.to_status)}</p>
+                  {event.source !== 'manual' && (
+                    <StatusBadge tone={event.source === 'email' ? 'info' : 'idle'}>
+                      {event.source === 'email' ? 'By email' : 'Undo'}
+                    </StatusBadge>
+                  )}
+                </div>
                 <p className="text-xs text-ink-subtle">
                   {event.from_status === null
                     ? 'Created'

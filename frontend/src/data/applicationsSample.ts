@@ -15,7 +15,7 @@ export const sampleApplications: ApplicationDetail[] = [
       source: 'weworkremotely',
     },
     events: [
-      { id: 5018, from_status: null, to_status: 'applied', changed_at: '2026-11-25T02:30:00Z' },
+      { id: 5018, from_status: null, to_status: 'applied', changed_at: '2026-11-25T02:30:00Z', source: 'manual', email_id: null },
     ],
   },
   {
@@ -32,8 +32,8 @@ export const sampleApplications: ApplicationDetail[] = [
       source: 'remoteok',
     },
     events: [
-      { id: 5014, from_status: null, to_status: 'applied', changed_at: '2026-11-24T05:10:00Z' },
-      { id: 5015, from_status: 'applied', to_status: 'under_review', changed_at: '2026-11-25T08:00:00Z' },
+      { id: 5014, from_status: null, to_status: 'applied', changed_at: '2026-11-24T05:10:00Z', source: 'manual', email_id: null },
+      { id: 5015, from_status: 'applied', to_status: 'under_review', changed_at: '2026-11-25T08:00:00Z', source: 'manual', email_id: null },
     ],
   },
   {
@@ -50,8 +50,8 @@ export const sampleApplications: ApplicationDetail[] = [
       source: 'remotive',
     },
     events: [
-      { id: 5012, from_status: null, to_status: 'applied', changed_at: '2026-11-22T01:45:00Z' },
-      { id: 5013, from_status: 'applied', to_status: 'assessment', changed_at: '2026-11-24T03:30:00Z' },
+      { id: 5012, from_status: null, to_status: 'applied', changed_at: '2026-11-22T01:45:00Z', source: 'manual', email_id: null },
+      { id: 5013, from_status: 'applied', to_status: 'assessment', changed_at: '2026-11-24T03:30:00Z', source: 'manual', email_id: null },
     ],
   },
   {
@@ -68,9 +68,9 @@ export const sampleApplications: ApplicationDetail[] = [
       source: 'extension',
     },
     events: [
-      { id: 5001, from_status: null, to_status: 'applied', changed_at: '2026-11-19T01:00:00Z' },
-      { id: 5002, from_status: 'applied', to_status: 'under_review', changed_at: '2026-11-21T03:20:00Z' },
-      { id: 5003, from_status: 'under_review', to_status: 'interview', changed_at: '2026-11-24T06:45:00Z' },
+      { id: 5001, from_status: null, to_status: 'applied', changed_at: '2026-11-19T01:00:00Z', source: 'manual', email_id: null },
+      { id: 5002, from_status: 'applied', to_status: 'under_review', changed_at: '2026-11-21T03:20:00Z', source: 'manual', email_id: null },
+      { id: 5003, from_status: 'under_review', to_status: 'interview', changed_at: '2026-11-24T06:45:00Z', source: 'manual', email_id: null },
     ],
   },
   {
@@ -87,9 +87,9 @@ export const sampleApplications: ApplicationDetail[] = [
       source: 'linkedin_email',
     },
     events: [
-      { id: 5004, from_status: null, to_status: 'applied', changed_at: '2026-11-15T09:00:00Z' },
-      { id: 5005, from_status: 'applied', to_status: 'under_review', changed_at: '2026-11-17T02:00:00Z' },
-      { id: 5006, from_status: 'under_review', to_status: 'rejected', changed_at: '2026-11-20T04:15:00Z' },
+      { id: 5004, from_status: null, to_status: 'applied', changed_at: '2026-11-15T09:00:00Z', source: 'manual', email_id: null },
+      { id: 5005, from_status: 'applied', to_status: 'under_review', changed_at: '2026-11-17T02:00:00Z', source: 'manual', email_id: null },
+      { id: 5006, from_status: 'under_review', to_status: 'rejected', changed_at: '2026-11-20T04:15:00Z', source: 'manual', email_id: null },
     ],
   },
   {
@@ -106,9 +106,9 @@ export const sampleApplications: ApplicationDetail[] = [
       source: 'weworkremotely',
     },
     events: [
-      { id: 5007, from_status: null, to_status: 'applied', changed_at: '2026-11-10T03:00:00Z' },
-      { id: 5008, from_status: 'applied', to_status: 'interview', changed_at: '2026-11-14T06:00:00Z' },
-      { id: 5009, from_status: 'interview', to_status: 'offer', changed_at: '2026-11-21T07:30:00Z' },
+      { id: 5007, from_status: null, to_status: 'applied', changed_at: '2026-11-10T03:00:00Z', source: 'manual', email_id: null },
+      { id: 5008, from_status: 'applied', to_status: 'interview', changed_at: '2026-11-14T06:00:00Z', source: 'manual', email_id: null },
+      { id: 5009, from_status: 'interview', to_status: 'offer', changed_at: '2026-11-21T07:30:00Z', source: 'manual', email_id: null },
     ],
   },
   {
@@ -125,8 +125,8 @@ export const sampleApplications: ApplicationDetail[] = [
       source: 'manual',
     },
     events: [
-      { id: 5010, from_status: null, to_status: 'applied', changed_at: '2026-11-08T08:20:00Z' },
-      { id: 5011, from_status: 'applied', to_status: 'withdrawn', changed_at: '2026-11-12T01:10:00Z' },
+      { id: 5010, from_status: null, to_status: 'applied', changed_at: '2026-11-08T08:20:00Z', source: 'manual', email_id: null },
+      { id: 5011, from_status: 'applied', to_status: 'withdrawn', changed_at: '2026-11-12T01:10:00Z', source: 'manual', email_id: null },
     ],
   },
 ]
