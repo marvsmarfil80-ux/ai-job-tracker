@@ -1,5 +1,6 @@
 import { api } from './api'
 import type { Tone } from './hunt'
+import type { ApplicationList, ApplicationOut } from './applications'
 
 export type EmailKind = 'job_alert' | 'application'
 
@@ -241,4 +242,14 @@ export function addAllowedSender(sender: string, kind: EmailKind): Promise<Allow
 
 export function setAllowedSenderEnabled(id: number, enabled: boolean): Promise<AllowedSender> {
   return api.patch<AllowedSender>(`/allowed-senders/${id}`, { enabled })
+}
+
+export async function fetchLinkableApplications(): Promise<ApplicationOut[]> {
+  const items: ApplicationOut[] = []
+  for (let round = 0; round < 8; round += 1) {
+    const page = await api.get<ApplicationList>('/applications', { limit: 25, offset: items.length })
+    items.push(...page.items)
+    if (page.items.length === 0 || items.length >= page.total) break
+  }
+  return items
 }
