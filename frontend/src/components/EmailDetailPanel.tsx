@@ -1,28 +1,31 @@
-import { ChevronDown, CircleAlert, Link2, Unlink } from 'lucide-react'
+import { ChevronDown, Link2, Unlink } from 'lucide-react'
 import ChoiceMenu from './ChoiceMenu'
 import type { ChoiceOption } from './ChoiceMenu'
 import EmptyState from './EmptyState'
 import SkeletonBlock from './SkeletonBlock'
 import StatusBadge from './StatusBadge'
 import { applicationStatusLabel, applicationStatusTone } from '../lib/applications'
-import type { EmailOut } from '../lib/emails'
+import type { EmailOut, EmailStatus } from '../lib/emails'
 import {
   emailClassText,
   emailClassTone,
+  emailErrorText,
   emailKindLabel,
-  emailKindTone,
-  emailStatusLabel,
-  emailStatusTone,
+  emailStatusText,
+  parseSender,
 } from '../lib/emails'
+import type { Tone } from '../lib/hunt'
 import { formatDateTime } from '../lib/time'
 
 type EmailDetailPanelProps = {
   email: EmailOut | null
   applicationOptions: ChoiceOption[]
+  applicationsError: boolean
   busy: boolean
   disabled: boolean
   error: string | null
   onLink: (applicationId: number | null) => void
+  onRetryApplications: () => void
 }
 
 const outlineButton =
@@ -30,13 +33,27 @@ const outlineButton =
 
 const sectionLabel = 'text-xs font-semibold uppercase tracking-widest text-ink-muted'
 
+const chipClasses: Record<Tone, string> = {
+  ok: 'bg-ok-soft text-ok-ink',
+  warn: 'bg-warn-soft text-warn-ink',
+  err: 'bg-err-soft text-err-ink',
+  info: 'bg-info-soft text-info-ink',
+  idle: 'bg-idle-soft text-idle-ink',
+}
+
+const statusTextClasses: Record<EmailStatus, string> = {
+  processed: 'text-ok-ink',
+  unprocessed: 'text-warn-ink',
+  error: 'text-err-ink',
+}
+
 export function EmailDetailSkeleton() {
   return (
     <section aria-hidden="true" className="rounded-card border border-line bg-surface p-6 shadow-card">
       <SkeletonBlock className="h-3 w-24" />
       <SkeletonBlock className="mt-3 h-6 w-3/4" />
       <SkeletonBlock className="mt-2 h-4 w-1/2" />
-      <SkeletonBlock className="mt-4 h-5 w-40" />
+      <SkeletonBlock className="mt-4 h-4 w-40" />
       <SkeletonBlock className="mt-5 h-16 w-full" />
       <SkeletonBlock className="mt-5 h-12 w-full" />
     </section>
@@ -46,10 +63,12 @@ export function EmailDetailSkeleton() {
 export default function EmailDetailPanel({
   email,
   applicationOptions,
+  applicationsError,
   busy,
   disabled,
   error,
   onLink,
+  onRetryApplications,
 }: EmailDetailPanelProps) {
   if (email === null) {
     return (
@@ -59,8 +78,10 @@ export default function EmailDetailPanel({
     )
   }
 
+  const sender = parseSender(email.sender)
   const classText = emailClassText(email)
   const linked = email.application
+  const errorInfo = email.status === 'error' ? emailErrorText(email) : null
   const menuDisabled = disabled || applicationOptions.length === 0
 
   return (
@@ -69,35 +90,48 @@ export default function EmailDetailPanel({
       <h2 className="mt-1.5 break-words text-lg font-bold tracking-tight text-ink">
         {email.subject ?? 'No subject'}
       </h2>
-      <p className="mt-1 break-all text-sm text-ink-muted">{email.sender}</p>
-      <p className="mt-0.5 text-xs text-ink-subtle">Received {formatDateTime(email.received_at)}</p>
+      <p className="mt-1 break-words text-sm font-medium text-ink">{sender.name}</p>
+      {sender.address !== sender.name && (
+        <p className="break-all text-xs text-ink-muted">{sender.address}</p>
+      )}
+      <p className="mt-1 text-xs text-ink-subtle">Received {formatDateTime(email.received_at)}</p>
 
-      <div className="mt-4 flex flex-wrap items-center gap-1.5">
-        <StatusBadge tone={emailKindTone(email.kind)}>{emailKindLabel(email.kind)}</StatusBadge>
-        {classText !== null && <StatusBadge tone={emailClassTone(email.class)}>{classText}</StatusBadge>}
-        <StatusBadge tone={emailStatusTone(email.status)}>{emailStatusLabel(email.status)}</StatusBadge>
-      </div>
+      <p className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-ink-muted">
+        <span>{emailKindLabel(email.kind)}</span>
+        <span aria-hidden="true">·</span>
+        <span className={statusTextClasses[email.status] ?? 'text-ink-muted'}>{emailStatusText(email.status)}</span>
+        {classText !== null && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span className={`rounded-md px-1.5 py-0.5 text-xs font-medium ${chipClasses[emailClassTone(email.class)]}`}>
+              {classText}
+            </span>
+          </>
+        )}
+      </p>
 
-      {email.status === 'error' && (
-        <p className="mt-4 flex items-start gap-2 rounded-lg bg-err-soft px-4 py-3 text-sm text-err-ink">
-          <CircleAlert size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-          This email could not be processed.
-        </p>
+      {errorInfo !== null && (
+        <div className="mt-4 border-l-[3px] border-err-ink py-1 pl-3">
+          <p className="text-sm font-semibold text-err-ink">{errorInfo.title}</p>
+          <p className="mt-0.5 text-sm text-ink-muted">{errorInfo.detail}</p>
+        </div>
       )}
 
-      <div className="mt-5">
-        <h3 className={sectionLabel}>Snippet</h3>
-        <p className="mt-2 whitespace-pre-line break-words rounded-lg bg-sunken px-4 py-3 text-sm text-ink">
-          {email.snippet ?? 'No snippet.'}
-        </p>
-      </div>
+      {email.snippet && (
+        <div className="mt-5">
+          <h3 className={sectionLabel}>Snippet</h3>
+          <p className="mt-2 whitespace-pre-line break-words rounded-lg bg-sunken px-4 py-3 text-sm text-ink">
+            {email.snippet}
+          </p>
+        </div>
+      )}
 
       <div className="mt-5 border-t border-line pt-5">
-        <h3 className={sectionLabel}>Linked application</h3>
         {email.kind !== 'application' ? (
-          <p className="mt-2 text-sm text-ink-muted">Job alerts create jobs and are not linked to applications.</p>
+          <p className="text-sm text-ink-muted">Job alerts create jobs and are not linked to applications.</p>
         ) : (
           <>
+            <h3 className={sectionLabel}>Linked application</h3>
             {linked !== null ? (
               <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line px-4 py-3">
                 <div className="min-w-0">
@@ -116,30 +150,41 @@ export default function EmailDetailPanel({
             ) : (
               <p className="mt-2 text-sm text-ink-muted">Not linked to an application.</p>
             )}
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <ChoiceMenu
-                options={applicationOptions}
-                value={linked !== null ? String(linked.id) : ''}
-                disabled={menuDisabled}
-                menuLabel="Applications"
-                triggerClassName={outlineButton}
-                triggerContent={() => (
-                  <>
-                    {busy ? 'Saving...' : linked !== null ? 'Change application' : 'Link to application'}
-                    <ChevronDown size={14} aria-hidden="true" />
-                  </>
-                )}
-                onSelect={(value) => onLink(Number(value))}
-              />
-              {linked !== null && (
-                <button type="button" onClick={() => onLink(null)} disabled={disabled} className={outlineButton}>
-                  <Unlink size={14} aria-hidden="true" />
-                  Unlink
+            {applicationsError ? (
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <p className="text-sm text-err-ink">Could not load your applications.</p>
+                <button type="button" onClick={onRetryApplications} className={outlineButton}>
+                  Retry
                 </button>
-              )}
-            </div>
-            {applicationOptions.length === 0 && (
-              <p className="mt-2 text-xs text-ink-muted">There are no applications to link yet.</p>
+              </div>
+            ) : (
+              <>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <ChoiceMenu
+                    options={applicationOptions}
+                    value={linked !== null ? String(linked.id) : ''}
+                    disabled={menuDisabled}
+                    menuLabel="Applications"
+                    triggerClassName={outlineButton}
+                    triggerContent={() => (
+                      <>
+                        {busy ? 'Saving...' : linked !== null ? 'Change application' : 'Link to application'}
+                        <ChevronDown size={14} aria-hidden="true" />
+                      </>
+                    )}
+                    onSelect={(value) => onLink(Number(value))}
+                  />
+                  {linked !== null && (
+                    <button type="button" onClick={() => onLink(null)} disabled={disabled} className={outlineButton}>
+                      <Unlink size={14} aria-hidden="true" />
+                      Unlink
+                    </button>
+                  )}
+                </div>
+                {applicationOptions.length === 0 && (
+                  <p className="mt-2 text-xs text-ink-muted">There are no applications to link yet.</p>
+                )}
+              </>
             )}
             <p className="mt-2 text-xs text-ink-muted">Linking never changes the application status.</p>
           </>

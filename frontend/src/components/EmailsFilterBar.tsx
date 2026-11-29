@@ -53,7 +53,7 @@ export default function EmailsFilterBar({ filters, disabled, onChange, onClear }
     filters.kind !== '' || filters.status !== '' || filters.emailClass !== '' || filters.linked !== ''
 
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-card border border-line bg-surface p-4 shadow-card">
+    <div className="flex flex-wrap items-center gap-2">
       <FilterMenu
         name="Kind"
         allLabel="All"

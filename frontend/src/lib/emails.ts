@@ -253,3 +253,34 @@ export async function fetchLinkableApplications(): Promise<ApplicationOut[]> {
   }
   return items
 }
+
+export function parseSender(raw: string): { name: string; address: string } {
+  const trimmed = raw.trim()
+  const match = trimmed.match(/^(.*?)\s*<([^>]+)>$/)
+  if (match) {
+    const name = (match[1] ?? '').replace(/^"+|"+$/g, '').trim()
+    const address = (match[2] ?? '').trim()
+    return { name: name || address, address }
+  }
+  return { name: trimmed, address: trimmed }
+}
+
+export function emailStatusText(status: string): string {
+  if (status === 'processed') return 'Processed'
+  if (status === 'unprocessed') return 'Not processed yet'
+  if (status === 'error') return 'Failed'
+  return status
+}
+
+export function emailErrorText(email: EmailOut): { title: string; detail: string } {
+  if (email.kind === 'job_alert') {
+    return {
+      title: 'Could not read this job alert',
+      detail: 'The layout was not recognized, so no jobs were taken from it.',
+    }
+  }
+  return {
+    title: 'Could not classify this email',
+    detail: 'The AI did not return a valid answer, so this email was not classified.',
+  }
+}

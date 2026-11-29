@@ -99,6 +99,9 @@ export default function ApplicationEmails() {
   const [sendersError, setSendersError] = useState<string | null>(null)
   const [sendersReloadKey, setSendersReloadKey] = useState(0)
   const [applicationOptions, setApplicationOptions] = useState<ChoiceOption[]>([])
+  const [applicationsError, setApplicationsError] = useState(false)
+  const [applicationsReloadKey, setApplicationsReloadKey] = useState(0)
+  const [countsError, setCountsError] = useState(false)
   const [busy, setBusy] = useState<Busy | null>(null)
   const [busyId, setBusyId] = useState<number | null>(null)
   const [confirm, setConfirm] = useState<'process' | 'sync' | null>(null)
@@ -146,9 +149,15 @@ export default function ApplicationEmails() {
     async function loadCounts() {
       try {
         const data = await fetchEmailCounts()
-        if (!cancelled) setCounts(data)
+        if (!cancelled) {
+          setCounts(data)
+          setCountsError(false)
+        }
       } catch {
-        if (!cancelled) setCounts(null)
+        if (!cancelled) {
+          setCounts(null)
+          setCountsError(true)
+        }
       }
     }
 
@@ -187,9 +196,15 @@ export default function ApplicationEmails() {
     async function loadApplications() {
       try {
         const items = await fetchLinkableApplications()
-        if (!cancelled) setApplicationOptions(items.map(toOption))
+        if (!cancelled) {
+          setApplicationOptions(items.map(toOption))
+          setApplicationsError(false)
+        }
       } catch {
-        if (!cancelled) setApplicationOptions([])
+        if (!cancelled) {
+          setApplicationOptions([])
+          setApplicationsError(true)
+        }
       }
     }
 
@@ -198,7 +213,7 @@ export default function ApplicationEmails() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [applicationsReloadKey])
 
   const listError = loadError !== null && loadError.requestKey === requestKey ? loadError.message : null
   const items = loaded?.items ?? []
@@ -474,53 +489,68 @@ export default function ApplicationEmails() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        {counts === null ? (
-          [0, 1, 2].map((index) => (
-            <div key={index} className={`${cardClass} flex items-center gap-4 p-5`}>
-              <SkeletonBlock className="h-10 w-10 shrink-0" />
-              <div>
-                <SkeletonBlock className="h-4 w-28" />
-                <SkeletonBlock className="mt-2 h-8 w-12" />
+      {countsError ? (
+        <div className={`${cardClass} flex flex-wrap items-center justify-between gap-3 px-4 py-3`}>
+          <p className="text-sm text-ink-muted">Could not load the email counts.</p>
+          <button
+            type="button"
+            onClick={() => setReloadKey((value) => value + 1)}
+            className="h-9 rounded-lg px-3 text-sm font-medium text-accent-ink transition-colors duration-150 hover:bg-accent-soft"
+          >
+            Retry
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {counts === null ? (
+            [0, 1, 2].map((index) => (
+              <div key={index} className={`${cardClass} flex items-center gap-3 px-4 py-3`}>
+                <SkeletonBlock className="h-9 w-9 shrink-0" />
+                <div>
+                  <SkeletonBlock className="h-4 w-24" />
+                  <SkeletonBlock className="mt-1.5 h-6 w-10" />
+                </div>
               </div>
-            </div>
-          ))
-        ) : (
-          <>
-            <StatCard label="Unprocessed" value={counts.unprocessed} icon={Clock} tone="warn" />
-            <StatCard label="Errors" value={counts.errors} icon={CircleAlert} tone="err" />
-            <StatCard label="Unlinked application emails" value={counts.unlinked} icon={Unlink} tone="accent" />
-          </>
-        )}
-      </div>
-
-      <div className="mt-6">
-        <EmailsFilterBar
-          filters={filters}
-          disabled={busyActive}
-          onChange={handleFiltersChange}
-          onClear={handleClear}
-        />
-      </div>
+            ))
+          ) : (
+            <>
+              <StatCard compact label="Unprocessed" value={counts.unprocessed} icon={Clock} tone="warn" />
+              <StatCard compact label="Errors" value={counts.errors} icon={CircleAlert} tone="err" />
+              <StatCard compact label="Unlinked application emails" value={counts.unlinked} icon={Unlink} tone="accent" />
+            </>
+          )}
+        </div>
+      )}
 
       <div className="mt-6 grid items-start gap-6 min-[1050px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        {renderList()}
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-3">
+          <EmailsFilterBar
+            filters={filters}
+            disabled={busyActive}
+            onChange={handleFiltersChange}
+            onClear={handleClear}
+          />
+          {renderList()}
+        </div>
+        <div className="min-w-0 min-[1050px]:sticky min-[1050px]:top-6">
           {listStatus === 'skeleton' && listError === null ? (
             <EmailDetailSkeleton />
           ) : (
             <EmailDetailPanel
               email={selected}
               applicationOptions={applicationOptions}
+              applicationsError={applicationsError}
               busy={busy === 'link'}
               disabled={busyActive}
               error={detailError}
               onLink={handleLink}
+              onRetryApplications={() => setApplicationsReloadKey((value) => value + 1)}
             />
           )}
-          {renderSenders()}
         </div>
       </div>
+
+      <div className="mt-6">{renderSenders()}</div>
     </div>
   )
 }
