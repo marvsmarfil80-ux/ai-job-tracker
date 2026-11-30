@@ -133,7 +133,7 @@ export const settingSections: SettingSection[] = [
         kind: 'number',
         key: 'daily_score_cap',
         label: 'Daily scoring cap',
-        unit: 'per day',
+        unit: 'jobs',
         min: 1,
         max: 300,
         help: 'Maximum AI scoring calls per day. The count resets at 8:00 AM Manila time.',
@@ -142,7 +142,7 @@ export const settingSections: SettingSection[] = [
         kind: 'number',
         key: 'apply_threshold',
         label: 'Apply threshold',
-        unit: 'score',
+        unit: '',
         min: 1,
         max: 100,
         help: 'Scores at or above this get the Apply verdict. Must be higher than the maybe threshold.',
@@ -151,7 +151,7 @@ export const settingSections: SettingSection[] = [
         kind: 'number',
         key: 'maybe_threshold',
         label: 'Maybe threshold',
-        unit: 'score',
+        unit: '',
         min: 0,
         max: 99,
         help: 'Scores from this up to the apply threshold get Maybe. Lower scores are Skip.',
@@ -187,7 +187,7 @@ export const settingSections: SettingSection[] = [
         kind: 'toggle',
         key: 'scheduler_enabled',
         label: 'Scheduler',
-        help: 'Run hunts, scoring and email sync automatically.',
+        help: 'Runs hunts, scoring and email sync automatically.',
       },
       {
         kind: 'number',
@@ -211,7 +211,7 @@ export const settingSections: SettingSection[] = [
         kind: 'number',
         key: 'score_batch_limit',
         label: 'Batch size',
-        unit: 'per run',
+        unit: '',
         min: 1,
         max: 20,
         help: 'Maximum AI scoring calls per automatic run.',
@@ -227,7 +227,7 @@ export const settingSections: SettingSection[] = [
         kind: 'toggle',
         key: 'followup_reminders_enabled',
         label: 'Reminders',
-        help: 'Create a notification for overdue follow-ups. Works even when the scheduler is off.',
+        help: 'Notifies you about overdue follow-ups, even with the scheduler off.',
       },
     ],
   },
@@ -240,7 +240,7 @@ export const settingSections: SettingSection[] = [
         kind: 'toggle',
         key: 'email_auto_status_enabled',
         label: 'Auto-status updates',
-        help: 'Let an email change an application status automatically. When off, you only get a notification.',
+        help: 'Lets an email change an application status. Off means notification only.',
       },
       {
         kind: 'number',
@@ -255,7 +255,7 @@ export const settingSections: SettingSection[] = [
         kind: 'number',
         key: 'email_classify_daily_cap',
         label: 'Daily classify cap',
-        unit: 'per day',
+        unit: 'emails',
         min: 1,
         max: 100,
         help: 'Maximum AI email classifications per day, separate from the scoring cap. Resets at 8:00 AM Manila time.',
@@ -294,6 +294,35 @@ export const settingSections: SettingSection[] = [
 const numberFields: NumberField[] = settingSections
   .flatMap((section) => section.fields)
   .filter((field): field is NumberField => field.kind === 'number')
+
+export const numberOptions: Record<NumberKey, number[]> = {
+  daily_score_cap: [25, 50, 75, 100, 150, 200, 250, 300],
+  apply_threshold: [50, 55, 60, 65, 70, 75, 80, 85, 90, 95],
+  maybe_threshold: [20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80],
+  hunt_interval_hours: [1, 2, 3, 4, 6, 8, 12, 24],
+  score_interval_minutes: [5, 10, 15, 30, 45, 60, 90, 120, 180, 240],
+  score_batch_limit: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+  email_auto_status_min_confidence: [50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100],
+  email_classify_daily_cap: [10, 20, 30, 40, 50, 75, 100],
+  email_sync_lookback_days: [1, 3, 7, 14, 21, 30],
+  email_sync_timeout_seconds: [60, 120, 180, 300, 450, 600, 900],
+  email_sync_interval_minutes: [15, 30, 60, 120, 180, 240, 360, 720, 1440],
+}
+
+export function optionsFor(key: NumberKey, current: string): number[] {
+  const list = numberOptions[key]
+  const text = current.trim()
+  if (!/^\d+$/.test(text)) return list
+  const value = Number(text)
+  if (list.includes(value)) return list
+  return [...list, value].sort((a, b) => a - b)
+}
+
+export function optionLabel(field: NumberField, value: number): string {
+  if (field.unit === '') return String(value)
+  if (field.unit === '%') return `${value}%`
+  return `${value} ${field.unit}`
+}
 
 function isWholeNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value)
