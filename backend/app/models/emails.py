@@ -16,6 +16,9 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
 
+MATCH_REASONS = ("allowed_sender", "company", "keyword")
+_MATCH_REASONS_SQL = ", ".join(f"'{r}'" for r in MATCH_REASONS)
+
 
 class AllowedSender(Base):
     __tablename__ = "allowed_senders"
@@ -47,6 +50,10 @@ class Email(Base):
             "confidence IS NULL OR confidence BETWEEN 0 AND 100",
             name="confidence_valid",
         ),
+        CheckConstraint(
+            f"match_reason IS NULL OR match_reason IN ({_MATCH_REASONS_SQL})",
+            name="match_reason_valid",
+        ),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
@@ -69,3 +76,4 @@ class Email(Base):
         BigInteger, ForeignKey("applications.id", ondelete="SET NULL"), index=True
     )
     error: Mapped[str | None] = mapped_column(Text)
+    match_reason: Mapped[str | None] = mapped_column(Text)
