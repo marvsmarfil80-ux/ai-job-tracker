@@ -24,13 +24,13 @@ export default function SettingsSection({ section, draft, errors, disabled, onCh
   return (
     <section
       aria-labelledby={headingId}
-      className="rounded-card border border-line bg-surface px-5 pb-2 pt-4 shadow-card"
+      className="rounded-card border border-line bg-surface px-5 pb-2 pt-4 shadow-[0_1px_3px_rgb(15_23_42/0.08),0_1px_2px_rgb(15_23_42/0.04)]"
     >
       <div className="flex items-center gap-2.5 border-b border-line pb-3.5">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-ink">
           {icons[section.id]}
         </span>
-        <h2 id={headingId} className="text-[15px] font-semibold tracking-tight text-ink">
+        <h2 id={headingId} className="text-[15px] font-medium tracking-tight text-ink">
           {section.title}
         </h2>
       </div>

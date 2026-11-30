@@ -46,8 +46,8 @@ export default function SettingRow({ field, value, error, disabled, onChange }: 
             disabled={disabled}
             aria-invalid={error ? true : undefined}
             aria-describedby={describedBy}
-            className={`h-7 cursor-pointer appearance-none rounded-lg border bg-sunken pl-2.5 pr-7 text-xs font-semibold text-ink transition-colors duration-150 hover:border-line focus:border-focus disabled:cursor-not-allowed disabled:opacity-50 ${
-              error ? 'border-err-ink' : 'border-transparent'
+            className={`h-7 cursor-pointer appearance-none rounded-lg border bg-sunken pl-2.5 pr-7 text-xs font-normal text-ink transition-colors duration-150 hover:border-control focus:border-focus disabled:cursor-not-allowed disabled:opacity-50 ${
+              error ? 'border-err-ink' : 'border-line'
             }`}
           >
             {options.map((option) => (
@@ -71,7 +71,7 @@ export default function SettingRow({ field, value, error, disabled, onChange }: 
     return (
       <div className="flex min-h-9 items-center justify-between gap-4">
         <div className="min-w-0">
-          <label htmlFor={id} className="text-[13px] font-semibold text-ink">
+          <label htmlFor={id} className="text-[13px] font-medium text-ink">
             {field.label}
           </label>
           <p id={helpId} className="mt-0.5 text-xs text-ink-subtle">

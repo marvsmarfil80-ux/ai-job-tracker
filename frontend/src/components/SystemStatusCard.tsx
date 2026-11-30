@@ -102,20 +102,20 @@ export default function SystemStatusCard({ status, error, refreshing, onRefresh 
   return (
     <section
       aria-labelledby="system-status-heading"
-      className="rounded-card border border-line bg-surface px-5 pb-2 pt-4 shadow-card"
+      className="rounded-card border border-line bg-surface px-5 pb-2 pt-4 shadow-[0_1px_3px_rgb(15_23_42/0.08),0_1px_2px_rgb(15_23_42/0.04)]"
     >
       <div className="flex items-center gap-2.5 border-b border-line pb-3.5">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-ink">
           <ShieldCheck size={15} aria-hidden="true" />
         </span>
-        <h2 id="system-status-heading" className="flex-1 text-[15px] font-semibold tracking-tight text-ink">
+        <h2 id="system-status-heading" className="flex-1 text-[15px] font-medium tracking-tight text-ink">
           System status
         </h2>
         <button
           type="button"
           onClick={onRefresh}
           disabled={refreshing}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium text-ink-muted transition-colors duration-150 enabled:hover:bg-sunken enabled:hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-normal text-ink-muted transition-colors duration-150 enabled:hover:bg-sunken enabled:hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
         >
           <RefreshCw size={14} aria-hidden="true" className={refreshing ? 'animate-spin' : ''} />
           {refreshing ? 'Checking...' : 'Refresh'}
