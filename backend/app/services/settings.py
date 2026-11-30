@@ -5,6 +5,18 @@ from fastapi import HTTPException
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+DEFAULT_KEYWORD_PHRASES = [
+    "your application",
+    "thank you for applying",
+    "thanks for applying",
+    "application received",
+    "interview",
+    "assessment",
+    "job offer",
+    "your candidacy",
+    "next steps in your application",
+]
+
 DESCRIPTIONS = {
     "daily_score_cap": "Maximum Groq scoring calls per day (UTC day).",
     "apply_threshold": "Scores at or above this value get the apply verdict.",
@@ -22,6 +34,9 @@ DESCRIPTIONS = {
     "email_sync_lookback_days": "Days of Gmail history to read on the very first email sync.",
     "email_sync_timeout_seconds": "Seconds to wait for the n8n email importer before a sync is marked as failed.",
     "email_sync_interval_minutes": "Minutes between automatic email syncs (only when scheduler_enabled is true).",
+    "email_broad_filter_enabled": "Whether email sync also fetches emails from senders not in the allowlist when the subject has an active application's company name or a keyword phrase.",
+    "email_company_match_days": "Applications applied within this many days (and not rejected or withdrawn) are used for company matching in email sync.",
+    "email_keyword_phrases": "Subject phrases that mark an email as job related when the broad email filter is on.",
 }
 
 DEFAULTS = {
@@ -39,6 +54,9 @@ DEFAULTS = {
     "email_sync_lookback_days": 7,
     "email_sync_timeout_seconds": 300,
     "email_sync_interval_minutes": 120,
+    "email_broad_filter_enabled": False,
+    "email_company_match_days": 60,
+    "email_keyword_phrases": DEFAULT_KEYWORD_PHRASES,
 }
 
 KEYS = tuple(DESCRIPTIONS)
@@ -50,6 +68,13 @@ UPSERT_VALUE = (
 )
 
 
+def default_value(key: str) -> Any:
+    value = DEFAULTS[key]
+    if isinstance(value, list):
+        return list(value)
+    return value
+
+
 def read_values(db: Session, lock: bool = False) -> dict[str, Any]:
     query = SELECT_VALUES + (" for update" if lock else "")
     rows = db.execute(text(query), {"keys": list(KEYS)}).all()
@@ -59,7 +84,7 @@ def read_values(db: Session, lock: bool = False) -> dict[str, Any]:
         if key in stored:
             values[key] = stored[key]
         elif key in DEFAULTS:
-            values[key] = DEFAULTS[key]
+            values[key] = default_value(key)
         else:
             raise HTTPException(status_code=500, detail=f"Setting {key} is missing")
     return values

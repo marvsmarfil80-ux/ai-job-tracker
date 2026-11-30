@@ -7,6 +7,10 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 MAX_REGEX_LENGTH = 500
 MAX_KEYWORDS = 50
 MAX_KEYWORD_LENGTH = 50
+MAX_PHRASES = 50
+MIN_PHRASE_LENGTH = 3
+MAX_PHRASE_LENGTH = 60
+PHRASE_PATTERN = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9' -]*[A-Za-z0-9])?")
 
 
 class SettingsUpdate(BaseModel):
@@ -30,6 +34,9 @@ class SettingsUpdate(BaseModel):
     email_sync_lookback_days: int | None = Field(default=None, strict=True, ge=1, le=30)
     email_sync_timeout_seconds: int | None = Field(default=None, strict=True, ge=60, le=900)
     email_sync_interval_minutes: int | None = Field(default=None, strict=True, ge=15, le=1440)
+    email_broad_filter_enabled: bool | None = Field(default=None, strict=True)
+    email_company_match_days: int | None = Field(default=None, strict=True, ge=7, le=365)
+    email_keyword_phrases: list[str] | None = Field(default=None, strict=True)
 
     @field_validator("title_exclude_regex")
     @classmethod
@@ -68,6 +75,35 @@ class SettingsUpdate(BaseModel):
                 raise ValueError("title_include_keywords must not contain duplicates")
             seen.add(lowered)
             cleaned.append(stripped)
+        return cleaned
+
+    @field_validator("email_keyword_phrases")
+    @classmethod
+    def check_phrases(cls, value):
+        if value is None:
+            return value
+        if not 1 <= len(value) <= MAX_PHRASES:
+            raise ValueError(
+                f"email_keyword_phrases must contain 1 to {MAX_PHRASES} items"
+            )
+        cleaned = []
+        seen = set()
+        for item in value:
+            phrase = " ".join(item.split())
+            if not MIN_PHRASE_LENGTH <= len(phrase) <= MAX_PHRASE_LENGTH:
+                raise ValueError(
+                    f"Each phrase must be {MIN_PHRASE_LENGTH} to {MAX_PHRASE_LENGTH} characters"
+                )
+            if not PHRASE_PATTERN.fullmatch(phrase):
+                raise ValueError(
+                    "Each phrase may only contain letters, digits, spaces, hyphens and apostrophes, "
+                    "and must start and end with a letter or digit"
+                )
+            lowered = phrase.lower()
+            if lowered in seen:
+                raise ValueError("email_keyword_phrases must not contain duplicates")
+            seen.add(lowered)
+            cleaned.append(phrase)
         return cleaned
 
     @model_validator(mode="after")

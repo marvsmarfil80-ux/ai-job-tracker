@@ -28,6 +28,9 @@ BASELINE = {
     "email_sync_lookback_days": 7,
     "email_sync_timeout_seconds": 300,
     "email_sync_interval_minutes": 120,
+    "email_broad_filter_enabled": False,
+    "email_company_match_days": 60,
+    "email_keyword_phrases": ["your application", "interview"],
 }
 PUBLIC_KEYS = sorted(key for key in BASELINE if key != "min_score")
 
