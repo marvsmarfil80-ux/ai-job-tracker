@@ -417,8 +417,7 @@ Each row in `emails` has a `kind` (`job_alert` or `application`) and a `status` 
 
 Run: `POST /emails/process?limit=10` with the `X-API-Key` header. The limit is 1 to 50 (default 10). The request is synchronous and handles the oldest unprocessed emails first. Each email is its own transaction, so one failure does not stop the others. Only one run can happen at a time; a second request returns 409. The response lists `requested`, `processed`, `jobs_created`, `jobs_duplicate`, `classified`, `auto_status_changed`, `needs_review`, `errored`, `skipped_by_cap`, `stopped_reason` and the `cap`.
 
-Job alerts (`job_alert`): the HTML is read with the Python standard library only. No AI is used and nothing in the email is opened or fetched. Only LinkedIn job links are accepted. Jobs are created with source `linkedin_email`, priority 1, pipeline status `new` and no description, and duplicates are skipped by normalized URL. After a successful parse the stored HTML is cleared. If the layout is not recognized, the email is marked `error` and the HTML is kept so you can inspect it.
-
+Job alerts (`job_alert`): the HTML is read with the Python standard library only. No AI is used and nothing in the email is opened or fetched. Only LinkedIn job links are accepted; when the same job link appears more than once (for example a logo link and a title link), the link with text is used. Jobs are created with source `linkedin_email`, priority 1, pipeline status `new`, no description and `source_email_id` set to the alert, and duplicates are skipped by normalized URL (a duplicate keeps the alert that created it first). After a successful parse the stored HTML is cleared. A LinkedIn email with no job links at all is marked `processed` with no jobs, and its HTML is kept. If the email has job links but no job title can be read, or has no LinkedIn links at all, it is marked `error` and the HTML is kept so you can inspect it.
 Application emails (`application`): only the sender, the subject and a snippet are sent to Groq, each cut to 200 characters. The email body is never sent. Groq must answer with JSON containing only `class` (`confirmation`, `interview`, `assessment`, `info_request`, `rejection`, `offer` or `unknown`) and an integer `confidence` from 0 to 100. Anything else is invalid. Two invalid answers in a row mark the email as `error`. An `unknown` email is marked processed with no class, no notification and no change to any application.
 
 Linking: an email is linked to an application when the job company appears as a whole word in the subject or snippet. Withdrawn applications and company names shorter than 3 characters are ignored. If there is not exactly one match, nothing is linked and an `email_needs_review` notification is created. You can link or unlink by hand with `PATCH /emails/{id}` and body `{"application_id": 1}` or `{"application_id": null}`. This never changes the application status.
@@ -437,7 +436,7 @@ Undo: `POST /application-events/{id}/undo` restores the previous status. It work
 
 Allowed senders: `GET /allowed-senders`, `POST /allowed-senders` (`sender` as one exact email address and `kind`) and `PATCH /allowed-senders/{id}` (`enabled` only). There is no delete; disable a sender instead.
 
-Reading emails: `GET /emails` supports `kind`, `status`, `class`, `linked`, `limit` and `offset`, newest first. `GET /emails/{id}` returns one email. The stored HTML body is never returned.
+Reading emails: `GET /emails` supports `kind`, `status`, `class`, `linked`, `limit` and `offset`, newest first. `GET /emails/{id}` returns one email. Each email includes `match_reason` (`allowed_sender`, `company`, `keyword` or null) and `jobs`, the jobs a job alert created (`id`, `title`, `company`, `url`; always an empty list for application emails). The stored HTML body is never returned.
 
 When the daily cap `email_classify_daily_cap` is reached, application emails stay `unprocessed` and job alerts are still processed. The cap counts Groq email calls per UTC day and is separate from `daily_score_cap`. Rate limits, Groq outages and bad API keys stop the run and leave the current email `unprocessed`.
 
@@ -464,7 +463,29 @@ Errors are never silent. If n8n reports an error, or does not finish within `ema
 Failure notification: when an email sync run ends with an error (the webhook cannot be reached, n8n reports an error, n8n does not finish in time, a stale run is found, or the backend fails unexpectedly), one `email_sync_failed` notification is created with a short message such as `Email check failed: <reason>`. If an unread `email_sync_failed` notification already exists, no new one is created. Nothing is created for the `409` and `503` responses (no run is started) or for runs closed at startup. If creating the notification fails, the run is still closed.
 
 Scheduler: the email sync job runs every `email_sync_interval_minutes`, only when `scheduler_enabled` is `true`. It waits for n8n in its own thread, so hunts and scoring are not blocked. Email runs are stored in `search_runs`, so they also appear in `GET /hunts`.
+### Email filter rule
 
+An email is fetched (read-only) when any of these is true:
+
+1. Its sender is an enabled allowed sender (exact address).
+2. Its subject contains, as whole words, the company name (at least 3 characters) of an active application: status not `rejected` or `withdrawn` and `applied_at` within `email_company_match_days` (default 60). At most the 30 most recent companies are used.
+3. Its subject contains one of the phrases in `email_keyword_phrases`.
+
+Rules 2 and 3 are the broad filter. They are used only when `email_broad_filter_enabled` is `true` (default `false`). With the broad filter off, the query is exactly the allowlist query `(from:a OR from:b) after:<epoch>`. The broad part also excludes the Gmail categories Promotions and Social; allowlisted senders are never excluded by category. The query is built by code, never by AI. Company names and phrases are normalized and may not contain quotes or Gmail search operators.
+
+Settings: `email_broad_filter_enabled` (boolean, default `false`), `email_company_match_days` (7 to 365, default 60) and `email_keyword_phrases` (1 to 50 phrases, 3 to 60 characters each, letters, digits, spaces, hyphens and apostrophes only, no duplicates ignoring case; the default list is in `backend/app/services/settings.py`).
+
+### Match reasons
+
+After n8n imports new emails, the backend stores one `match_reason` per email, checking in this order: `allowed_sender`, `company`, `keyword`. An email that matches no rule is marked `error` with `Email did not match any filter rule`, is never sent to Groq and does not count toward the daily cap. Emails stored before this rule have `allowed_sender`.
+
+Only the sender, the subject and a snippet (each cut to 200 characters) of application emails are sent to Groq; the body never is. Linking and automatic status changes are unchanged: an automatic status change still requires the sender to be an enabled allowed sender of kind `application`, so emails caught by the broad filter can only create review notifications.
+
+### Preview (dry run)
+
+`POST /emails/sync/preview` (header `X-API-Key`, no body) builds the three parts of the query (allowed senders, companies, keyword phrases) for the current time window, even when the broad filter is off, and sends them to the n8n webhook with `mode` set to `preview`. n8n only counts matching messages and answers with numbers. Nothing is imported or stored, and Groq is not called.
+
+Response `200`: `allowed_sender`, `company`, `keyword` and `total_unique` (each part is counted up to 100), `capped` (true when a part reached 100), `since`, `query_length` (length of the query a real sync would use now) and `broad_filter_enabled`. Errors: `401`, `409` (an email sync is running), `502` (n8n could not be reached or did not return these counts) and `503` (the webhook is not configured).
 What n8n can do: the role `n8n_writer` can
 
 - read `allowed_senders`;
