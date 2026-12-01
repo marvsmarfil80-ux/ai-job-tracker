@@ -177,7 +177,7 @@ def test_alert_parse_error_keeps_the_body_and_marks_error(monkeypatch):
     assert result["processed"] == 0
     saved = read_email(email_id)
     assert saved["status"] == "error"
-    assert saved["error"] == "No jobs found in the alert email"
+    assert saved["error"] == "No LinkedIn links found in the email"
     assert saved["body_html"] == "<html><body>Hello there</body></html>"
     assert all("Hello there" not in item["message"] for item in events())
     assert alert_jobs() == []

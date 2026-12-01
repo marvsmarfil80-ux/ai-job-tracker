@@ -66,6 +66,9 @@ UPDATE_ALERT_DONE = text(
     "update emails set status = 'processed', body_html = null, error = null, "
     "processed_at = now() where id = :id"
 )
+UPDATE_ALERT_EMPTY = text(
+    "update emails set status = 'processed', error = null, processed_at = now() where id = :id"
+)
 UPDATE_ERROR = text(
     "update emails set status = 'error', error = :error, processed_at = now() "
     "where id = :id"
@@ -172,11 +175,9 @@ def load_queue(db: Session, limit: int, alerts_only: bool) -> list[int]:
     ).scalars().all()
     return list(rows)
 
-
 def load_email(db: Session, email_id: int) -> dict | None:
     row = db.execute(SELECT_EMAIL, {"id": email_id}).mappings().first()
     return dict(row) if row is not None else None
-
 
 def mark_error(db: Session, email_id: int, message: str) -> None:
     db.execute(UPDATE_ERROR, {"id": email_id, "error": message})
@@ -208,6 +209,10 @@ def process_job_alert(db: Session, email: dict) -> Counter:
     except LinkedInParseError as exc:
         mark_error(db, email["id"], str(exc))
         return Counter(errored=1)
+    if not parsed.jobs:
+        db.execute(UPDATE_ALERT_EMPTY, {"id": email["id"]})
+        db.commit()
+        return Counter(processed=1)
     priority = priority_for_source("linkedin_email")
     created = 0
     duplicate = 0

@@ -1,6 +1,7 @@
 import re
 from dataclasses import dataclass
 from html.parser import HTMLParser
+from urllib.parse import urlsplit
 
 from app.services.normalize import normalize_url
 
@@ -9,6 +10,8 @@ MAX_FIELD_CHARS = 200
 MAX_HTML_CHARS = 2_000_000
 SEPARATOR = "\x1f"
 CANONICAL_PREFIX = "https://www.linkedin.com/jobs/view/"
+ERROR_NO_TITLES = "Job links were found but no job titles could be read"
+ERROR_NO_LINKEDIN = "No LinkedIn links found in the email"
 
 JOB_LINK = re.compile(
     r"^https?://(?:[a-z0-9-]+\.)*linkedin\.com/(?:comm/)?jobs/view/\d{1,20}/?(?:[?#].*)?$",
@@ -94,6 +97,16 @@ def _job_url(href: str | None) -> str | None:
     return normalized
 
 
+def _is_linkedin(href: str | None) -> bool:
+    if not href:
+        return False
+    try:
+        host = (urlsplit(href.strip()).hostname or "").lower()
+    except ValueError:
+        return False
+    return host == "linkedin.com" or host.endswith(".linkedin.com")
+
+
 def _split_parts(raw: str) -> tuple[str, ...]:
     pieces: list[str] = []
     for chunk in raw.split(SEPARATOR):
@@ -125,6 +138,7 @@ class _Collector(HTMLParser):
         self.stack: list[tuple[str, bool]] = []
         self.hidden = 0
         self.pending_url: str | None = None
+        self.linkedin_links = 0
 
     def flush(self) -> None:
         parts = _split_parts("".join(self.buffer))
@@ -156,8 +170,12 @@ class _Collector(HTMLParser):
             self.flush()
         if tag in INLINE_TAGS:
             self.buffer.append(SEPARATOR)
-        if tag == "a" and self.pending_url is None:
-            self.pending_url = _job_url(dict(attrs).get("href"))
+        if tag == "a":
+            href = dict(attrs).get("href")
+            if _is_linkedin(href):
+                self.linkedin_links += 1
+            if self.pending_url is None:
+                self.pending_url = _job_url(href)
 
     def handle_endtag(self, tag):
         if tag in VOID_TAGS:
@@ -219,19 +237,20 @@ def _parse_meta(line: _Line | None) -> tuple[str | None, str | None, str | None]
 def _extract(lines: list[_Line]) -> ParseResult:
     jobs: list[ParsedJob] = []
     seen: set[str] = set()
+    empty: set[str] = set()
     skipped = 0
     truncated = False
     for index, line in enumerate(lines):
         if line.url is None or line.url in seen:
             continue
+        link_text = " ".join(line.parts)
+        if not link_text:
+            empty.add(line.url)
+            continue
         if len(jobs) >= MAX_JOBS:
             truncated = True
             break
         seen.add(line.url)
-        link_text = " ".join(line.parts)
-        if not link_text:
-            skipped += 1
-            continue
         if link_text.lower() in GENERIC_LINK_TEXT:
             title_line = lines[index - 2] if index >= 2 else None
             meta_line = lines[index - 1] if index >= 1 else None
@@ -258,6 +277,7 @@ def _extract(lines: list[_Line]) -> ParseResult:
                 url=line.url,
             )
         )
+    skipped += len(empty - seen)
     return ParseResult(jobs=tuple(jobs), skipped=skipped, truncated=truncated)
 
 
@@ -274,6 +294,10 @@ def parse_linkedin_alert(html: str) -> ParseResult:
     except Exception:
         raise LinkedInParseError("Email body could not be parsed")
     result = _extract(collector.lines)
-    if not result.jobs:
-        raise LinkedInParseError("No jobs found in the alert email")
+    if result.jobs:
+        return result
+    if any(line.url for line in collector.lines):
+        raise LinkedInParseError(ERROR_NO_TITLES)
+    if collector.linkedin_links == 0:
+        raise LinkedInParseError(ERROR_NO_LINKEDIN)
     return result
