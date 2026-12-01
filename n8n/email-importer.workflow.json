@@ -9,7 +9,7 @@
         "responseMode": "responseNode",
         "options": {}
       },
-      "id": "a1000001-0000-4000-8000-000000000001",
+      "id": "c1000001-0000-4000-8000-000000000001",
       "name": "Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -17,38 +17,164 @@
     },
     {
       "parameters": {
-        "respondWith": "json",
-        "responseBody": "{\"accepted\": true}",
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1000001-0000-4000-8000-0000000000a1",
+              "leftValue": "={{ $json.body ? $json.body.mode : '' }}",
+              "rightValue": "preview",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
         "options": {}
       },
-      "id": "a1000001-0000-4000-8000-000000000002",
-      "name": "Respond accepted",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.1,
+      "id": "c1000001-0000-4000-8000-000000000002",
+      "name": "Is preview?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
       "position": [240, 0]
     },
     {
       "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT sender, kind FROM allowed_senders WHERE enabled = true",
+        "jsCode": "const body = $('Webhook').first().json.body || {};\nconst queries = body.queries;\nif (!queries || typeof queries !== 'object') { throw new Error('Missing preview queries.'); }\nconst NO_MATCH = 'from:no-match@invalid.invalid';\nconst out = {};\nfor (const key of ['allowed_sender', 'company', 'keyword']) {\n  const value = queries[key];\n  if (value !== null && value !== undefined && typeof value !== 'string') { throw new Error('Invalid preview query.'); }\n  out[key] = value ? value : NO_MATCH;\n}\nreturn [{ json: { queries: out } }];"
+      },
+      "id": "c1000001-0000-4000-8000-000000000003",
+      "name": "Preview queries",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, -300]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 100,
+        "simple": true,
+        "filters": {
+          "q": "={{ $json.queries.allowed_sender }}"
+        },
         "options": {}
       },
-      "id": "a1000001-0000-4000-8000-000000000003",
-      "name": "Get allowed senders",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [480, 0],
+      "id": "c1000001-0000-4000-8000-000000000004",
+      "name": "Count sender part",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [720, -300],
       "alwaysOutputData": true
     },
     {
       "parameters": {
-        "jsCode": "const rows = $input.all().map(i => i.json).filter(r => r.sender && r.kind);\nconst body = $('Webhook').first().json.body || {};\nconst since = new Date(body.since);\nif (isNaN(since.getTime())) { throw new Error('Invalid since value.'); }\nconst valid = rows.filter(r => /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+$/.test(String(r.sender).trim()));\nif (valid.length === 0) {\n  return [{ json: { skip: true, found: 0, new: 0, message: 'No enabled allowed senders.' } }];\n}\nconst kinds = {};\nfor (const r of valid) {\n  const address = String(r.sender).trim().toLowerCase();\n  if (!kinds[address]) { kinds[address] = r.kind; }\n}\nconst addresses = Object.keys(kinds);\nconst epoch = Math.floor(since.getTime() / 1000);\nconst query = '(' + addresses.map(a => 'from:' + a).join(' OR ') + ') after:' + epoch;\nreturn [{ json: { skip: false, query, kinds } }];"
+        "jsCode": "const ids = $input.all().filter(i => i.json && i.json.id).map(i => String(i.json.id));\nreturn [{ json: { ids } }];"
       },
-      "id": "a1000001-0000-4000-8000-000000000004",
-      "name": "Build Gmail query",
+      "id": "c1000001-0000-4000-8000-000000000005",
+      "name": "Collect sender ids",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [720, 0]
+      "position": [960, -300]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 100,
+        "simple": true,
+        "filters": {
+          "q": "={{ $('Preview queries').first().json.queries.company }}"
+        },
+        "options": {}
+      },
+      "id": "c1000001-0000-4000-8000-000000000006",
+      "name": "Count company part",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [1200, -300],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const ids = $input.all().filter(i => i.json && i.json.id).map(i => String(i.json.id));\nreturn [{ json: { ids } }];"
+      },
+      "id": "c1000001-0000-4000-8000-000000000007",
+      "name": "Collect company ids",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1440, -300]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 100,
+        "simple": true,
+        "filters": {
+          "q": "={{ $('Preview queries').first().json.queries.keyword }}"
+        },
+        "options": {}
+      },
+      "id": "c1000001-0000-4000-8000-000000000008",
+      "name": "Count keyword part",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [1680, -300],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const sender = $('Collect sender ids').first().json.ids;\nconst company = $('Collect company ids').first().json.ids;\nconst keyword = $input.all().filter(i => i.json && i.json.id).map(i => String(i.json.id));\nconst all = new Set([...sender, ...company, ...keyword]);\nreturn [{ json: {\n  allowed_sender: sender.length,\n  company: company.length,\n  keyword: keyword.length,\n  total_unique: all.size,\n  capped: sender.length >= 100 || company.length >= 100 || keyword.length >= 100\n} }];"
+      },
+      "id": "c1000001-0000-4000-8000-000000000009",
+      "name": "Build preview counts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1920, -300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "c1000001-0000-4000-8000-000000000010",
+      "name": "Respond preview",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [2160, -300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"accepted\": true}",
+        "options": {}
+      },
+      "id": "c1000001-0000-4000-8000-000000000011",
+      "name": "Respond accepted",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [480, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $('Webhook').first().json.body || {};\nconst since = new Date(body.since);\nif (isNaN(since.getTime())) { throw new Error('Invalid since value.'); }\nconst query = body.query;\nif (query !== null && query !== undefined && typeof query !== 'string') { throw new Error('Invalid query value.'); }\nconst senders = body.senders && typeof body.senders === 'object' ? body.senders : {};\nconst kinds = {};\nfor (const [address, kind] of Object.entries(senders)) {\n  if (kind === 'job_alert' || kind === 'application') { kinds[String(address).trim().toLowerCase()] = kind; }\n}\nif (!query) {\n  return [{ json: { skip: true, found: 0, new: 0, message: 'Nothing to search for.' } }];\n}\nreturn [{ json: { skip: false, query, kinds } }];"
+      },
+      "id": "c1000001-0000-4000-8000-000000000012",
+      "name": "Prepare sync",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [720, 200]
     },
     {
       "parameters": {
@@ -61,21 +187,25 @@
           },
           "conditions": [
             {
-              "id": "a1000001-0000-4000-8000-0000000000a1",
+              "id": "c1000001-0000-4000-8000-0000000000a2",
               "leftValue": "={{ $json.skip }}",
               "rightValue": "",
-              "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
             }
           ],
           "combinator": "and"
         },
         "options": {}
       },
-      "id": "a1000001-0000-4000-8000-000000000005",
+      "id": "c1000001-0000-4000-8000-000000000013",
       "name": "Skip Gmail?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [960, 0]
+      "position": [960, 200]
     },
     {
       "parameters": {
@@ -84,25 +214,27 @@
         "returnAll": false,
         "limit": 100,
         "simple": false,
-        "filters": { "q": "={{ $json.query }}" },
+        "filters": {
+          "q": "={{ $json.query }}"
+        },
         "options": {}
       },
-      "id": "a1000001-0000-4000-8000-000000000006",
+      "id": "c1000001-0000-4000-8000-000000000014",
       "name": "Get Gmail messages",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
-      "position": [1200, 120],
+      "position": [1200, 320],
       "alwaysOutputData": true
     },
     {
       "parameters": {
-        "jsCode": "const kinds = $('Build Gmail query').first().json.kinds;\nconst rows = [];\nfunction header(m, name) {\n  const headers = (m.payload && m.payload.headers) || [];\n  const hit = headers.find(h => String(h.name).toLowerCase() === name);\n  return hit ? hit.value : null;\n}\nfunction fromOf(m) {\n  if (typeof m.from === 'string') { return m.from; }\n  if (m.from && m.from.text) { return m.from.text; }\n  return header(m, 'from') || '';\n}\nfunction htmlOf(m) {\n  if (typeof m.html === 'string') { return m.html; }\n  const walk = (part) => {\n    if (!part) { return null; }\n    if (part.mimeType === 'text/html' && part.body && part.body.data) {\n      return Buffer.from(part.body.data, 'base64').toString('utf8');\n    }\n    for (const child of part.parts || []) {\n      const found = walk(child);\n      if (found) { return found; }\n    }\n    return null;\n  };\n  return walk(m.payload);\n}\nfor (const item of $input.all()) {\n  const m = item.json;\n  if (!m || !m.id) { continue; }\n  const from = fromOf(m);\n  const match = from.match(/<([^>]+)>/);\n  const address = (match ? match[1] : from).trim().toLowerCase();\n  const kind = kinds[address];\n  if (!kind) { continue; }\n  const received = m.internalDate ? new Date(Number(m.internalDate)) : new Date(m.date);\n  if (isNaN(received.getTime())) { throw new Error('Message has no usable date.'); }\n  rows.push({\n    gmail_message_id: String(m.id),\n    kind: kind,\n    sender: from,\n    subject: m.subject || header(m, 'subject') || null,\n    snippet: String(m.snippet || '').slice(0, 200) || null,\n    body_html: kind === 'job_alert' ? (htmlOf(m) || null) : null,\n    received_at: received.toISOString()\n  });\n}\nreturn [{ json: { rows } }];"
+        "jsCode": "const kinds = $('Prepare sync').first().json.kinds;\nconst rows = [];\nfunction header(m, name) {\n  const headers = (m.payload && m.payload.headers) || [];\n  const hit = headers.find(h => String(h.name).toLowerCase() === name);\n  return hit ? hit.value : null;\n}\nfunction fromOf(m) {\n  if (typeof m.from === 'string') { return m.from; }\n  if (m.from && m.from.text) { return m.from.text; }\n  return header(m, 'from') || '';\n}\nfunction htmlOf(m) {\n  if (typeof m.html === 'string') { return m.html; }\n  const walk = (part) => {\n    if (!part) { return null; }\n    if (part.mimeType === 'text/html' && part.body && part.body.data) {\n      return Buffer.from(part.body.data, 'base64').toString('utf8');\n    }\n    for (const child of part.parts || []) {\n      const found = walk(child);\n      if (found) { return found; }\n    }\n    return null;\n  };\n  return walk(m.payload);\n}\nfor (const item of $input.all()) {\n  const m = item.json;\n  if (!m || !m.id) { continue; }\n  const from = fromOf(m);\n  const match = from.match(/<([^>]+)>/);\n  const address = (match ? match[1] : from).trim().toLowerCase();\n  const kind = Object.prototype.hasOwnProperty.call(kinds, address) ? kinds[address] : 'application';\n  const received = m.internalDate ? new Date(Number(m.internalDate)) : new Date(m.date);\n  if (isNaN(received.getTime())) { throw new Error('Message has no usable date.'); }\n  rows.push({\n    gmail_message_id: String(m.id),\n    kind: kind,\n    sender: from,\n    subject: m.subject || header(m, 'subject') || null,\n    snippet: String(m.snippet || '').slice(0, 200) || null,\n    body_html: kind === 'job_alert' ? (htmlOf(m) || null) : null,\n    received_at: received.toISOString()\n  });\n}\nreturn [{ json: { rows } }];"
       },
-      "id": "a1000001-0000-4000-8000-000000000007",
+      "id": "c1000001-0000-4000-8000-000000000015",
       "name": "Map messages",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1440, 120]
+      "position": [1440, 320]
     },
     {
       "parameters": {
@@ -112,22 +244,22 @@
           "queryReplacement": "={{ [JSON.stringify($json.rows)] }}"
         }
       },
-      "id": "a1000001-0000-4000-8000-000000000008",
+      "id": "c1000001-0000-4000-8000-000000000016",
       "name": "Insert emails",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [1680, 120],
+      "position": [1680, 320],
       "alwaysOutputData": true
     },
     {
       "parameters": {
         "jsCode": "const found = $('Get Gmail messages').all().filter(i => i.json && i.json.id).length;\nconst inserted = $input.all().filter(i => i.json && i.json['?column?'] === 1).length;\nlet message = 'Gmail returned ' + found + ' messages; ' + inserted + ' new emails saved.';\nif (found >= 100) { message += ' Limit of 100 reached; older messages may remain.'; }\nreturn [{ json: { found: found, new: inserted, message: message } }];"
       },
-      "id": "a1000001-0000-4000-8000-000000000009",
+      "id": "c1000001-0000-4000-8000-000000000017",
       "name": "Build result",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1920, 120]
+      "position": [1920, 320]
     },
     {
       "parameters": {
@@ -137,24 +269,48 @@
           "queryReplacement": "={{ [$json.found, $json.new, $json.message, $('Webhook').first().json.body.run_id] }}"
         }
       },
-      "id": "a1000001-0000-4000-8000-000000000010",
+      "id": "c1000001-0000-4000-8000-000000000018",
       "name": "Save step result",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [2160, 0]
+      "position": [2160, 200]
     }
   ],
   "connections": {
     "Webhook": {
-      "main": [[{ "node": "Respond accepted", "type": "main", "index": 0 }]]
+      "main": [[{ "node": "Is preview?", "type": "main", "index": 0 }]]
+    },
+    "Is preview?": {
+      "main": [
+        [{ "node": "Preview queries", "type": "main", "index": 0 }],
+        [{ "node": "Respond accepted", "type": "main", "index": 0 }]
+      ]
+    },
+    "Preview queries": {
+      "main": [[{ "node": "Count sender part", "type": "main", "index": 0 }]]
+    },
+    "Count sender part": {
+      "main": [[{ "node": "Collect sender ids", "type": "main", "index": 0 }]]
+    },
+    "Collect sender ids": {
+      "main": [[{ "node": "Count company part", "type": "main", "index": 0 }]]
+    },
+    "Count company part": {
+      "main": [[{ "node": "Collect company ids", "type": "main", "index": 0 }]]
+    },
+    "Collect company ids": {
+      "main": [[{ "node": "Count keyword part", "type": "main", "index": 0 }]]
+    },
+    "Count keyword part": {
+      "main": [[{ "node": "Build preview counts", "type": "main", "index": 0 }]]
+    },
+    "Build preview counts": {
+      "main": [[{ "node": "Respond preview", "type": "main", "index": 0 }]]
     },
     "Respond accepted": {
-      "main": [[{ "node": "Get allowed senders", "type": "main", "index": 0 }]]
+      "main": [[{ "node": "Prepare sync", "type": "main", "index": 0 }]]
     },
-    "Get allowed senders": {
-      "main": [[{ "node": "Build Gmail query", "type": "main", "index": 0 }]]
-    },
-    "Build Gmail query": {
+    "Prepare sync": {
       "main": [[{ "node": "Skip Gmail?", "type": "main", "index": 0 }]]
     },
     "Skip Gmail?": {
