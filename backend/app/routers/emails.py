@@ -10,11 +10,13 @@ from app.schemas.emails import (
     EmailKind,
     EmailList,
     EmailOut,
+    EmailPreviewOut,
     EmailProcessResponse,
     EmailStatus,
     EmailUpdate,
 )
 from app.security import require_api_key
+from app.services.email_preview import run_preview
 from app.services.email_processing import run_email_processing
 from app.services.email_sync import finish_sync, start_sync
 from app.services.emails import get_email_item, list_emails
@@ -39,6 +41,11 @@ def sync_emails(background_tasks: BackgroundTasks, db: Session = Depends(get_db)
     run_id = start_sync(db, TRIGGER_MANUAL)
     background_tasks.add_task(finish_sync, run_id)
     return {"run_id": run_id}
+
+
+@router.post("/sync/preview", response_model=EmailPreviewOut)
+def preview_sync(db: Session = Depends(get_db)):
+    return run_preview(db)
 
 
 @router.get("", response_model=EmailList)

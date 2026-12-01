@@ -68,3 +68,15 @@ class EmailProcessResponse(BaseModel):
     skipped_by_cap: int
     stopped_reason: str | None
     cap: CapInfo
+
+
+
+class EmailPreviewOut(BaseModel):
+    allowed_sender: int
+    company: int
+    keyword: int
+    total_unique: int
+    capped: bool
+    since: str
+    query_length: int
+    broad_filter_enabled: bool
