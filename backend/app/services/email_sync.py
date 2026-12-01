@@ -9,7 +9,9 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.db import SessionLocal
 from app.services.email_processing import run_email_processing
+from app.services.email_reasons import assign_match_reasons
 from app.services.follow_up_reminders import clean_part
+from app.services.gmail_query import filter_settings, plan_for_sync
 from app.services.groq_client import get_groq_client
 from app.services.notifications import insert_notification
 from app.services.settings import read_values
@@ -23,6 +25,7 @@ OVERLAP = timedelta(hours=1)
 PROCESS_LIMIT = 100
 NOTIFICATION_TYPE = "hunt_done"
 TYPE_SYNC_FAILED = "email_sync_failed"
+SINCE_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 MESSAGE_NOT_CONFIGURED = "The n8n webhook is not configured."
 MESSAGE_RUNNING = "An email sync is already running."
 MESSAGE_UNREACHABLE = "Could not reach the n8n webhook."
@@ -40,7 +43,11 @@ def utc_now() -> datetime:
 
 
 def format_utc(moment: datetime) -> str:
-    return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return moment.astimezone(timezone.utc).strftime(SINCE_FORMAT)
+
+
+def parse_utc(value: str) -> datetime:
+    return datetime.strptime(value, SINCE_FORMAT).replace(tzinfo=timezone.utc)
 
 
 def log_event(db: Session, level: str, message: str, run_id: int | None = None) -> None:
@@ -82,9 +89,6 @@ def close_run(db: Session, run_id: int, status: str, total_new: int = 0) -> None
         {"status": status, "total": total_new, "id": run_id},
     )
     db.commit()
-
-
-
 
 
 def mark_step_error(db: Session, run_id: int, message: str) -> int:
@@ -142,12 +146,8 @@ def compute_since(db: Session, lookback_days: int, now: datetime | None = None) 
     return format_utc(current - timedelta(days=lookback_days))
 
 
-def call_n8n(client: httpx.Client, url: str, key: str, run_id: int, since: str) -> None:
-    response = client.post(
-        url,
-        json={"run_id": run_id, "since": since},
-        headers={WEBHOOK_HEADER: key},
-    )
+def call_n8n(client: httpx.Client, url: str, key: str, payload: dict) -> None:
+    response = client.post(url, json=payload, headers={WEBHOOK_HEADER: key})
     response.raise_for_status()
 
 
@@ -160,6 +160,7 @@ def start_sync(db: Session, trigger: str, http_client: httpx.Client | None = Non
     if sync_is_running(db):
         raise HTTPException(status_code=409, detail=MESSAGE_RUNNING)
     since = compute_since(db, values["email_sync_lookback_days"])
+    plan = plan_for_sync(db, values, parse_utc(since))
     run_id = db.execute(
         text("insert into search_runs (trigger) values (:trigger) returning id"),
         {"trigger": trigger},
@@ -174,12 +175,13 @@ def start_sync(db: Session, trigger: str, http_client: httpx.Client | None = Non
     db.commit()
     url = config.n8n_webhook_url.get_secret_value()
     key = config.n8n_webhook_key.get_secret_value()
+    payload = {"run_id": run_id, "since": since, "query": plan.query, "senders": plan.senders}
     try:
         if http_client is None:
             with httpx.Client(timeout=httpx.Timeout(WEBHOOK_TIMEOUT_SECONDS)) as client:
-                call_n8n(client, url, key, run_id, since)
+                call_n8n(client, url, key, payload)
         else:
-            call_n8n(http_client, url, key, run_id, since)
+            call_n8n(http_client, url, key, payload)
     except (httpx.HTTPError, httpx.InvalidURL) as exc:
         mark_step_error(db, run_id, MESSAGE_UNREACHABLE)
         close_run(db, run_id, "error")
@@ -224,6 +226,8 @@ def build_message(new_emails: int, new_jobs: int) -> str:
 
 
 def process_and_close(db: Session, run_id: int, step: dict, groq_client_factory) -> None:
+    _broad, days, phrases = filter_settings(read_values(db))
+    assign_match_reasons(db, days, phrases)
     try:
         with groq_client_factory() as client:
             result = run_email_processing(db, client, PROCESS_LIMIT)

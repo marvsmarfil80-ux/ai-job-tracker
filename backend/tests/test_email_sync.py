@@ -74,8 +74,16 @@ def headers():
 def n8n(monkeypatch):
     calls = []
 
-    def fake(client, url, key, run_id, since):
-        calls.append({"url": url, "key": key, "run_id": run_id, "since": since})
+    def fake(client, url, key, payload):
+        calls.append(
+            {
+                "url": url,
+                "key": key,
+                "run_id": payload["run_id"],
+                "since": payload["since"],
+                "payload": payload,
+            }
+        )
 
     monkeypatch.setattr(email_sync, "call_n8n", fake)
     return calls

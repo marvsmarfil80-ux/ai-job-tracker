@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.schemas.settings import MAX_PHRASE_LENGTH, MIN_PHRASE_LENGTH, PHRASE_PATTERN
 from app.services.email_matching import MIN_COMPANY_CHARS, normalize_text
+from app.services.settings import DEFAULT_KEYWORD_PHRASES, DEFAULTS
 
 MAX_COMPANIES = 30
 MAX_COMPANY_CHARS = 100
@@ -119,3 +120,20 @@ def load_senders(db: Session) -> list[tuple[str, str]]:
 def load_companies(db: Session, days: int, now: datetime | None = None) -> list[str]:
     cutoff = (now or datetime.now(timezone.utc)) - timedelta(days=days)
     return list(db.execute(SELECT_COMPANIES, {"cutoff": cutoff}).scalars())
+
+
+
+def filter_settings(values: dict) -> tuple[bool, int, list[str]]:
+    broad = values.get("email_broad_filter_enabled") is True
+    days = values.get("email_company_match_days")
+    if isinstance(days, bool) or not isinstance(days, int) or not 7 <= days <= 365:
+        days = DEFAULTS["email_company_match_days"]
+    phrases = values.get("email_keyword_phrases")
+    if not isinstance(phrases, list):
+        phrases = list(DEFAULT_KEYWORD_PHRASES)
+    return broad, days, phrases
+
+
+def plan_for_sync(db: Session, values: dict, since: datetime) -> GmailPlan:
+    broad, days, phrases = filter_settings(values)
+    return build_plan(load_senders(db), load_companies(db, days), phrases, since, broad)
