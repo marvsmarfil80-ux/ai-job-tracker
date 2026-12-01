@@ -131,9 +131,12 @@ def test_list_never_returns_the_body(client, headers):
         "sender",
         "subject",
         "snippet",
+        "match_reason",
         "application",
+        "jobs",
     }
     assert item["application"] is None
+    assert item["jobs"] == []
 
 
 def test_detail_never_returns_the_body(client, headers):

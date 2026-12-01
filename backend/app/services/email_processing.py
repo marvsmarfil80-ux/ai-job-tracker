@@ -57,9 +57,9 @@ SELECT_EMAIL = text(
 )
 INSERT_JOB = text(
     "insert into jobs (source, title, company, url, url_normalized, location, "
-    "work_mode, priority, pipeline_status) "
+    "work_mode, priority, pipeline_status, source_email_id) "
     "values ('linkedin_email', :title, :company, :url, :url, :location, "
-    ":work_mode, :priority, 'new') "
+    ":work_mode, :priority, 'new', :source_email_id) "
     "on conflict (url_normalized) do nothing"
 )
 UPDATE_ALERT_DONE = text(
@@ -221,6 +221,7 @@ def process_job_alert(db: Session, email: dict) -> Counter:
                 "location": job.location,
                 "work_mode": job.work_mode,
                 "priority": priority,
+                "source_email_id": email["id"],
             },
         ).rowcount
         if inserted == 1:

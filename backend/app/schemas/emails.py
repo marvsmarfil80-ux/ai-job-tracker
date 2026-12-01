@@ -25,6 +25,13 @@ class LinkedApplication(BaseModel):
     company: str | None
 
 
+class AlertJob(BaseModel):
+    id: int
+    title: str
+    company: str | None
+    url: str
+
+
 class EmailOut(BaseModel):
     id: int
     kind: str
@@ -34,7 +41,9 @@ class EmailOut(BaseModel):
     sender: str
     subject: str | None
     snippet: str | None
+    match_reason: str | None
     application: LinkedApplication | None
+    jobs: list[AlertJob]
 
 
 class EmailList(BaseModel):
