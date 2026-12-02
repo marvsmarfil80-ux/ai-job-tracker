@@ -130,7 +130,7 @@ export default function SettingRow({ field, value, error, disabled, onChange }: 
           id={id}
           rows={2}
           spellCheck={false}
-          placeholder="python, react, automation"
+          placeholder={field.placeholder}
           value={textValue}
           onChange={(event) => onChange(field.key, event.target.value)}
           disabled={disabled}

@@ -17,6 +17,19 @@ export const sampleSettings: SettingsValues = {
   email_auto_status_enabled: true,
   title_exclude_regex: 'senior|lead|manager',
   title_include_keywords: ['developer', 'engineer', 'automation'],
+  email_broad_filter_enabled: false,
+  email_company_match_days: 60,
+  email_keyword_phrases: [
+    'your application',
+    'thank you for applying',
+    'thanks for applying',
+    'application received',
+    'interview',
+    'assessment',
+    'job offer',
+    'your candidacy',
+    'next steps in your application',
+  ],
 }
 
 export const sampleSystemStatus: SystemStatus = {

@@ -12,21 +12,33 @@ export type NumberKey =
   | 'email_sync_lookback_days'
   | 'email_sync_timeout_seconds'
   | 'email_sync_interval_minutes'
+  | 'email_company_match_days'
 
-export type ToggleKey = 'scheduler_enabled' | 'followup_reminders_enabled' | 'email_auto_status_enabled'
+export type ToggleKey =
+  | 'scheduler_enabled'
+  | 'followup_reminders_enabled'
+  | 'email_auto_status_enabled'
+  | 'email_broad_filter_enabled'
 
-export type SettingKey = NumberKey | ToggleKey | 'title_exclude_regex' | 'title_include_keywords'
+export type SettingKey =
+  | NumberKey
+  | ToggleKey
+  | 'title_exclude_regex'
+  | 'title_include_keywords'
+  | 'email_keyword_phrases'
 
 export type SettingsValues = Record<NumberKey, number> &
   Record<ToggleKey, boolean> & {
     title_exclude_regex: string
     title_include_keywords: string[]
+    email_keyword_phrases: string[]
   }
 
 export type SettingsDraft = Record<NumberKey, string> &
   Record<ToggleKey, boolean> & {
     title_exclude_regex: string
     title_include_keywords: string
+    email_keyword_phrases: string
   }
 
 export type SettingsChanges = Partial<SettingsValues>
@@ -85,14 +97,15 @@ export type TextField = {
 
 export type KeywordsField = {
   kind: 'keywords'
-  key: 'title_include_keywords'
+  key: 'title_include_keywords' | 'email_keyword_phrases'
   label: string
+  placeholder: string
   help: string
 }
 
 export type SettingField = NumberField | ToggleField | TextField | KeywordsField
 
-export type SectionId = 'scoring' | 'title-filters' | 'scheduler' | 'reminders' | 'email'
+export type SectionId = 'scoring' | 'title-filters' | 'scheduler' | 'reminders' | 'email' | 'email-filter'
 
 export type SettingSection = {
   id: SectionId
@@ -107,6 +120,14 @@ export const KEYWORDS_MAX = 50
 
 export const KEYWORD_MAX_LENGTH = 50
 
+export const PHRASES_MAX = 50
+
+export const PHRASE_MIN_LENGTH = 3
+
+export const PHRASE_MAX_LENGTH = 60
+
+const PHRASE_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9' -]*[A-Za-z0-9])?$/
+
 export const numberKeys: NumberKey[] = [
   'daily_score_cap',
   'apply_threshold',
@@ -119,9 +140,15 @@ export const numberKeys: NumberKey[] = [
   'email_sync_lookback_days',
   'email_sync_timeout_seconds',
   'email_sync_interval_minutes',
+  'email_company_match_days',
 ]
 
-export const toggleKeys: ToggleKey[] = ['scheduler_enabled', 'followup_reminders_enabled', 'email_auto_status_enabled']
+export const toggleKeys: ToggleKey[] = [
+  'scheduler_enabled',
+  'followup_reminders_enabled',
+  'email_auto_status_enabled',
+  'email_broad_filter_enabled',
+]
 
 export const settingSections: SettingSection[] = [
   {
@@ -174,6 +201,7 @@ export const settingSections: SettingSection[] = [
         kind: 'keywords',
         key: 'title_include_keywords',
         label: 'Include keywords',
+        placeholder: 'python, react, automation',
         help: 'Separate keywords with commas. A title must contain at least one of them, except priority 1 jobs.',
       },
     ],
@@ -289,6 +317,35 @@ export const settingSections: SettingSection[] = [
       },
     ],
   },
+  {
+    id: 'email-filter',
+    title: 'Email filter',
+    column: 'right',
+    fields: [
+      {
+        kind: 'toggle',
+        key: 'email_broad_filter_enabled',
+        label: 'Catch job emails from any sender',
+        help: 'Also fetches emails whose subject names a company you applied to or has a keyword phrase. Run a preview before turning it on.',
+      },
+      {
+        kind: 'number',
+        key: 'email_company_match_days',
+        label: 'Company match window',
+        unit: 'days',
+        min: 7,
+        max: 365,
+        help: 'Applications from this many days back are used for company matching. Rejected and withdrawn ones are ignored.',
+      },
+      {
+        kind: 'keywords',
+        key: 'email_keyword_phrases',
+        label: 'Keyword phrases',
+        placeholder: 'your application, interview, job offer',
+        help: 'Separate phrases with commas, 3 to 60 characters each. Letters, digits, spaces, hyphens and apostrophes only.',
+      },
+    ],
+  },
 ]
 
 const numberFields: NumberField[] = settingSections
@@ -307,6 +364,7 @@ export const numberOptions: Record<NumberKey, number[]> = {
   email_sync_lookback_days: [1, 3, 7, 14, 21, 30],
   email_sync_timeout_seconds: [60, 120, 180, 300, 450, 600, 900],
   email_sync_interval_minutes: [15, 30, 60, 120, 180, 240, 360, 720, 1440],
+  email_company_match_days: [7, 14, 30, 60, 90, 180, 365],
 }
 
 export function optionsFor(key: NumberKey, current: string): number[] {
@@ -328,6 +386,10 @@ function isWholeNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value)
 }
 
+function isStringList(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string')
+}
+
 export function parseSettings(out: SettingsOut): SettingsValues | null {
   const raw = out.settings
   const values: Record<string, unknown> = {}
@@ -343,10 +405,13 @@ export function parseSettings(out: SettingsOut): SettingsValues | null {
   }
   const regex = raw.title_exclude_regex?.value
   const keywords = raw.title_include_keywords?.value
+  const phrases = raw.email_keyword_phrases?.value
   if (typeof regex !== 'string') return null
-  if (!Array.isArray(keywords) || !keywords.every((item) => typeof item === 'string')) return null
+  if (!isStringList(keywords)) return null
+  if (!isStringList(phrases)) return null
   values.title_exclude_regex = regex
   values.title_include_keywords = keywords
+  values.email_keyword_phrases = phrases
   return values as unknown as SettingsValues
 }
 
@@ -356,6 +421,7 @@ export function toDraft(values: SettingsValues): SettingsDraft {
   for (const key of toggleKeys) draft[key] = values[key]
   draft.title_exclude_regex = values.title_exclude_regex
   draft.title_include_keywords = values.title_include_keywords.join(', ')
+  draft.email_keyword_phrases = values.email_keyword_phrases.join(', ')
   return draft as unknown as SettingsDraft
 }
 
@@ -363,6 +429,13 @@ export function splitKeywords(text: string): string[] {
   return text
     .split(',')
     .map((item) => item.trim())
+    .filter((item) => item !== '')
+}
+
+export function splitPhrases(text: string): string[] {
+  return text
+    .split(',')
+    .map((item) => item.split(/\s+/).filter((part) => part !== '').join(' '))
     .filter((item) => item !== '')
 }
 
@@ -378,7 +451,8 @@ export function isDirty(draft: SettingsDraft, values: SettingsValues): boolean {
     if (draft[key] !== values[key]) return true
   }
   if (draft.title_exclude_regex !== values.title_exclude_regex) return true
-  return !sameList(splitKeywords(draft.title_include_keywords), values.title_include_keywords)
+  if (!sameList(splitKeywords(draft.title_include_keywords), values.title_include_keywords)) return true
+  return !sameList(splitPhrases(draft.email_keyword_phrases), values.email_keyword_phrases)
 }
 
 export function buildChanges(
@@ -432,6 +506,25 @@ export function buildChanges(
       errors.title_include_keywords = 'Remove duplicate keywords.'
     } else {
       changes.title_include_keywords = keywords
+    }
+  }
+
+  const phrases = splitPhrases(draft.email_keyword_phrases)
+  if (!sameList(phrases, values.email_keyword_phrases)) {
+    const lowered = phrases.map((item) => item.toLowerCase())
+    if (phrases.length === 0) {
+      errors.email_keyword_phrases = 'Enter at least one phrase.'
+    } else if (phrases.length > PHRASES_MAX) {
+      errors.email_keyword_phrases = `Use ${PHRASES_MAX} phrases or fewer.`
+    } else if (phrases.some((item) => item.length < PHRASE_MIN_LENGTH || item.length > PHRASE_MAX_LENGTH)) {
+      errors.email_keyword_phrases = `Each phrase must be ${PHRASE_MIN_LENGTH} to ${PHRASE_MAX_LENGTH} characters.`
+    } else if (phrases.some((item) => !PHRASE_PATTERN.test(item))) {
+      errors.email_keyword_phrases =
+        'Use only letters, digits, spaces, hyphens and apostrophes, starting and ending with a letter or digit.'
+    } else if (new Set(lowered).size !== lowered.length) {
+      errors.email_keyword_phrases = 'Remove duplicate phrases.'
+    } else {
+      changes.email_keyword_phrases = phrases
     }
   }
 

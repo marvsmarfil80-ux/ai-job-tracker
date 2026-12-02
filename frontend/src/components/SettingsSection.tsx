@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Bell, Clock, ListFilter, Mail, Sparkles } from 'lucide-react'
+import { Bell, Clock, ListFilter, Mail, ShieldCheck, Sparkles } from 'lucide-react'
 import SettingRow from './SettingRow'
 import type { FieldErrors, SectionId, SettingKey, SettingSection, SettingsDraft } from '../lib/settings'
 
@@ -17,6 +17,7 @@ const icons: Record<SectionId, ReactNode> = {
   scheduler: <Clock size={15} aria-hidden="true" />,
   reminders: <Bell size={15} aria-hidden="true" />,
   email: <Mail size={15} aria-hidden="true" />,
+  'email-filter': <ShieldCheck size={15} aria-hidden="true" />,
 }
 
 export default function SettingsSection({ section, draft, errors, disabled, onChange }: SettingsSectionProps) {

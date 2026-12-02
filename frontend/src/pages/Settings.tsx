@@ -68,6 +68,7 @@ function cleanMessage(message: string): string {
     .replace(/^Value error, /, '')
     .replace(/^title_exclude_regex /, 'The pattern ')
     .replace(/^title_include_keywords /, 'The keyword list ')
+    .replace(/^email_keyword_phrases /, 'The phrase list ')
 }
 
 function splitValidation(error: ApiError): { fields: FieldErrors; other: string[] } {
