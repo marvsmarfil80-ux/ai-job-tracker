@@ -10,7 +10,9 @@ export const sampleEmails: EmailOut[] = [
     sender: 'hiring@northstar.example.com',
     subject: 'Interview invitation for Frontend Developer',
     snippet: 'Thanks for applying to Northstar. We would like to schedule a 30-minute call with you next week.',
+    match_reason: 'allowed_sender',
     application: { id: 412, status: 'interview', job_title: 'Frontend Developer', company: 'Northstar' },
+    jobs: [],
   },
   {
     id: 120,
@@ -21,7 +23,9 @@ export const sampleEmails: EmailOut[] = [
     sender: 'talent@orbit.example.com',
     subject: 'A quick question about your experience',
     snippet: 'Could you share a little more about the projects listed on your profile before we continue?',
+    match_reason: 'company',
     application: null,
+    jobs: [],
   },
   {
     id: 119,
@@ -32,7 +36,9 @@ export const sampleEmails: EmailOut[] = [
     sender: 'recruiting@cloudatlas.example.com',
     subject: 'Your application has been received',
     snippet: 'We received your application for Junior Web Developer and will review it soon.',
+    match_reason: 'allowed_sender',
     application: null,
+    jobs: [],
   },
   {
     id: 118,
@@ -43,7 +49,9 @@ export const sampleEmails: EmailOut[] = [
     sender: 'jobs@northgate.example.com',
     subject: 'Next step: take-home task',
     snippet: 'Please complete the attached task within five days. Instructions are in the candidate portal.',
+    match_reason: 'keyword',
     application: { id: 415, status: 'assessment', job_title: 'Web Developer', company: 'Northgate Digital' },
+    jobs: [],
   },
   {
     id: 117,
@@ -54,7 +62,9 @@ export const sampleEmails: EmailOut[] = [
     sender: 'people@brightlane.example.com',
     subject: 'Offer for Frontend Engineer',
     snippet: 'We are happy to offer you the Frontend Engineer role at Brightlane Labs.',
+    match_reason: 'company',
     application: { id: 413, status: 'offer', job_title: 'Frontend Engineer', company: 'Brightlane Labs' },
+    jobs: [],
   },
   {
     id: 116,
@@ -65,7 +75,9 @@ export const sampleEmails: EmailOut[] = [
     sender: 'careers@harbor.example.com',
     subject: 'Update on your application',
     snippet: 'Thank you for your interest. We have decided to move forward with other candidates.',
+    match_reason: 'allowed_sender',
     application: { id: 409, status: 'rejected', job_title: 'Junior React Developer', company: 'Harbor Works' },
+    jobs: [],
   },
   {
     id: 115,
@@ -76,7 +88,9 @@ export const sampleEmails: EmailOut[] = [
     sender: 'noreply@cloudatlas.example.com',
     subject: 'Our newsletter for this month',
     snippet: 'Read the latest stories from our team and see what we have been building.',
+    match_reason: 'allowed_sender',
     application: null,
+    jobs: [],
   },
   {
     id: 114,
@@ -87,7 +101,9 @@ export const sampleEmails: EmailOut[] = [
     sender: 'hiring@northstar.example.com',
     subject: 'Re: your application',
     snippet: 'Following up on our last message about the role.',
+    match_reason: 'allowed_sender',
     application: null,
+    jobs: [],
   },
   {
     id: 113,
@@ -98,7 +114,9 @@ export const sampleEmails: EmailOut[] = [
     sender: 'recruiting@cloudatlas.example.com',
     subject: 'Scheduling your first call',
     snippet: 'Please pick a time that works for you from the options below.',
+    match_reason: 'allowed_sender',
     application: null,
+    jobs: [],
   },
   {
     id: 112,
@@ -109,7 +127,13 @@ export const sampleEmails: EmailOut[] = [
     sender: 'alerts@jobs.example.com',
     subject: '12 new jobs for Junior Web Developer',
     snippet: 'New jobs matching your saved search are waiting for you.',
+    match_reason: 'allowed_sender',
     application: null,
+    jobs: [
+      { id: 701, title: 'Junior Web Developer', company: 'Northstar', url: 'https://jobs.example.com/view/701' },
+      { id: 702, title: 'Frontend Developer', company: 'Orbit Labs', url: 'https://jobs.example.com/view/702' },
+      { id: 703, title: 'Support Engineer', company: null, url: 'https://jobs.example.com/view/703' },
+    ],
   },
   {
     id: 111,
@@ -120,7 +144,9 @@ export const sampleEmails: EmailOut[] = [
     sender: 'alerts@jobs.example.com',
     subject: 'Jobs you may be interested in',
     snippet: 'See the latest roles picked for you this week.',
+    match_reason: 'allowed_sender',
     application: null,
+    jobs: [],
   },
 ]
 

@@ -14,11 +14,20 @@ export type EmailClass =
   | 'rejection'
   | 'offer'
 
+export type MatchReason = 'allowed_sender' | 'company' | 'keyword'
+
 export type LinkedApplication = {
   id: number
   status: string
   job_title: string
   company: string | null
+}
+
+export type AlertJob = {
+  id: number
+  title: string
+  company: string | null
+  url: string
 }
 
 export type EmailOut = {
@@ -30,7 +39,9 @@ export type EmailOut = {
   sender: string
   subject: string | null
   snippet: string | null
+  match_reason: MatchReason | null
   application: LinkedApplication | null
+  jobs: AlertJob[]
 }
 
 export type EmailList = {
@@ -62,6 +73,17 @@ export type EmailProcessResult = {
 
 export type SyncStarted = {
   run_id: number
+}
+
+export type EmailPreview = {
+  allowed_sender: number
+  company: number
+  keyword: number
+  total_unique: number
+  capped: boolean
+  since: string
+  query_length: number
+  broad_filter_enabled: boolean
 }
 
 export type AllowedSender = {
@@ -131,6 +153,12 @@ export const linkedOptions: { value: 'yes' | 'no'; label: string }[] = [
   { value: 'no', label: 'Not linked' },
 ]
 
+export const matchReasonOptions: { value: MatchReason; label: string }[] = [
+  { value: 'allowed_sender', label: 'Allowed sender' },
+  { value: 'company', label: 'Company match' },
+  { value: 'keyword', label: 'Keyword' },
+]
+
 const kindTones: Record<EmailKind, Tone> = {
   application: 'info',
   job_alert: 'idle',
@@ -180,6 +208,19 @@ export function emailClassText(email: EmailOut): string | null {
   if (email.class !== null) return labelFrom(classOptions, email.class)
   if (email.kind === 'application' && email.status === 'processed') return 'No class'
   return null
+}
+
+export function matchReasonLabel(reason: string): string {
+  return labelFrom(matchReasonOptions, reason)
+}
+
+export function isWebUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value)
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:'
+  } catch {
+    return false
+  }
 }
 
 export function senderInitial(sender: string): string {
@@ -232,6 +273,10 @@ export function startEmailSync(): Promise<SyncStarted> {
   return api.post<SyncStarted>('/emails/sync')
 }
 
+export function previewEmailSync(): Promise<EmailPreview> {
+  return api.post<EmailPreview>('/emails/sync/preview')
+}
+
 export function fetchAllowedSenders(): Promise<AllowedSenderList> {
   return api.get<AllowedSenderList>('/allowed-senders')
 }
@@ -276,7 +321,13 @@ export function emailErrorText(email: EmailOut): { title: string; detail: string
   if (email.kind === 'job_alert') {
     return {
       title: 'Could not read this job alert',
-      detail: 'The layout was not recognized, so no jobs were taken from it.',
+      detail: 'It has no job links or no readable job titles, so no jobs were taken from it.',
+    }
+  }
+  if (email.match_reason === null) {
+    return {
+      title: 'This email did not match the filter',
+      detail: 'It matched no allowed sender, company name or keyword phrase, so it was not sent to the AI.',
     }
   }
   return {

@@ -7,6 +7,7 @@ import {
   emailKindLabel,
   emailStatusText,
   emailStatusTone,
+  matchReasonLabel,
   parseSender,
 } from '../lib/emails'
 import type { Tone } from '../lib/hunt'
@@ -185,6 +186,12 @@ export default function EmailList({
                             <Link2 size={12} aria-hidden="true" />
                             Linked
                           </span>
+                        </>
+                      )}
+                      {item.match_reason !== null && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span>{matchReasonLabel(item.match_reason)}</span>
                         </>
                       )}
                     </span>

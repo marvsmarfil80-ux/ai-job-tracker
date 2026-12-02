@@ -70,7 +70,7 @@ export default function AllowedSendersCard({
             Allowed senders
           </h2>
           <p className="mt-1 text-sm text-ink-muted">
-            Exact email addresses only. Emails are imported only from enabled senders.
+            Exact email addresses only. Emails from enabled senders are always imported. Other emails are imported only when the email filter in Settings is on.
           </p>
         </div>
         {!formOpen && (

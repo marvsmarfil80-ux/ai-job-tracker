@@ -1,4 +1,5 @@
-import { ChevronDown, Link2, Unlink } from 'lucide-react'
+import { ChevronDown, ExternalLink, Link2, Unlink } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import ChoiceMenu from './ChoiceMenu'
 import type { ChoiceOption } from './ChoiceMenu'
 import EmptyState from './EmptyState'
@@ -12,6 +13,8 @@ import {
   emailErrorText,
   emailKindLabel,
   emailStatusText,
+  isWebUrl,
+  matchReasonLabel,
   parseSender,
 } from '../lib/emails'
 import type { Tone } from '../lib/hunt'
@@ -108,6 +111,12 @@ export default function EmailDetailPanel({
             </span>
           </>
         )}
+        {email.match_reason !== null && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>Matched by {matchReasonLabel(email.match_reason).toLowerCase()}</span>
+          </>
+        )}
       </p>
 
       {errorInfo !== null && (
@@ -128,7 +137,45 @@ export default function EmailDetailPanel({
 
       <div className="mt-5 border-t border-line pt-5">
         {email.kind !== 'application' ? (
-          <p className="text-sm text-ink-muted">Job alerts create jobs and are not linked to applications.</p>
+          <>
+            <h3 className={sectionLabel}>Jobs from this alert</h3>
+            {email.jobs.length === 0 ? (
+              <p className="mt-2 text-sm text-ink-muted">
+                {email.status === 'unprocessed'
+                  ? 'This alert has not been processed yet.'
+                  : 'No jobs were created from this alert.'}
+              </p>
+            ) : (
+              <ul className="mt-2 divide-y divide-line rounded-lg border border-line">
+                {email.jobs.map((job) => (
+                  <li key={job.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                    <div className="min-w-0">
+                      <p className="break-words text-sm font-semibold text-ink">{job.title}</p>
+                      <p className="mt-0.5 break-words text-xs text-ink-muted">
+                        {job.company ?? 'Company not listed'}
+                      </p>
+                    </div>
+                    {isWebUrl(job.url) && (
+                      <a href={job.url} target="_blank" rel="noopener noreferrer" className={outlineButton}>
+                        Open listing
+                        <ExternalLink size={14} aria-hidden="true" />
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link
+              to="/jobs"
+              className="mt-3 inline-flex h-9 items-center text-sm font-medium text-accent-ink hover:underline"
+            >
+              View in Jobs to Apply
+            </Link>
+            <p className="mt-1 text-xs text-ink-muted">
+              Job alerts create jobs and are not linked to applications. Opening a listing does not mark it as
+              applied.
+            </p>
+          </>
         ) : (
           <>
             <h3 className={sectionLabel}>Linked application</h3>
