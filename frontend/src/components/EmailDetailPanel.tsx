@@ -90,10 +90,10 @@ export default function EmailDetailPanel({
   return (
     <section aria-label="Email detail" className="rounded-card border border-line bg-surface p-6 shadow-card">
       <p className={sectionLabel}>Email detail</p>
-      <h2 className="mt-1.5 break-words text-lg font-bold tracking-tight text-ink">
+      <h2 className="mt-1.5 wrap-break-word text-lg font-bold tracking-tight text-ink">
         {email.subject ?? 'No subject'}
       </h2>
-      <p className="mt-1 break-words text-sm font-medium text-ink">{sender.name}</p>
+      <p className="mt-1 wrap-break-word text-sm font-medium text-ink">{sender.name}</p>
       {sender.address !== sender.name && (
         <p className="break-all text-xs text-ink-muted">{sender.address}</p>
       )}
@@ -129,7 +129,7 @@ export default function EmailDetailPanel({
       {email.snippet && (
         <div className="mt-5">
           <h3 className={sectionLabel}>Snippet</h3>
-          <p className="mt-2 whitespace-pre-line break-words rounded-lg bg-sunken px-4 py-3 text-sm text-ink">
+          <p className="mt-2 whitespace-pre-line wrap-break-word rounded-lg bg-sunken px-4 py-3 text-sm text-ink">
             {email.snippet}
           </p>
         </div>
@@ -150,8 +150,8 @@ export default function EmailDetailPanel({
                 {email.jobs.map((job) => (
                   <li key={job.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                     <div className="min-w-0">
-                      <p className="break-words text-sm font-semibold text-ink">{job.title}</p>
-                      <p className="mt-0.5 break-words text-xs text-ink-muted">
+                      <p className="wrap-break-word text-sm font-semibold text-ink">{job.title}</p>
+                      <p className="mt-0.5 wrap-break-word text-xs text-ink-muted">
                         {job.company ?? 'Company not listed'}
                       </p>
                     </div>
@@ -182,11 +182,11 @@ export default function EmailDetailPanel({
             {linked !== null ? (
               <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line px-4 py-3">
                 <div className="min-w-0">
-                  <p className="flex items-center gap-1.5 break-words text-sm font-semibold text-ink">
+                  <p className="flex items-center gap-1.5 wrap-break-word text-sm font-semibold text-ink">
                     <Link2 size={14} aria-hidden="true" className="shrink-0 text-accent-ink" />
                     {linked.job_title}
                   </p>
-                  <p className="mt-0.5 break-words text-xs text-ink-muted">
+                  <p className="mt-0.5 wrap-break-word text-xs text-ink-muted">
                     {linked.company ?? 'Company not listed'}
                   </p>
                 </div>

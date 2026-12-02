@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { CircleAlert, X } from 'lucide-react'
-import type { EmailProcessResult } from '../lib/emails'
+import type { EmailPreview, EmailProcessResult } from '../lib/emails'
 import {
   PROCESS_LIMIT_DEFAULT,
   PROCESS_LIMIT_MAX,
   PROCESS_LIMIT_MIN,
   stoppedReasonText,
 } from '../lib/emails'
+import { formatDateTime } from '../lib/time'
 
 type EmailActionConfirmProps = {
   mode: 'process' | 'sync'
@@ -36,7 +37,7 @@ export function EmailActionConfirm({ mode, busy, onConfirm, onCancel }: EmailAct
       <p className="mt-1 text-sm">
         {isProcess
           ? 'Processes the oldest unprocessed emails. Application emails are sent to Groq (sender, subject and snippet only) and use the shared daily AI quota.'
-          : 'Imports new emails from your enabled allowed senders (read-only), then processes them with Groq. This uses the shared daily AI quota.'}
+          : 'Imports new matching emails from Gmail (read-only), then processes them with Groq. Matching uses your allowed senders and, when turned on in Settings, company names and keyword phrases. This uses the shared daily AI quota.'}
       </p>
       {isProcess && (
         <div className="mt-3">
@@ -127,6 +128,61 @@ export function ProcessResultCard({
         <p className="mt-3 flex items-start gap-2 rounded-lg bg-warn-soft px-4 py-3 text-sm text-warn-ink">
           <CircleAlert size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
           {stoppedReasonText(result.stopped_reason)}
+        </p>
+      )}
+    </section>
+  )
+}
+
+export function PreviewResultCard({
+  preview,
+  onDismiss,
+}: {
+  preview: EmailPreview
+  onDismiss: () => void
+}) {
+  const stats: [string, number][] = [
+    ['Allowed senders', preview.allowed_sender],
+    ['Company match', preview.company],
+    ['Keyword', preview.keyword],
+    ['Total unique', preview.total_unique],
+  ]
+
+  return (
+    <section aria-label="Filter preview" className="rounded-card border border-line bg-surface p-5 shadow-card">
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="text-base font-semibold text-ink">Filter preview</h2>
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label="Dismiss filter preview"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 hover:bg-sunken hover:text-ink"
+        >
+          <X size={16} aria-hidden="true" />
+        </button>
+      </div>
+      <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {stats.map(([label, value]) => (
+          <div key={label} className="rounded-lg bg-sunken p-3">
+            <dt className="text-xs text-ink-muted">{label}</dt>
+            <dd className="mt-1 text-lg font-semibold text-ink">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-3 text-xs text-ink-muted">Looking back to {formatDateTime(preview.since)}.</p>
+      <p className="mt-2 text-sm text-ink-muted">
+        The broad filter is {preview.broad_filter_enabled ? 'on' : 'off'}. A real sync would use a query of{' '}
+        {preview.query_length} characters.
+      </p>
+      <p className="mt-2 text-sm text-ink-muted">
+        Company and keyword parts are counted even when the broad filter is off. Nothing was imported or sent to the
+        AI.
+      </p>
+      {preview.capped && (
+        <p className="mt-3 flex items-start gap-2 rounded-lg bg-warn-soft px-4 py-3 text-sm text-warn-ink">
+          <CircleAlert size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+          At least one part reached 100 messages, so real counts may be higher. Narrow the phrases before turning the
+          broad filter on.
         </p>
       )}
     </section>

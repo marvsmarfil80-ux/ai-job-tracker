@@ -1,4 +1,4 @@
-import type { AllowedSender, EmailCounts, EmailOut, EmailProcessResult } from '../lib/emails'
+import type { AllowedSender, EmailCounts, EmailOut, EmailPreview, EmailProcessResult } from '../lib/emails'
 
 export const sampleEmails: EmailOut[] = [
   {
@@ -175,4 +175,15 @@ export const sampleProcessResult: EmailProcessResult = {
   skipped_by_cap: 2,
   stopped_reason: 'cap_reached',
   cap: { limit: 20, used_before: 15, remaining_after: 0 },
+}
+
+export const samplePreview: EmailPreview = {
+  allowed_sender: 4,
+  company: 2,
+  keyword: 5,
+  total_unique: 9,
+  capped: false,
+  since: '2026-11-30T00:00:00Z',
+  query_length: 420,
+  broad_filter_enabled: false,
 }

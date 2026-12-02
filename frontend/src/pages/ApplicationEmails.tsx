@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CircleAlert, Clock, RefreshCw, Sparkles, Unlink } from 'lucide-react'
+import { CircleAlert, Clock, RefreshCw, Search, Sparkles, Unlink } from 'lucide-react'
 import PageHeader from '../components/PageHeader'
 import StatCard from '../components/StatCard'
 import SkeletonBlock from '../components/SkeletonBlock'
@@ -8,7 +8,7 @@ import EmailList, { EmailListSkeleton } from '../components/EmailList'
 import EmailDetailPanel, { EmailDetailSkeleton } from '../components/EmailDetailPanel'
 import AllowedSendersCard from '../components/AllowedSendersCard'
 import EmailsFilterBar from '../components/EmailsFilterBar'
-import { EmailActionConfirm, ProcessResultCard } from '../components/EmailActionsPanel'
+import { EmailActionConfirm, PreviewResultCard, ProcessResultCard } from '../components/EmailActionsPanel'
 import type { ChoiceOption } from '../components/ChoiceMenu'
 import { ApiError } from '../types'
 import type { ApplicationOut } from '../lib/applications'
@@ -18,6 +18,7 @@ import type {
   EmailFilters,
   EmailKind,
   EmailOut,
+  EmailPreview,
   EmailProcessResult,
 } from '../lib/emails'
 import {
@@ -30,6 +31,7 @@ import {
   fetchLinkableApplications,
   linkEmail,
   processEmails,
+  previewEmailSync,
   setAllowedSenderEnabled,
   startEmailSync,
 } from '../lib/emails'
@@ -54,7 +56,7 @@ type Notice = {
   tone: 'ok' | 'warn' | 'err'
 }
 
-type Busy = 'process' | 'sync' | 'link' | 'add' | 'toggle'
+type Busy = 'process' | 'sync' | 'preview' | 'link' | 'add' | 'toggle'
 
 function errorText(error: unknown, fallback: string): string {
   if (error instanceof ApiError) {
@@ -106,6 +108,7 @@ export default function ApplicationEmails() {
   const [busyId, setBusyId] = useState<number | null>(null)
   const [confirm, setConfirm] = useState<'process' | 'sync' | null>(null)
   const [processResult, setProcessResult] = useState<EmailProcessResult | null>(null)
+  const [preview, setPreview] = useState<EmailPreview | null>(null)
   const [detailError, setDetailError] = useState<string | null>(null)
   const [notice, setNotice] = useState<Notice | null>(null)
   const busyRef = useRef(false)
@@ -367,6 +370,23 @@ export default function ApplicationEmails() {
     }
   }
 
+  async function handlePreview() {
+    if (busyRef.current) return
+    busyRef.current = true
+    setBusy('preview')
+    setNotice(null)
+    setPreview(null)
+    try {
+      const result = await previewEmailSync()
+      setPreview(result)
+    } catch (error) {
+      setNotice({ message: errorText(error, 'Could not preview the email filter.'), tone: 'err' })
+    } finally {
+      busyRef.current = false
+      setBusy(null)
+    }
+  }
+
   function renderList() {
     if (listError !== null) {
       return (
@@ -431,9 +451,18 @@ export default function ApplicationEmails() {
       <PageHeader
         eyebrow="READ-ONLY GMAIL"
         title="Application Emails"
-        description="Emails from your allowed senders. Only the sender, subject and a short snippet are sent to the AI."
+        description="Emails that match your allowed senders or the email filter. Only the sender, subject and a short snippet are sent to the AI."
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handlePreview}
+              disabled={busyActive}
+              className={outlineButton}
+            >
+              <Search size={16} aria-hidden="true" />
+              Preview filter
+            </button>
             <button
               type="button"
               onClick={() => setConfirm('process')}
@@ -477,6 +506,12 @@ export default function ApplicationEmails() {
         </p>
       )}
 
+      {busy === 'preview' && (
+        <p role="status" className="mb-6 rounded-lg bg-warn-soft px-4 py-3 text-sm text-warn-ink">
+          Counting matching emails in Gmail. This can take up to a minute.
+        </p>
+      )}
+
       {notice !== null && (
         <p role="status" className={`mb-6 rounded-lg px-4 py-3 text-sm ${noticeClasses[notice.tone]}`}>
           {notice.message}
@@ -486,6 +521,12 @@ export default function ApplicationEmails() {
       {processResult !== null && (
         <div className="mb-6">
           <ProcessResultCard result={processResult} onDismiss={() => setProcessResult(null)} />
+        </div>
+      )}
+
+      {preview !== null && (
+        <div className="mb-6">
+          <PreviewResultCard preview={preview} onDismiss={() => setPreview(null)} />
         </div>
       )}
 
