@@ -9,18 +9,33 @@
 <body class="popup">
 <main class="wrap">
 <header class="top">
+<div class="brand">
+<svg class="logo" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor"></rect><path d="M8 12.5l2.7 2.7L16 9.5" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 <h1>Save Job</h1>
-<a id="optionsLink" href="options.html" target="_blank" rel="noopener">Options</a>
+</div>
+<a id="optionsLink" class="icon-link" href="options.html" target="_blank" rel="noopener" aria-label="Options" title="Options">
+<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+</a>
 </header>
+<ol id="stepper" class="stepper" aria-label="Progress">
+<li data-step="1" class="active" aria-current="step"><span class="dot">1</span><span>Extract</span></li>
+<li data-step="2"><span class="dot">2</span><span>Review</span></li>
+<li data-step="3"><span class="dot">3</span><span>Save</span></li>
+</ol>
 <div id="notice" class="notice" role="status" hidden>
 <span id="noticeLabel" class="notice-label"></span>
 <span id="noticeText"></span>
 </div>
-<section id="sourceBlock" class="block">
-<p id="sourceLabel" class="muted">Reading the page...</p>
+<section id="sourceBlock" class="block card">
+<p id="sourceLabel" class="source-label">Reading the page...</p>
 <p id="charCount" class="muted"></p>
-<button id="extractBtn" type="button" class="btn primary" disabled>Extract</button>
-<p class="muted">Uses 1 AI call.</p>
+<progress id="charBar" class="bar" value="0" max="1" hidden></progress>
+<button id="extractBtn" type="button" class="btn primary wide" disabled>
+<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg>
+<span>Extract</span>
+<span id="extractSpinner" class="spinner" hidden></span>
+</button>
+<p class="muted center"><span class="pill">Uses 1 AI call.</span></p>
 </section>
 <form id="draftForm" class="block" novalidate hidden>
 <div class="field">
@@ -34,15 +49,21 @@
 </div>
 <div class="field">
 <label for="description">Description</label>
-<textarea id="description" rows="6" maxlength="4000"></textarea>
+<textarea id="description" rows="4" maxlength="4000"></textarea>
 </div>
 <div class="field">
 <label for="pageUrl">Page URL</label>
+<div class="chip">
+<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
 <input id="pageUrl" type="text" readonly>
 </div>
+</div>
+<details id="moreOptions" class="more">
+<summary>More options</summary>
+<div class="more-body">
 <label class="check" for="applied">
-<input id="applied" type="checkbox">
 <span>I applied</span>
+<span class="switch-wrap"><span id="appliedState" class="muted">Off</span><input id="applied" class="switch-input" type="checkbox"></span>
 </label>
 <div class="field">
 <label for="employerEmail">Employer email (optional)</label>
@@ -50,12 +71,17 @@
 <p id="employerHint" class="hint" hidden>Enter one valid email address</p>
 <p class="muted">Adds this address to your allowed senders so its emails are read.</p>
 </div>
+</div>
+</details>
 <div class="actions">
-<button id="saveBtn" type="submit" class="btn primary">Save job</button>
+<button id="saveBtn" type="submit" class="btn primary grow">Save job</button>
 <button id="clearBtn" type="button" class="btn secondary">Clear</button>
 </div>
 </form>
-<p id="savedLink" class="block" hidden><a href="http://127.0.0.1:5173/jobs" target="_blank" rel="noopener">Open Jobs to Apply</a></p>
+<p id="savedLink" class="block saved" hidden>
+<svg class="big-check" viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<a class="btn primary wide" href="http://127.0.0.1:5173/jobs" target="_blank" rel="noopener">Open Jobs to Apply</a>
+</p>
 </main>
 <script src="api.js"></script>
 <script src="popup.js"></script>

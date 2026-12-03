@@ -3,6 +3,7 @@
   var MAX_PAGE_TEXT = 4000;
   var MAX_URL = 2000;
   var MAX_EMAIL = 200;
+  var MAX_TEXTAREA = 260;
   var DUPLICATE_TEXT = "Job already exists";
   var EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -13,17 +14,22 @@
   var notice = el("notice");
   var noticeLabel = el("noticeLabel");
   var noticeText = el("noticeText");
+  var stepper = el("stepper");
   var sourceBlock = el("sourceBlock");
   var sourceLabel = el("sourceLabel");
   var charCount = el("charCount");
+  var charBar = el("charBar");
   var extractBtn = el("extractBtn");
+  var extractSpinner = el("extractSpinner");
   var draftForm = el("draftForm");
   var titleInput = el("title");
   var company = el("company");
   var companyHint = el("companyHint");
   var description = el("description");
   var pageUrl = el("pageUrl");
+  var moreOptions = el("moreOptions");
   var applied = el("applied");
+  var appliedState = el("appliedState");
   var employerEmail = el("employerEmail");
   var employerHint = el("employerHint");
   var saveBtn = el("saveBtn");
@@ -97,6 +103,29 @@
       : "Something went wrong.";
   }
 
+  function setStep(n) {
+    var items = stepper.children;
+    for (var i = 0; i < items.length; i++) {
+      var number = i + 1;
+      items[i].classList.toggle("active", number === n);
+      items[i].classList.toggle("done", number < n);
+      if (number === n) {
+        items[i].setAttribute("aria-current", "step");
+      } else {
+        items[i].removeAttribute("aria-current");
+      }
+    }
+  }
+
+  function autosize() {
+    description.style.height = "auto";
+    description.style.height = Math.min(description.scrollHeight, MAX_TEXTAREA) + "px";
+  }
+
+  function updateAppliedState() {
+    appliedState.textContent = applied.checked ? "On" : "Off";
+  }
+
   function showNotice(kind, label, text) {
     notice.className = kind ? "notice " + kind : "notice";
     noticeLabel.textContent = label;
@@ -118,6 +147,7 @@
   }
 
   function showSource() {
+    setStep(1);
     sourceBlock.hidden = false;
     draftForm.hidden = true;
     savedLink.hidden = true;
@@ -130,9 +160,13 @@
     pageUrl.value = draft.url || "";
     applied.checked = draft.applied === true;
     employerEmail.value = typeof draft.employerEmail === "string" ? draft.employerEmail : "";
+    moreOptions.open = applied.checked || employerEmail.value.trim() !== "";
+    updateAppliedState();
+    setStep(2);
     sourceBlock.hidden = true;
     draftForm.hidden = false;
     savedLink.hidden = true;
+    autosize();
     updateRule();
   }
 
@@ -178,6 +212,7 @@
     pageInfo = null;
     sourceLabel.textContent = "No text to send";
     charCount.textContent = "";
+    charBar.hidden = true;
     extractBtn.disabled = true;
     showNotice("error", "Error", text);
   }
@@ -186,6 +221,7 @@
     pageInfo = null;
     sourceLabel.textContent = "Reading the page...";
     charCount.textContent = "";
+    charBar.hidden = true;
     extractBtn.disabled = true;
 
     if (!tab) {
@@ -234,6 +270,9 @@
       charCount.textContent =
         "Sending " + text.length.toLocaleString("en-US") + " of " +
         total.toLocaleString("en-US") + " characters";
+      charBar.max = total;
+      charBar.value = text.length;
+      charBar.hidden = false;
     } else {
       charCount.textContent = "Sending " + text.length.toLocaleString("en-US") + " characters";
     }
@@ -292,6 +331,7 @@
     if (!config.hasKey) {
       sourceLabel.textContent = "No text to send";
       charCount.textContent = "";
+      charBar.hidden = true;
       extractBtn.disabled = true;
       showNotice("warn", "Setup needed", "Add your API key in Options first.");
       return;
@@ -306,6 +346,7 @@
     busy = true;
     hideNotice();
     extractBtn.disabled = true;
+    extractSpinner.hidden = false;
     showNotice("", "Working", "Extracting with 1 AI call. This can take a few seconds.");
     try {
       var result = await api.request("POST", "/jobs/extract", {
@@ -331,6 +372,7 @@
       handleError(error, "extract");
     } finally {
       busy = false;
+      extractSpinner.hidden = true;
     }
   });
 
@@ -400,6 +442,7 @@
       }
     }
 
+    setStep(3);
     sourceBlock.hidden = true;
     draftForm.hidden = true;
     showNotice(problem ? "warn" : "ok", "Saved", messages.join(" "));
@@ -420,9 +463,15 @@
 
   titleInput.addEventListener("input", onEdit);
   company.addEventListener("input", onEdit);
-  description.addEventListener("input", onEdit);
+  description.addEventListener("input", function () {
+    autosize();
+    onEdit();
+  });
   employerEmail.addEventListener("input", onEdit);
-  applied.addEventListener("change", onEdit);
+  applied.addEventListener("change", function () {
+    updateAppliedState();
+    onEdit();
+  });
 
   prepare();
 })();
