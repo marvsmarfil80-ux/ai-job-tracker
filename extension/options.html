@@ -21,13 +21,22 @@
 <label for="apiKey">API key</label>
 <input id="apiKey" type="password" autocomplete="off">
 <p class="muted">The key is stored only in this browser and is sent only to the backend URL above.</p>
+<p id="keyStatus" class="muted" hidden>Key saved</p>
 </div>
 <div class="actions">
 <button id="saveOptions" type="submit" class="btn primary">Save</button>
+<button id="testConnection" type="button" class="btn secondary">Test connection</button>
 </div>
-<p id="keyStatus" class="muted" role="status" hidden>Key saved</p>
+<p class="muted">Test connection uses the saved settings. It makes no AI call.</p>
+<div id="saveNotice" class="notice" role="status" hidden>
+<span id="saveNoticeText"></span>
+</div>
+<div id="connectionNotice" class="notice" role="status" hidden>
+<span id="connectionNoticeText"></span>
+</div>
 </form>
 </main>
+<script src="api.js"></script>
 <script src="options.js"></script>
 </body>
 </html>
