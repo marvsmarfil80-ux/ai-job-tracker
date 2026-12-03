@@ -1,9 +1,10 @@
 (function () {
   var api = window.SaveJobApi;
-  var MIN_SELECTION = 200;
   var MAX_PAGE_TEXT = 4000;
   var MAX_URL = 2000;
+  var MAX_EMAIL = 200;
   var DUPLICATE_TEXT = "Job already exists";
+  var EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   var el = function (id) {
     return document.getElementById(id);
@@ -22,6 +23,9 @@
   var companyHint = el("companyHint");
   var description = el("description");
   var pageUrl = el("pageUrl");
+  var applied = el("applied");
+  var employerEmail = el("employerEmail");
+  var employerHint = el("employerHint");
   var saveBtn = el("saveBtn");
   var clearBtn = el("clearBtn");
   var savedLink = el("savedLink");
@@ -53,6 +57,46 @@
     return { source: "body", text: clean(document.body ? document.body.innerText : "") };
   }
 
+  function normalizeTabUrl(url) {
+    var parsed;
+    try {
+      parsed = new URL(url);
+    } catch (error) {
+      return url;
+    }
+    var host = parsed.hostname.toLowerCase();
+    if (host === "linkedin.com" || host.slice(-13) === ".linkedin.com") {
+      var id = parsed.searchParams.get("currentJobId");
+      if (id && /^\d{1,20}$/.test(id)) {
+        return "https://www.linkedin.com/jobs/view/" + id + "/";
+      }
+    }
+    return url;
+  }
+
+  function tabPageUrl(tab) {
+    var url = tab && typeof tab.url === "string" ? tab.url : "";
+    if (!/^https?:\/\//i.test(url)) {
+      return "";
+    }
+    return normalizeTabUrl(url);
+  }
+
+  async function getActiveTab() {
+    try {
+      var tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+      return tabs[0] || null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function errorText(error) {
+    return error && typeof error.message === "string" && error.message !== ""
+      ? error.message
+      : "Something went wrong.";
+  }
+
   function showNotice(kind, label, text) {
     notice.className = kind ? "notice " + kind : "notice";
     noticeLabel.textContent = label;
@@ -66,8 +110,11 @@
 
   function updateRule() {
     var missingCompany = company.value.trim() === "";
+    var email = employerEmail.value.trim();
+    var badEmail = email !== "" && (email.length > MAX_EMAIL || !EMAIL_PATTERN.test(email));
     companyHint.hidden = !missingCompany;
-    saveBtn.disabled = busy || missingCompany || titleInput.value.trim() === "";
+    employerHint.hidden = !badEmail;
+    saveBtn.disabled = busy || missingCompany || badEmail || titleInput.value.trim() === "";
   }
 
   function showSource() {
@@ -81,6 +128,8 @@
     company.value = draft.company || "";
     description.value = draft.description || "";
     pageUrl.value = draft.url || "";
+    applied.checked = draft.applied === true;
+    employerEmail.value = typeof draft.employerEmail === "string" ? draft.employerEmail : "";
     sourceBlock.hidden = true;
     draftForm.hidden = false;
     savedLink.hidden = true;
@@ -107,7 +156,9 @@
           title: titleInput.value,
           company: company.value,
           description: description.value,
-          url: pageUrl.value
+          url: pageUrl.value,
+          applied: applied.checked,
+          employerEmail: employerEmail.value
         }
       });
     } catch (error) {
@@ -131,23 +182,17 @@
     showNotice("error", "Error", text);
   }
 
-  async function readPage() {
+  async function readPage(tab, url) {
     pageInfo = null;
     sourceLabel.textContent = "Reading the page...";
     charCount.textContent = "";
     extractBtn.disabled = true;
 
-    var tab;
-    try {
-      var tabs = await chrome.tabs.query({ active: true, currentWindow: true });
-      tab = tabs[0];
-    } catch (error) {
+    if (!tab) {
       setUnreadable("Could not read this page.");
       return;
     }
-
-    var url = tab && typeof tab.url === "string" ? tab.url : "";
-    if (!/^https?:\/\//i.test(url)) {
+    if (url === "") {
       setUnreadable("This page cannot be read. Open a job listing on a normal web page.");
       return;
     }
@@ -198,10 +243,7 @@
   function handleError(error, from) {
     var kind = error && error.kind;
     var status = error && error.status;
-    var message =
-      error && typeof error.message === "string" && error.message !== ""
-        ? error.message
-        : "Something went wrong.";
+    var message = errorText(error);
 
     if (kind === "notconfigured") {
       showNotice("warn", "Setup needed", message);
@@ -236,10 +278,15 @@
   async function prepare() {
     hideNotice();
     var config = await api.loadConfig();
+    var tab = await getActiveTab();
+    var currentUrl = tabPageUrl(tab);
     var draft = await loadDraft();
-    if (draft) {
+    if (draft && (currentUrl === "" || draft.url === currentUrl)) {
       showDraft(draft);
       return;
+    }
+    if (draft) {
+      await clearDraft();
     }
     showSource();
     if (!config.hasKey) {
@@ -249,7 +296,7 @@
       showNotice("warn", "Setup needed", "Add your API key in Options first.");
       return;
     }
-    await readPage();
+    await readPage(tab, currentUrl);
   }
 
   extractBtn.addEventListener("click", async function () {
@@ -269,7 +316,9 @@
         title: result && typeof result.title === "string" ? result.title : "",
         company: result && typeof result.company === "string" ? result.company : "",
         description: result && typeof result.description === "string" ? result.description : "",
-        url: pageInfo.url
+        url: pageInfo.url,
+        applied: false,
+        employerEmail: ""
       };
       showDraft(draft);
       await saveDraft();
@@ -306,19 +355,57 @@
       body.description = text;
     }
 
+    var job;
     try {
-      await api.request("POST", "/jobs", body);
-      await clearDraft();
-      sourceBlock.hidden = true;
-      draftForm.hidden = true;
-      showNotice("ok", "Saved", "The job was saved.");
-      savedLink.hidden = false;
+      job = await api.request("POST", "/jobs", body);
     } catch (error) {
-      handleError(error, "save");
-    } finally {
       busy = false;
       updateRule();
+      handleError(error, "save");
+      return;
     }
+
+    await clearDraft();
+    var messages = ["The job was saved."];
+    var problem = false;
+
+    if (applied.checked) {
+      var jobId = job && typeof job.id === "number" ? job.id : null;
+      if (jobId === null) {
+        problem = true;
+        messages.push("The application was not created: the job id is missing.");
+      } else {
+        try {
+          await api.request("POST", "/applications", { job_id: jobId });
+          messages.push("The application was created.");
+        } catch (error) {
+          problem = true;
+          messages.push("The application was not created: " + errorText(error));
+        }
+      }
+    }
+
+    var email = employerEmail.value.trim().toLowerCase();
+    if (email !== "") {
+      try {
+        await api.request("POST", "/allowed-senders", { sender: email, kind: "application" });
+        messages.push("The employer email was added to allowed senders.");
+      } catch (error) {
+        if (error && error.kind === "http" && error.status === 409) {
+          messages.push("The employer email was already in allowed senders.");
+        } else {
+          problem = true;
+          messages.push("The employer email was not added: " + errorText(error));
+        }
+      }
+    }
+
+    sourceBlock.hidden = true;
+    draftForm.hidden = true;
+    showNotice(problem ? "warn" : "ok", "Saved", messages.join(" "));
+    savedLink.hidden = false;
+    busy = false;
+    updateRule();
   });
 
   clearBtn.addEventListener("click", async function () {
@@ -334,6 +421,8 @@
   titleInput.addEventListener("input", onEdit);
   company.addEventListener("input", onEdit);
   description.addEventListener("input", onEdit);
+  employerEmail.addEventListener("input", onEdit);
+  applied.addEventListener("change", onEdit);
 
   prepare();
 })();

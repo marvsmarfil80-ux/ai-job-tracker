@@ -40,13 +40,15 @@
 <label for="pageUrl">Page URL</label>
 <input id="pageUrl" type="text" readonly>
 </div>
-<label class="check" for="applied" hidden>
+<label class="check" for="applied">
 <input id="applied" type="checkbox">
 <span>I applied</span>
 </label>
-<div class="field" hidden>
+<div class="field">
 <label for="employerEmail">Employer email (optional)</label>
 <input id="employerEmail" type="email" maxlength="200" autocomplete="off">
+<p id="employerHint" class="hint" hidden>Enter one valid email address</p>
+<p class="muted">Adds this address to your allowed senders so its emails are read.</p>
 </div>
 <div class="actions">
 <button id="saveBtn" type="submit" class="btn primary">Save job</button>
