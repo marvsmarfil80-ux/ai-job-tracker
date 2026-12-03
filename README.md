@@ -49,8 +49,8 @@ What is built and what is not:
 | LinkedIn job-alert emails (through email sync) | Built |
 | Manual `POST /jobs` (source `manual`, API only) | Built |
 | AI-assisted draft (`POST /jobs/extract`, API only, does not save) | Built |
-| "+ Add Job" form | Planned only (the frontend is postponed) |
-| Chrome extension | Planned only (`extension` is an accepted source value, but no extension exists) |
+| "+ Add Job" form | Not planned (the Chrome extension is used instead) |
+| Chrome extension "Save Job" (`extension/`, source `extension`) | Built (loaded unpacked, see `extension/README.md`) |
 
 Feeds in the code:
 
@@ -258,7 +258,7 @@ Stop reasons: `daily_cap_reached`, `rate_limited`, `groq_unavailable`, `groq_aut
 
 ## Extracting a job draft
 
-`POST /jobs/extract` helps the future "+ Add Job" form and the Chrome extension. It reads the text of a web page and returns a **draft** title, company and description. It never saves anything. You review and correct the draft, then save it with `POST /jobs`.
+`POST /jobs/extract` is used by the Chrome extension. It reads the text of a web page and returns a **draft** title, company and description. It never saves anything. You review and correct the draft, then save it with `POST /jobs`.
 
 Request (JSON, header `X-API-Key`, no other fields are allowed):
 
@@ -665,7 +665,7 @@ Read each site's full terms before any public demo. This project is not a public
 
 ## Known limitations and not yet verified
 
-- No frontend, no Chrome extension and no "+ Add Job" form yet.
+- The Chrome extension options "I applied" and "Employer email" are implemented but not yet tested against the real backend. There is no "+ Add Job" form.
 - The scheduler is off by default.
 - Gmail token expiry in "In production" mode: not yet verified.
 - Restore after a full Docker volume loss, and running `scripts/n8n_writer.sql` after a restore: not yet verified.
