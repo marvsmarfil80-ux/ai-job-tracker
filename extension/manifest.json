@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Save Job",
+  "version": "0.1.0",
+  "description": "Save a job listing to your local AI Job Tracker.",
+  "action": {
+    "default_title": "Save Job",
+    "default_popup": "popup.html"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["http://127.0.0.1:8000/*"]
+}

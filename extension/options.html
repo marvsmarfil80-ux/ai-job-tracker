@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Save Job options</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body class="options">
+<main class="wrap">
+<header class="top">
+<h1>Save Job options</h1>
+</header>
+<form id="optionsForm" class="block" novalidate>
+<div class="field">
+<label for="backendUrl">Backend URL</label>
+<input id="backendUrl" type="url" autocomplete="off" value="http://127.0.0.1:8000">
+<p class="muted">Only the local address http://127.0.0.1:8000 is supported.</p>
+</div>
+<div class="field">
+<label for="apiKey">API key</label>
+<input id="apiKey" type="password" autocomplete="off">
+<p class="muted">The key is stored only in this browser and is sent only to the backend URL above.</p>
+</div>
+<div class="actions">
+<button id="saveOptions" type="submit" class="btn primary">Save</button>
+</div>
+<p id="keyStatus" class="muted" role="status" hidden>Key saved</p>
+</form>
+</main>
+<script src="options.js"></script>
+</body>
+</html>

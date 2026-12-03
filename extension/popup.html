@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Save Job</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body class="popup">
+<main class="wrap">
+<header class="top">
+<h1>Save Job</h1>
+<a id="optionsLink" href="options.html" target="_blank" rel="noopener">Options</a>
+</header>
+<div id="notice" class="notice" role="status" hidden>
+<span id="noticeLabel" class="notice-label"></span>
+<span id="noticeText"></span>
+</div>
+<section id="sourceBlock" class="block">
+<p id="sourceLabel" class="muted">Using your selection</p>
+<p id="charCount" class="muted">Sending 3,200 characters</p>
+<button id="extractBtn" type="button" class="btn primary">Extract</button>
+<p class="muted">Uses 1 AI call.</p>
+</section>
+<form id="draftForm" class="block" novalidate hidden>
+<div class="field">
+<label for="title">Title</label>
+<input id="title" type="text" maxlength="200" autocomplete="off" value="Junior Python Developer">
+</div>
+<div class="field">
+<label for="company">Company</label>
+<input id="company" type="text" maxlength="200" autocomplete="off" value="Example Company">
+<p id="companyHint" class="hint" hidden>Required</p>
+</div>
+<div class="field">
+<label for="description">Description</label>
+<textarea id="description" rows="6" maxlength="4000">Build and maintain small Python services. Work with a remote team. Basic SQL and Git knowledge is expected.</textarea>
+</div>
+<div class="field">
+<label for="pageUrl">Page URL</label>
+<input id="pageUrl" type="text" readonly value="https://www.example.com/jobs/123">
+</div>
+<label class="check" for="applied">
+<input id="applied" type="checkbox">
+<span>I applied</span>
+</label>
+<div class="field">
+<label for="employerEmail">Employer email (optional)</label>
+<input id="employerEmail" type="email" maxlength="200" autocomplete="off">
+</div>
+<div class="actions">
+<button id="saveBtn" type="submit" class="btn primary">Save job</button>
+<button id="clearBtn" type="button" class="btn secondary">Clear</button>
+</div>
+</form>
+<p id="savedLink" class="block" hidden><a href="http://127.0.0.1:5173/jobs" target="_blank" rel="noopener">Open Jobs to Apply</a></p>
+</main>
+<script src="popup.js"></script>
+</body>
+</html>
