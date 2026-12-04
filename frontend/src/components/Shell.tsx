@@ -3,6 +3,8 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
 import Sidebar from './Sidebar'
 import { navItems } from '../lib/nav'
+import HeaderSearch from './HeaderSearch'
+import ThemeToggle from './ThemeToggle'
 
 export default function Shell() {
   const { pathname } = useLocation()
@@ -108,6 +110,10 @@ export default function Shell() {
               )}
             </ol>
           </nav>
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <HeaderSearch />
+            <ThemeToggle />
+          </div>
         </header>
         <main className="min-w-0 flex-1 overflow-y-auto">
           <div className="max-w-[1500px] px-4 pb-12 pt-6 sm:px-6 lg:px-[42px] lg:pt-8">

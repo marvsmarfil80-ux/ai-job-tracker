@@ -1,7 +1,6 @@
 import { NavLink } from 'react-router-dom'
 import { Radar } from 'lucide-react'
 import { navItems } from '../lib/nav'
-import ThemeToggle from './ThemeToggle'
 
 type SidebarProps = {
   onNavigate?: () => void
@@ -46,7 +45,6 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
           <p className="text-xs font-semibold text-ink">Local workspace</p>
           <p className="mt-1 text-xs text-ink-muted">Asia/Manila · read-only Gmail</p>
         </div>
-        <ThemeToggle />
       </div>
     </aside>
   )
