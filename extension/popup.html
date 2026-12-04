@@ -5,17 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Save Job</title>
 <link rel="stylesheet" href="popup.css">
+<script src="theme.js"></script>
 </head>
 <body class="popup">
 <main class="wrap">
 <header class="top">
 <div class="brand">
-<svg class="logo" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor"></rect><path d="M8 12.5l2.7 2.7L16 9.5" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<svg class="logo" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor"></rect><path d="M8 12.5l2.7 2.7L16 9.5" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 <h1>Save Job</h1>
 </div>
+<div class="tools">
+<button id="themeToggle" type="button" class="icon-link" aria-label="Dark mode" aria-pressed="false" title="Dark mode">
+<svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+</button>
 <a id="optionsLink" class="icon-link" href="options.html" target="_blank" rel="noopener" aria-label="Options" title="Options">
-<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 </a>
+</div>
 </header>
 <ol id="stepper" class="stepper" aria-label="Progress">
 <li data-step="1" class="active" aria-current="step"><span class="dot">1</span><span>Extract</span></li>
@@ -35,7 +42,7 @@
 <span>Extract</span>
 <span id="extractSpinner" class="spinner" hidden></span>
 </button>
-<p class="muted center"><span class="pill">Uses 1 AI call.</span></p>
+<p class="muted center">Uses 1 AI call.</p>
 </section>
 <form id="draftForm" class="block" novalidate hidden>
 <div class="field">
