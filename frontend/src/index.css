@@ -1,13 +1,15 @@
 @import "@fontsource/inter/400.css";
 @import "@fontsource/inter/500.css";
 @import "@fontsource/inter/600.css";
-@import "@fontsource/inter/700.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-weight-bold: 600;
   --color-accent-50: #f0fdf4;
   --color-accent-100: #dcfce7;
   --color-accent-300: #86efac;
@@ -143,6 +145,13 @@
     background-attachment: fixed;
     color: var(--t-ink);
     -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
   }
 
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {

@@ -32,7 +32,7 @@ export default function StatCard({ label, value, icon: Icon, tone = 'accent', co
       </span>
       <div className="min-w-0">
         <p className="text-sm text-ink-muted">{label}</p>
-        <p className={compact ? 'text-xl font-bold text-ink' : 'mt-1 text-3xl font-bold text-ink'}>{value}</p>
+        <p className={compact ? 'font-display text-xl font-bold tabular-nums text-ink' : 'mt-1 font-display text-3xl font-bold tabular-nums text-ink'}>{value}</p>
       </div>
     </div>
   )
