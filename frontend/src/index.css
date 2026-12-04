@@ -8,31 +8,34 @@
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --color-accent-50: #eef2ff;
-  --color-accent-100: #e0e7ff;
-  --color-accent-300: #a5b4fc;
-  --color-accent-400: #818cf8;
-  --color-accent-500: #6366f1;
-  --color-accent-600: #5145e5;
-  --color-accent-700: #4338ca;
-  --radius-card: 14px;
+  --color-accent-50: #f0fdf4;
+  --color-accent-100: #dcfce7;
+  --color-accent-300: #86efac;
+  --color-accent-400: #4ade80;
+  --color-accent-500: #22c55e;
+  --color-accent-600: #15803d;
+  --color-accent-700: #166534;
+  --radius-card: 16px;
 }
 
 :root {
   color-scheme: light;
-  --t-page: #f8fafc;
-  --t-chrome: #ffffff;
-  --t-surface: #ffffff;
+  --t-page: #eef2f7;
+  --t-page-image: linear-gradient(160deg, #d3ebdc 0%, #eef2f7 50%, #dce8f4 100%);
+  --t-chrome: rgb(255 255 255 / 0.8);
+  --t-surface: rgb(255 255 255 / 0.78);
+  --t-surface-solid: #ffffff;
   --t-sunken: #f1f5f9;
+  --t-skeleton: #dde5ee;
   --t-ink: #0f172a;
   --t-ink-muted: #475569;
-  --t-ink-subtle: #64748b;
-  --t-line: #e2e8f0;
+  --t-ink-subtle: #56657a;
+  --t-line: #cdd6e2;
   --t-control: #8392a5;
-  --t-focus: #5145e5;
-  --t-accent-ink: #5145e5;
-  --t-accent-soft: #eef2ff;
-  --t-accent-soft-ink: #4338ca;
+  --t-focus: #166534;
+  --t-accent-ink: #166534;
+  --t-accent-soft: rgb(21 128 61 / 0.12);
+  --t-accent-soft-ink: #14532d;
   --t-ok-soft: #dcfce7;
   --t-ok-ink: #166534;
   --t-warn-soft: #fef3c7;
@@ -43,42 +46,59 @@
   --t-info-ink: #1d4ed8;
   --t-idle-soft: #f1f5f9;
   --t-idle-ink: #475569;
-  --t-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
+  --t-shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 8px 24px rgb(15 23 42 / 0.08);
 }
 
 .dark {
   color-scheme: dark;
   --t-page: #0a0a0a;
-  --t-chrome: #111111;
-  --t-surface: #171717;
+  --t-page-image: linear-gradient(160deg, #0b1a12 0%, #0e1311 50%, #0a0a0a 100%);
+  --t-chrome: rgb(255 255 255 / 0.05);
+  --t-surface: rgb(255 255 255 / 0.06);
+  --t-surface-solid: #1c1c1c;
   --t-sunken: #262626;
+  --t-skeleton: rgb(255 255 255 / 0.1);
   --t-ink: #fafafa;
   --t-ink-muted: #a3a3a3;
   --t-ink-subtle: #8f8f8f;
-  --t-line: #2e2e2e;
+  --t-line: rgb(255 255 255 / 0.12);
   --t-control: #737373;
-  --t-focus: #d4d4d4;
-  --t-accent-ink: #e5e5e5;
-  --t-accent-soft: #404040;
-  --t-accent-soft-ink: #fafafa;
+  --t-focus: #86efac;
+  --t-accent-ink: #86efac;
+  --t-accent-soft: rgb(74 222 128 / 0.14);
+  --t-accent-soft-ink: #86efac;
   --t-ok-soft: #052e16;
   --t-ok-ink: #86efac;
   --t-warn-soft: #422006;
   --t-warn-ink: #fcd34d;
   --t-err-soft: #450a0a;
   --t-err-ink: #fca5a5;
-  --t-info-soft: #172554;
+  --t-info-soft: #1c2430;
   --t-info-ink: #93c5fd;
   --t-idle-soft: #262626;
   --t-idle-ink: #d4d4d4;
-  --t-shadow: none;
+  --t-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --t-surface: #ffffff;
+    --t-chrome: #ffffff;
+  }
+
+  .dark {
+    --t-surface: #171717;
+    --t-chrome: #111111;
+  }
 }
 
 @theme inline {
   --color-page: var(--t-page);
   --color-chrome: var(--t-chrome);
   --color-surface: var(--t-surface);
+  --color-surface-solid: var(--t-surface-solid);
   --color-sunken: var(--t-sunken);
+  --color-skeleton: var(--t-skeleton);
   --color-ink: var(--t-ink);
   --color-ink-muted: var(--t-ink-muted);
   --color-ink-subtle: var(--t-ink-subtle);
@@ -101,6 +121,11 @@
   --shadow-card: var(--t-shadow);
 }
 
+@utility bg-page-glass {
+  background-color: var(--t-page);
+  background-image: var(--t-page-image);
+}
+
 @layer base {
   html,
   body,
@@ -114,6 +139,8 @@
     font-size: 14px;
     line-height: 1.5;
     background-color: var(--t-page);
+    background-image: var(--t-page-image);
+    background-attachment: fixed;
     color: var(--t-ink);
     -webkit-font-smoothing: antialiased;
   }
@@ -121,6 +148,18 @@
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: 2px solid var(--t-focus);
     outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .rounded-card.bg-surface {
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+
+  .rounded-card.bg-surface:has([role="menu"]) {
+    position: relative;
+    z-index: 30;
   }
 }
 
