@@ -44,7 +44,6 @@ type Notice = {
 function errorText(error: unknown, fallback: string): string {
   if (error instanceof ApiError) {
     if (error.status === 0) return NETWORK_TEXT
-    if (error.status === 502 && error.detail === 'Request failed (502)') return NETWORK_TEXT
     if (error.validation !== null) return error.validation.map((item) => item.msg).join(' ')
     if (typeof error.detail === 'string' && error.detail !== '') return error.detail
   }

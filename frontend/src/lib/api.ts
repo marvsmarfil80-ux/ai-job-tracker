@@ -57,6 +57,9 @@ async function request<T>(
       } catch {
         detail = `Request failed (${response.status})`
       }
+      if (response.status === 502 && detail === 'Request failed (502)') {
+        detail = 'Could not reach the server. Check that the backend is running, then try again.'
+      }
       throw new ApiError(response.status, detail, validation)
     }
 
@@ -68,7 +71,7 @@ async function request<T>(
     if (error instanceof DOMException && error.name === 'AbortError') {
       throw new ApiError(0, 'The request took too long and was stopped.')
     }
-    throw new ApiError(0, 'Cannot reach the server. Check that the backend is running.')
+    throw new ApiError(0, 'Could not reach the server. Check that the backend is running, then try again.')
   } finally {
     clearTimeout(timer)
   }
