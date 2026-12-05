@@ -4,9 +4,10 @@ import { navItems } from '../lib/nav'
 
 type SidebarProps = {
   onNavigate?: () => void
+  unread?: number
 }
 
-export default function Sidebar({ onNavigate }: SidebarProps) {
+export default function Sidebar({ onNavigate, unread = 0 }: SidebarProps) {
   return (
     <aside className="flex w-[242px] shrink-0 flex-col overflow-y-auto overscroll-contain border-r border-line bg-chrome px-3.5 pb-4 pt-6">
       <div className="flex items-center gap-3 px-3 pb-6">
@@ -37,6 +38,12 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
           >
             <Icon size={18} aria-hidden="true" />
             {label}
+            {to === '/notifications' && unread > 0 && (
+              <span className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-accent-600 px-1.5 text-xs text-white">
+                <span aria-hidden="true">{unread > 99 ? '99+' : unread}</span>
+                <span className="sr-only">{unread} unread</span>
+              </span>
+            )}
           </NavLink>
         ))}
       </nav>

@@ -4,10 +4,12 @@ import { Menu, X } from 'lucide-react'
 import Sidebar from './Sidebar'
 import { navItems } from '../lib/nav'
 import HeaderSearch from './HeaderSearch'
+import { useUnreadCount } from '../lib/useUnreadCount'
 import ThemeToggle from './ThemeToggle'
 
 export default function Shell() {
   const { pathname } = useLocation()
+  const unread = useUnreadCount(pathname)
   const current = navItems.find(
     (item) => pathname === item.to || pathname.startsWith(`${item.to}/`),
   )
@@ -59,7 +61,7 @@ export default function Shell() {
   return (
     <div className="flex h-full bg-page text-ink">
       <div className="hidden lg:flex">
-        <Sidebar />
+        <Sidebar unread={unread} />
       </div>
       <div id="mobile-menu" className={open ? 'fixed inset-0 z-40 flex lg:hidden' : 'hidden'}>
         <div aria-hidden="true" className="absolute inset-0 bg-black/50" onClick={closeMenu} />
@@ -70,7 +72,7 @@ export default function Shell() {
           aria-label="Main menu"
           className="relative flex h-full"
         >
-          <Sidebar onNavigate={() => setOpenAt(null)} />
+          <Sidebar unread={unread} onNavigate={() => setOpenAt(null)} />
           <button
             ref={closeButtonRef}
             type="button"

@@ -14,6 +14,7 @@ import {
   type NotificationFilter,
   type NotificationOut,
 } from '../lib/notifications'
+import { publishUnreadCount } from '../lib/useUnreadCount'
 
 const NETWORK_TEXT = 'Could not reach the server. Check that the backend is running, then try again.'
 
@@ -87,6 +88,7 @@ export default function Notifications() {
           total: page.total,
           unreadCount: page.unread_count,
         })
+        publishUnreadCount(page.unread_count)
       } catch (error) {
         if (cancelled) return
         setLoadError({ requestKey, message: errorText(error, 'Could not load notifications.') })
