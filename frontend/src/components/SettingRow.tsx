@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-react'
 import { optionLabel, optionsFor } from '../lib/settings'
 import type { SettingField, SettingKey } from '../lib/settings'
+import ChoiceMenu from './ChoiceMenu'
 
 type SettingRowProps = {
   field: SettingField
@@ -31,7 +32,13 @@ export default function SettingRow({ field, value, error, disabled, onChange }: 
   ) : null
 
   if (field.kind === 'number') {
-    const options = optionsFor(field.key, textValue)
+    const options = optionsFor(field.key, textValue).map((option) => ({
+      value: String(option),
+      label: optionLabel(field, option),
+    }))
+    const selected = options.find((option) => option.value === textValue)
+    const shownLabel = selected ? selected.label : textValue
+    const hoverClass = error ? '' : 'enabled:hover:border-ink-muted'
     return (
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
         <div className="min-w-0">
@@ -43,26 +50,29 @@ export default function SettingRow({ field, value, error, disabled, onChange }: 
           </p>
           {errorText}
         </div>
-        <div className="relative w-full shrink-0 sm:w-44">
-          <select
-            id={id}
+        <div className="w-full shrink-0 sm:w-44">
+          <ChoiceMenu
+            options={options}
             value={textValue}
-            onChange={(event) => onChange(field.key, event.target.value)}
             disabled={disabled}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={describedBy}
-            className={`h-10 w-full cursor-pointer appearance-none rounded-lg border bg-sunken pl-3 pr-9 text-sm text-ink transition-colors duration-150 focus:border-focus disabled:cursor-not-allowed disabled:opacity-50 ${borderClass}`}
-          >
-            {options.map((option) => (
-              <option key={option} value={String(option)} className="bg-surface text-ink">
-                {optionLabel(field, option)}
-              </option>
-            ))}
-          </select>
-          <ChevronDown
-            size={14}
-            aria-hidden="true"
-            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted"
+            menuLabel={field.label}
+            triggerLabel={`${field.label}: ${shownLabel}`}
+            triggerId={id}
+            describedBy={describedBy}
+            align="right"
+            menuClassName="max-h-64 w-full overflow-y-auto"
+            triggerClassName={`flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border bg-sunken px-3 text-left text-sm text-ink transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${borderClass} ${hoverClass}`}
+            triggerContent={(open) => (
+              <>
+                <span className="truncate">{shownLabel}</span>
+                <ChevronDown
+                  size={14}
+                  aria-hidden="true"
+                  className={`shrink-0 text-ink-muted transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+                />
+              </>
+            )}
+            onSelect={(next) => onChange(field.key, next)}
           />
         </div>
       </div>

@@ -4,6 +4,7 @@ import PageHeader from '../components/PageHeader'
 import SettingsSection from '../components/SettingsSection'
 import SaveBar from '../components/SaveBar'
 import SystemStatusCard from '../components/SystemStatusCard'
+import BrowserExtensionCard from '../components/BrowserExtensionCard'
 import ErrorState from '../components/ErrorState'
 import SkeletonBlock from '../components/SkeletonBlock'
 import {
@@ -277,6 +278,7 @@ export default function Settings() {
             refreshing={statusRefreshing}
             onRefresh={refreshStatus}
           />
+          <BrowserExtensionCard />
         </div>
         <SaveBar dirty={dirty} saving={saving} disabled={false} onSave={handleSave} onDiscard={handleDiscard} />
       </>

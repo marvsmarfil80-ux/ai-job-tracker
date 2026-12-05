@@ -17,6 +17,9 @@ type ChoiceMenuProps = {
   triggerClassName: string
   triggerContent: (open: boolean) => ReactNode
   align?: 'left' | 'right'
+  triggerId?: string
+  describedBy?: string
+  menuClassName?: string
   onSelect: (value: string) => void
 }
 
@@ -29,6 +32,9 @@ export default function ChoiceMenu({
   triggerClassName,
   triggerContent,
   align = 'left',
+  triggerId,
+  describedBy,
+  menuClassName = '',
   onSelect,
 }: ChoiceMenuProps) {
   const [open, setOpen] = useState(false)
@@ -92,6 +98,8 @@ export default function ChoiceMenu({
         onClick={() => setOpen((current) => !current)}
         disabled={disabled}
         aria-label={triggerLabel}
+        id={triggerId}
+        aria-describedby={describedBy}
         aria-haspopup="menu"
         aria-expanded={showMenu}
         aria-controls={showMenu ? menuId : undefined}
@@ -108,7 +116,7 @@ export default function ChoiceMenu({
           onKeyDown={handleMenuKeyDown}
           className={`absolute top-full z-20 mt-1.5 min-w-[13rem] rounded-xl border border-line bg-surface-solid p-1.5 shadow-card ${
             align === 'right' ? 'right-0' : 'left-0'
-          }`}
+          } ${menuClassName}`}
         >
           {options.map((option, index) => {
             const current = option.value === value
@@ -122,7 +130,7 @@ export default function ChoiceMenu({
                 role="menuitemradio"
                 aria-checked={current}
                 onClick={() => choose(option.value)}
-                className="flex w-full items-center gap-2.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-left text-sm text-ink hover:bg-sunken focus-visible:bg-sunken"
+                className="flex w-full items-center gap-2.5 whitespace-nowrap rounded-lg px-2.5 py-2.5 text-left text-sm text-ink hover:bg-sunken focus-visible:bg-sunken"
               >
                 {option.dotClass && (
                   <span

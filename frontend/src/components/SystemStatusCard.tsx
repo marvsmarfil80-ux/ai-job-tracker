@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
-import { Activity, Clock, Cpu, Database, Mail, RefreshCw, ShieldCheck, User, Workflow } from 'lucide-react'
+import { Activity, Clock, Cpu, Database, Mail, RefreshCw, User, Workflow } from 'lucide-react'
 import StatusBadge from './StatusBadge'
+import SettingsBlock from './SettingsBlock'
 import ErrorState from './ErrorState'
 import SkeletonBlock from './SkeletonBlock'
 import { formatDateTime } from '../lib/time'
@@ -99,37 +100,33 @@ function buildRows(status: SystemStatus): StatusRow[] {
 }
 
 export default function SystemStatusCard({ status, error, refreshing, onRefresh }: SystemStatusCardProps) {
-  return (
-    <section
-      aria-labelledby="system-status-heading"
-      className="rounded-card border border-line bg-surface px-5 pb-2 pt-4 shadow-[0_1px_3px_rgb(15_23_42/0.08),0_1px_2px_rgb(15_23_42/0.04)]"
+  const refreshButton = (
+    <button
+      type="button"
+      onClick={onRefresh}
+      disabled={refreshing}
+      className="mt-3 inline-flex h-10 items-center gap-2 rounded-lg border border-control bg-surface px-3 text-sm font-medium text-ink transition-colors duration-150 enabled:hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50"
     >
-      <div className="flex items-center gap-2.5 border-b border-line pb-3.5">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-ink">
-          <ShieldCheck size={15} aria-hidden="true" />
-        </span>
-        <h2 id="system-status-heading" className="flex-1 text-[15px] font-medium tracking-tight text-ink">
-          System status
-        </h2>
-        <button
-          type="button"
-          onClick={onRefresh}
-          disabled={refreshing}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-normal text-ink-muted transition-colors duration-150 enabled:hover:bg-sunken enabled:hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <RefreshCw size={14} aria-hidden="true" className={refreshing ? 'animate-spin' : ''} />
-          {refreshing ? 'Checking...' : 'Refresh'}
-        </button>
-      </div>
+      <RefreshCw size={14} aria-hidden="true" className={refreshing ? 'animate-spin' : ''} />
+      {refreshing ? 'Checking...' : 'Refresh'}
+    </button>
+  )
+  return (
+    <SettingsBlock
+      id="system-status"
+      title="System status"
+      description="Live checks of the database, the AI key, the email importer and the scheduler."
+      aside={refreshButton}
+    >
       {error !== null ? (
         <ErrorState message={error} onRetry={onRefresh} />
       ) : status === null ? (
-        <ul aria-hidden="true" className="divide-y divide-line">
+        <ul aria-hidden="true" className="divide-y divide-line px-5">
           {[0, 1, 2, 3, 4, 5, 6].map((item) => (
-            <li key={item} className="flex items-center gap-3 py-2.5">
-              <SkeletonBlock className="h-7 w-7" />
+            <li key={item} className="flex items-center gap-3 py-3">
+              <SkeletonBlock className="h-4 w-4" />
               <div className="flex-1 space-y-1.5">
-                <SkeletonBlock className="h-3 w-32" />
+                <SkeletonBlock className="h-3.5 w-32" />
                 <SkeletonBlock className="h-3 w-24" />
               </div>
               <SkeletonBlock className="h-5 w-16" />
@@ -137,21 +134,19 @@ export default function SystemStatusCard({ status, error, refreshing, onRefresh 
           ))}
         </ul>
       ) : (
-        <ul className="divide-y divide-line">
+        <ul className="divide-y divide-line px-5">
           {buildRows(status).map((row) => (
-            <li key={row.key} className="flex items-center gap-3 py-2.5">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sunken text-ink-muted">
-                {row.icon}
-              </span>
+            <li key={row.key} className="flex items-center gap-3 py-3">
+              <span className="shrink-0 text-ink-muted">{row.icon}</span>
               <div className="min-w-0 flex-1">
-                <p className="text-[13px] text-ink">{row.label}</p>
-                <p className="text-xs text-ink-subtle">{row.detail}</p>
+                <p className="text-sm font-medium text-ink">{row.label}</p>
+                <p className="text-[13px] text-ink-subtle">{row.detail}</p>
               </div>
               <StatusBadge tone={row.tone}>{row.badge}</StatusBadge>
             </li>
           ))}
         </ul>
       )}
-    </section>
+    </SettingsBlock>
   )
 }
