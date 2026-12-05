@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Save } from 'lucide-react'
 import PageHeader from '../components/PageHeader'
 import ProfileEditor from '../components/ProfileEditor'
 import GroqViewPanel from '../components/GroqViewPanel'
@@ -154,22 +153,18 @@ export default function MyProfile() {
       <div aria-busy="true">
         <PageHeader {...headerProps} />
 
-        <div className="grid grid-cols-1 items-stretch gap-6 min-[1050px]:grid-cols-[3fr_2fr]">
-          <div className="min-w-0 rounded-card border border-line bg-surface p-6 shadow-card">
-            <SkeletonBlock className="h-5 w-40" />
-            <SkeletonBlock className="mt-4 h-72 w-full" />
-          </div>
-          <div className="min-w-0 rounded-card border border-line bg-surface p-6 shadow-card">
-            <SkeletonBlock className="h-5 w-36" />
-            <SkeletonBlock className="mt-3 h-4 w-3/4" />
-            <SkeletonBlock className="mt-4 h-36 w-full" />
-          </div>
-        </div>
-        <div className="mt-6 rounded-card border border-line bg-surface p-6 shadow-card">
-          <SkeletonBlock className="h-5 w-32" />
-          <SkeletonBlock className="mt-4 h-4 w-full" />
-          <SkeletonBlock className="mt-2 h-4 w-5/6" />
-          <SkeletonBlock className="mt-4 h-16 w-full" />
+        <div className="space-y-8 lg:space-y-10">
+          {[0, 1, 2].map((block) => (
+            <div key={block} className="grid grid-cols-1 gap-3 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10">
+              <div className="space-y-2">
+                <SkeletonBlock className="h-5 w-32" />
+                <SkeletonBlock className="h-3 w-56 max-w-full" />
+              </div>
+              <div className="rounded-card border border-line bg-surface p-5 shadow-card">
+                <SkeletonBlock className="h-40 w-full" />
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     )
@@ -180,22 +175,9 @@ export default function MyProfile() {
 
   return (
     <div>
-      <PageHeader
-        {...headerProps}
-        actions={
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saveDisabled}
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-accent-600 px-5 text-sm font-semibold text-white shadow-card transition-colors duration-150 enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-subtle"
-          >
-            <Save size={16} aria-hidden="true" />
-            Save
-          </button>
-        }
-      />
+      <PageHeader {...headerProps} />
 
-      <div className="grid grid-cols-1 items-stretch gap-6 min-[1050px]:grid-cols-[3fr_2fr]">
+      <div className="space-y-8 lg:space-y-10">
         <ProfileEditor
           value={text}
           onChange={(value) => {
@@ -207,6 +189,9 @@ export default function MyProfile() {
           dirty={text !== profile.content}
           showSaved={justSaved}
           showEmptyNotice={profile.content.trim() === ''}
+          onSave={handleSave}
+          saving={saving}
+          saveDisabled={saveDisabled}
         />
         <ResumeDraftCard
           draft={draft}
@@ -217,8 +202,6 @@ export default function MyProfile() {
           onAddDraft={handleAddDraft}
           addMessage={addMessage}
         />
-      </div>
-      <div className="mt-6">
         <GroqViewPanel
           view={profile.groq_view}
           redactions={profile.redactions}
