@@ -31,12 +31,6 @@ const FIX_FIELDS_TEXT = 'Fix the highlighted fields, then save again.'
 
 const THRESHOLD_DETAIL = 'apply_threshold must be greater than maybe_threshold'
 
-const cardShadow = 'shadow-[0_1px_3px_rgb(15_23_42/0.08),0_1px_2px_rgb(15_23_42/0.04)]'
-
-const leftSections = settingSections.filter((section) => section.column === 'left')
-
-const rightSections = settingSections.filter((section) => section.column === 'right')
-
 const settingKeys = new Set<string>(settingSections.flatMap((section) => section.fields.map((field) => field.key)))
 
 type Loaded<T> = {
@@ -89,23 +83,21 @@ function splitValidation(error: ApiError): { fields: FieldErrors; other: string[
 
 function SettingsSkeleton() {
   return (
-    <div aria-hidden="true" className="grid grid-cols-1 gap-6 xl:grid-cols-2 xl:items-start">
-      {[0, 1].map((column) => (
-        <div key={column} className="space-y-6">
-          {[0, 1].map((card) => (
-            <div key={card} className={`rounded-card border border-line bg-surface px-5 pb-4 pt-4 ${cardShadow}`}>
-              <div className="flex items-center gap-2.5 border-b border-line pb-3.5">
-                <SkeletonBlock className="h-7 w-7" />
-                <SkeletonBlock className="h-4 w-28" />
+    <div aria-hidden="true" className="space-y-8 lg:space-y-10">
+      {[0, 1, 2].map((block) => (
+        <div key={block} className="grid grid-cols-1 gap-3 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10">
+          <div className="space-y-2">
+            <SkeletonBlock className="h-5 w-32" />
+            <SkeletonBlock className="h-3 w-56 max-w-full" />
+          </div>
+          <div className="rounded-card border border-line bg-surface px-5 shadow-card">
+            {[0, 1, 2].map((row) => (
+              <div key={row} className="flex items-center justify-between gap-4 py-4">
+                <SkeletonBlock className="h-4 w-40" />
+                <SkeletonBlock className="h-10 w-28" />
               </div>
-              {[0, 1, 2].map((row) => (
-                <div key={row} className="flex items-center justify-between py-3">
-                  <SkeletonBlock className="h-3.5 w-32" />
-                  <SkeletonBlock className="h-7 w-20" />
-                </div>
-              ))}
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       ))}
     </div>
@@ -267,7 +259,7 @@ export default function Settings() {
   function renderBody() {
     if (!ready && listError !== null) {
       return (
-        <section className={`rounded-card border border-line bg-surface ${cardShadow}`}>
+        <section className="rounded-card border border-line bg-surface shadow-card">
           <ErrorState message={listError} onRetry={retryLoad} />
         </section>
       )
@@ -277,17 +269,14 @@ export default function Settings() {
     }
     return (
       <>
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2 xl:items-start">
-          <div className="space-y-6">{leftSections.map((section) => renderSection(section, draft))}</div>
-          <div className="space-y-6">
-            {rightSections.map((section) => renderSection(section, draft))}
-            <SystemStatusCard
-              status={statusData}
-              error={statusError}
-              refreshing={statusRefreshing}
-              onRefresh={refreshStatus}
-            />
-          </div>
+        <div className="space-y-8 lg:space-y-10">
+          {settingSections.map((section) => renderSection(section, draft))}
+          <SystemStatusCard
+            status={statusData}
+            error={statusError}
+            refreshing={statusRefreshing}
+            onRefresh={refreshStatus}
+          />
         </div>
         <SaveBar dirty={dirty} saving={saving} disabled={false} onSave={handleSave} onDiscard={handleDiscard} />
       </>

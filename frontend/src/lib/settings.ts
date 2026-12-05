@@ -110,7 +110,7 @@ export type SectionId = 'scoring' | 'title-filters' | 'scheduler' | 'reminders' 
 export type SettingSection = {
   id: SectionId
   title: string
-  column: 'left' | 'right'
+  description: string
   fields: SettingField[]
 }
 
@@ -154,7 +154,7 @@ export const settingSections: SettingSection[] = [
   {
     id: 'scoring',
     title: 'Scoring',
-    column: 'left',
+    description: 'How many jobs the AI scores per day and where the Apply, Maybe and Skip lines fall.',
     fields: [
       {
         kind: 'number',
@@ -188,7 +188,7 @@ export const settingSections: SettingSection[] = [
   {
     id: 'title-filters',
     title: 'Title filters',
-    column: 'left',
+    description: 'Cheap checks on job titles that run before any AI call.',
     fields: [
       {
         kind: 'text',
@@ -209,7 +209,7 @@ export const settingSections: SettingSection[] = [
   {
     id: 'scheduler',
     title: 'Scheduler',
-    column: 'left',
+    description: 'Run hunts, scoring and email sync automatically in the background.',
     fields: [
       {
         kind: 'toggle',
@@ -249,7 +249,7 @@ export const settingSections: SettingSection[] = [
   {
     id: 'reminders',
     title: 'Follow-up reminders',
-    column: 'left',
+    description: 'Get notified when a follow-up is overdue.',
     fields: [
       {
         kind: 'toggle',
@@ -262,7 +262,7 @@ export const settingSections: SettingSection[] = [
   {
     id: 'email',
     title: 'Email',
-    column: 'right',
+    description: 'How application emails are classified and when they may change a status.',
     fields: [
       {
         kind: 'toggle',
@@ -320,7 +320,7 @@ export const settingSections: SettingSection[] = [
   {
     id: 'email-filter',
     title: 'Email filter',
-    column: 'right',
+    description: 'Choose which Gmail messages are fetched besides allowed senders. Gmail stays read-only.',
     fields: [
       {
         kind: 'toggle',
