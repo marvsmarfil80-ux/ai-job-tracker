@@ -32,9 +32,9 @@ type EmailDetailPanelProps = {
 }
 
 const outlineButton =
-  'inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-control bg-surface px-3 text-sm font-medium text-ink enabled:hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg border border-control bg-surface px-3 text-sm font-medium text-ink enabled:hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
 
-const sectionLabel = 'text-xs font-semibold uppercase tracking-widest text-ink-muted'
+const sectionHeading = 'text-sm font-medium text-ink'
 
 const chipClasses: Record<Tone, string> = {
   ok: 'bg-ok-soft text-ok-ink',
@@ -50,14 +50,17 @@ const statusTextClasses: Record<EmailStatus, string> = {
   error: 'text-err-ink',
 }
 
+const labelClass = 'text-[13px] text-ink-muted'
+
+const valueClass = 'mt-0.5 text-sm font-medium text-ink'
+
 export function EmailDetailSkeleton() {
   return (
     <section aria-hidden="true" className="rounded-card border border-line bg-surface p-6 shadow-card">
-      <SkeletonBlock className="h-3 w-24" />
-      <SkeletonBlock className="mt-3 h-6 w-3/4" />
-      <SkeletonBlock className="mt-2 h-4 w-1/2" />
-      <SkeletonBlock className="mt-4 h-4 w-40" />
-      <SkeletonBlock className="mt-5 h-16 w-full" />
+      <SkeletonBlock className="h-6 w-3/4" />
+      <SkeletonBlock className="mt-3 h-4 w-1/2" />
+      <SkeletonBlock className="mt-2 h-3 w-40" />
+      <SkeletonBlock className="mt-6 h-16 w-full" />
       <SkeletonBlock className="mt-5 h-12 w-full" />
     </section>
   )
@@ -89,74 +92,87 @@ export default function EmailDetailPanel({
 
   return (
     <section aria-label="Email detail" className="rounded-card border border-line bg-surface p-6 shadow-card">
-      <p className={sectionLabel}>Email detail</p>
-      <h2 className="mt-1.5 wrap-break-word text-lg font-bold tracking-tight text-ink">
-        {email.subject ?? 'No subject'}
-      </h2>
-      <p className="mt-1 wrap-break-word text-sm font-medium text-ink">{sender.name}</p>
+      <h2 className="text-lg leading-snug text-ink wrap-break-word">{email.subject ?? 'No subject'}</h2>
+      <p className="mt-2 text-sm font-medium text-ink wrap-break-word">{sender.name}</p>
       {sender.address !== sender.name && (
-        <p className="break-all text-xs text-ink-muted">{sender.address}</p>
+        <p className="text-[13px] text-ink-muted break-all">{sender.address}</p>
       )}
-      <p className="mt-1 text-xs text-ink-subtle">Received {formatDateTime(email.received_at)}</p>
+      <p className="mt-1 text-[13px] text-ink-subtle">Received {formatDateTime(email.received_at)}</p>
 
-      <p className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-ink-muted">
-        <span>{emailKindLabel(email.kind)}</span>
-        <span aria-hidden="true">·</span>
-        <span className={statusTextClasses[email.status] ?? 'text-ink-muted'}>{emailStatusText(email.status)}</span>
+      <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 rounded-lg bg-sunken px-4 py-4">
+        <div className="min-w-0">
+          <dt className={labelClass}>Kind</dt>
+          <dd className={valueClass}>{emailKindLabel(email.kind)}</dd>
+        </div>
+        <div className="min-w-0">
+          <dt className={labelClass}>Status</dt>
+          <dd className={`${valueClass} ${statusTextClasses[email.status] ?? 'text-ink'}`}>
+            {emailStatusText(email.status)}
+          </dd>
+        </div>
         {classText !== null && (
-          <>
-            <span aria-hidden="true">·</span>
-            <span className={`rounded-md px-1.5 py-0.5 text-xs font-medium ${chipClasses[emailClassTone(email.class)]}`}>
-              {classText}
-            </span>
-          </>
+          <div className="min-w-0">
+            <dt className={labelClass}>Class</dt>
+            <dd className="mt-1">
+              <span
+                className={`inline-flex items-center rounded-md px-2 py-0.5 text-[13px] font-medium ${chipClasses[emailClassTone(email.class)]}`}
+              >
+                {classText}
+              </span>
+            </dd>
+          </div>
         )}
         {email.match_reason !== null && (
-          <>
-            <span aria-hidden="true">·</span>
-            <span>Matched by {matchReasonLabel(email.match_reason).toLowerCase()}</span>
-          </>
+          <div className="min-w-0">
+            <dt className={labelClass}>Matched by</dt>
+            <dd className={valueClass}>{matchReasonLabel(email.match_reason)}</dd>
+          </div>
         )}
-      </p>
+      </dl>
 
       {errorInfo !== null && (
-        <div className="mt-4 border-l-[3px] border-err-ink py-1 pl-3">
-          <p className="text-sm font-semibold text-err-ink">{errorInfo.title}</p>
-          <p className="mt-0.5 text-sm text-ink-muted">{errorInfo.detail}</p>
+        <div className="mt-5 border-l-[3px] border-err-ink py-1 pl-3">
+          <p className="text-sm font-medium text-err-ink">{errorInfo.title}</p>
+          <p className="mt-0.5 text-sm leading-relaxed text-ink-muted">{errorInfo.detail}</p>
         </div>
       )}
 
       {email.snippet && (
-        <div className="mt-5">
-          <h3 className={sectionLabel}>Snippet</h3>
-          <p className="mt-2 whitespace-pre-line wrap-break-word rounded-lg bg-sunken px-4 py-3 text-sm text-ink">
+        <div className="mt-6">
+          <h3 className={sectionHeading}>Snippet</h3>
+          <p className="mt-2 whitespace-pre-line wrap-break-word rounded-lg bg-sunken px-4 py-3 text-sm leading-relaxed text-ink">
             {email.snippet}
           </p>
         </div>
       )}
 
-      <div className="mt-5 border-t border-line pt-5">
+      <div className="mt-6 border-t border-line pt-6">
         {email.kind !== 'application' ? (
           <>
-            <h3 className={sectionLabel}>Jobs from this alert</h3>
+            <h3 className={sectionHeading}>Jobs from this alert</h3>
             {email.jobs.length === 0 ? (
-              <p className="mt-2 text-sm text-ink-muted">
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                 {email.status === 'unprocessed'
                   ? 'This alert has not been processed yet.'
                   : 'No jobs were created from this alert.'}
               </p>
             ) : (
-              <ul className="mt-2 divide-y divide-line rounded-lg border border-line">
+              <ul className="mt-2 divide-y divide-line">
                 {email.jobs.map((job) => (
-                  <li key={job.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                  <li key={job.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
                     <div className="min-w-0">
-                      <p className="wrap-break-word text-sm font-semibold text-ink">{job.title}</p>
-                      <p className="mt-0.5 wrap-break-word text-xs text-ink-muted">
+                      <p className="text-sm font-medium text-ink wrap-break-word">{job.title}</p>
+                      <p className="mt-0.5 text-[13px] text-ink-muted wrap-break-word">
                         {job.company ?? 'Company not listed'}
                       </p>
                     </div>
                     {isWebUrl(job.url) && (
-                      <a href={job.url} target="_blank" rel="noopener noreferrer" className={outlineButton}>
+                      <a
+                        href={job.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex h-10 items-center gap-1.5 text-sm font-medium text-accent-ink hover:underline"
+                      >
                         Open listing
                         <ExternalLink size={14} aria-hidden="true" />
                       </a>
@@ -167,26 +183,26 @@ export default function EmailDetailPanel({
             )}
             <Link
               to="/jobs"
-              className="mt-3 inline-flex h-9 items-center text-sm font-medium text-accent-ink hover:underline"
+              className="mt-2 inline-flex h-10 items-center text-sm font-medium text-accent-ink hover:underline"
             >
               View in Jobs to Apply
             </Link>
-            <p className="mt-1 text-xs text-ink-muted">
+            <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">
               Job alerts create jobs and are not linked to applications. Opening a listing does not mark it as
               applied.
             </p>
           </>
         ) : (
           <>
-            <h3 className={sectionLabel}>Linked application</h3>
+            <h3 className={sectionHeading}>Linked application</h3>
             {linked !== null ? (
               <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line px-4 py-3">
                 <div className="min-w-0">
-                  <p className="flex items-center gap-1.5 wrap-break-word text-sm font-semibold text-ink">
+                  <p className="flex items-center gap-1.5 text-sm font-medium text-ink wrap-break-word">
                     <Link2 size={14} aria-hidden="true" className="shrink-0 text-accent-ink" />
                     {linked.job_title}
                   </p>
-                  <p className="mt-0.5 wrap-break-word text-xs text-ink-muted">
+                  <p className="mt-0.5 text-[13px] text-ink-muted wrap-break-word">
                     {linked.company ?? 'Company not listed'}
                   </p>
                 </div>
@@ -229,11 +245,11 @@ export default function EmailDetailPanel({
                   )}
                 </div>
                 {applicationOptions.length === 0 && (
-                  <p className="mt-2 text-xs text-ink-muted">There are no applications to link yet.</p>
+                  <p className="mt-2 text-[13px] text-ink-muted">There are no applications to link yet.</p>
                 )}
               </>
             )}
-            <p className="mt-2 text-xs text-ink-muted">Linking never changes the application status.</p>
+            <p className="mt-2 text-[13px] text-ink-muted">Linking never changes the application status.</p>
           </>
         )}
       </div>

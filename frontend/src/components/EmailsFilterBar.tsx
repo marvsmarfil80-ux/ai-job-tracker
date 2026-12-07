@@ -20,7 +20,7 @@ type FilterMenuProps = {
 }
 
 const chipBase =
-  'inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
 
 const chipIdle = 'border-control bg-surface text-ink hover:bg-sunken'
 
@@ -91,7 +91,7 @@ export default function EmailsFilterBar({ filters, disabled, onChange, onClear }
           type="button"
           onClick={onClear}
           disabled={disabled}
-          className="ml-auto h-9 rounded-lg px-3 text-sm font-medium text-accent-ink transition-colors duration-150 hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
+          className="ml-auto h-10 rounded-lg px-3 text-sm font-medium text-accent-ink transition-colors duration-150 hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
         >
           Clear filters
         </button>

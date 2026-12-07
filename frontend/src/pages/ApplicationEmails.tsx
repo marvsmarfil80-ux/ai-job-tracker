@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { CircleAlert, Clock, RefreshCw, Search, Sparkles, Unlink } from 'lucide-react'
 import PageHeader from '../components/PageHeader'
-import StatCard from '../components/StatCard'
 import SkeletonBlock from '../components/SkeletonBlock'
 import ErrorState from '../components/ErrorState'
 import EmailList, { EmailListSkeleton } from '../components/EmailList'
@@ -75,10 +74,10 @@ function toOption(application: ApplicationOut): ChoiceOption {
 }
 
 const outlineButton =
-  'inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl border border-control bg-surface px-4 text-sm font-semibold text-ink transition-colors duration-150 enabled:hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg border border-control bg-surface px-4 text-sm font-medium text-ink transition-colors duration-150 enabled:hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
 
 const primaryButton =
-  'inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl bg-accent-600 px-4 text-sm font-semibold text-white shadow-card transition-colors duration-150 enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
 
 const cardClass = 'rounded-card border border-line bg-surface shadow-card'
 
@@ -389,9 +388,9 @@ export default function ApplicationEmails() {
   function renderList() {
     if (listError !== null) {
       return (
-        <section className={cardClass}>
+        <div>
           <ErrorState message={listError} onRetry={() => setReloadKey((value) => value + 1)} />
-        </section>
+        </div>
       )
     }
     if (listStatus === 'skeleton') {
@@ -541,37 +540,48 @@ export default function ApplicationEmails() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {counts === null ? (
-            [0, 1, 2].map((index) => (
-              <div key={index} className={`${cardClass} flex items-center gap-3 px-4 py-3`}>
-                <SkeletonBlock className="h-9 w-9 shrink-0" />
-                <div>
-                  <SkeletonBlock className="h-4 w-24" />
-                  <SkeletonBlock className="mt-1.5 h-6 w-10" />
+        <dl className={`${cardClass} grid grid-cols-1 divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0`}>
+          {counts === null
+            ? [0, 1, 2].map((index) => (
+                <div key={index} className="flex items-center gap-3 px-5 py-4">
+                  <SkeletonBlock className="h-5 w-5 shrink-0" />
+                  <div>
+                    <SkeletonBlock className="h-4 w-24" />
+                    <SkeletonBlock className="mt-1.5 h-6 w-10" />
+                  </div>
                 </div>
-              </div>
-            ))
-          ) : (
-            <>
-              <StatCard compact label="Unprocessed" value={counts.unprocessed} icon={Clock} tone="warn" />
-              <StatCard compact label="Errors" value={counts.errors} icon={CircleAlert} tone="err" />
-              <StatCard compact label="Unlinked application emails" value={counts.unlinked} icon={Unlink} tone="accent" />
-            </>
-          )}
-        </div>
+              ))
+            : [
+                { label: 'Unprocessed', value: counts.unprocessed, Icon: Clock, tone: 'text-warn-ink' },
+                { label: 'Errors', value: counts.errors, Icon: CircleAlert, tone: 'text-err-ink' },
+                { label: 'Unlinked application emails', value: counts.unlinked, Icon: Unlink, tone: 'text-accent-ink' },
+              ].map(({ label, value, Icon, tone }) => (
+                <div key={label} className="flex items-center gap-3 px-5 py-4">
+                  <Icon size={18} aria-hidden="true" className={`shrink-0 ${tone}`} />
+                  <div className="min-w-0">
+                    <dt className="text-[13px] text-ink-muted">{label}</dt>
+                    <dd className="font-display text-xl leading-tight text-ink">{value}</dd>
+                  </div>
+                </div>
+              ))}
+        </dl>
       )}
 
       <div className="mt-6 grid items-start gap-6 min-[1050px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div className="min-w-0 space-y-3">
-          <EmailsFilterBar
-            filters={filters}
-            disabled={busyActive}
-            onChange={handleFiltersChange}
-            onClear={handleClear}
-          />
+        <section
+          aria-label="Email list"
+          className="min-w-0 rounded-card border border-line bg-surface shadow-card"
+        >
+          <div className="border-b border-line px-5 py-4">
+            <EmailsFilterBar
+              filters={filters}
+              disabled={busyActive}
+              onChange={handleFiltersChange}
+              onClear={handleClear}
+            />
+          </div>
           {renderList()}
-        </div>
+        </section>
         <div className="min-w-0 min-[1050px]:sticky min-[1050px]:top-6">
           {listStatus === 'skeleton' && listError === null ? (
             <EmailDetailSkeleton />
