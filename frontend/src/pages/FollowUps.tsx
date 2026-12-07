@@ -31,10 +31,10 @@ const APPLICATION_GONE_TEXT = 'This application no longer exists. Choose another
 const cardClass = 'rounded-card border border-line bg-surface'
 
 const primaryButton =
-  'inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
 
 const secondaryButton =
-  'min-h-9 cursor-pointer rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink transition-colors duration-150 hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
+  'min-h-10 cursor-pointer rounded-lg bg-sunken px-3 text-sm font-medium text-ink transition-colors duration-150 hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
 
 type Loaded = {
   requestKey: string
@@ -60,29 +60,6 @@ function errorText(error: unknown, fallback: string): string {
     if (typeof error.detail === 'string' && error.detail !== '') return error.detail
   }
   return fallback
-}
-
-type SummaryCardProps = {
-  label: string
-  value: number | null
-  hint: string
-  warn?: boolean
-}
-
-function SummaryCard({ label, value, hint, warn = false }: SummaryCardProps) {
-  return (
-    <div className="rounded-card border border-line bg-surface p-5 shadow-card">
-      <p className="text-xs font-semibold uppercase tracking-widest text-ink-subtle">{label}</p>
-      <p
-        className={`mt-2 text-3xl font-bold tracking-tight ${
-          warn && value !== null && value > 0 ? 'text-warn-ink' : 'text-ink'
-        }`}
-      >
-        {value ?? '-'}
-      </p>
-      <p className="mt-1 text-xs text-ink-muted">{hint}</p>
-    </div>
-  )
 }
 
 export default function FollowUps() {
@@ -343,7 +320,6 @@ export default function FollowUps() {
   return (
     <div>
       <PageHeader
-        eyebrow="SIMPLE TO-DO LIST"
         title="Follow-ups"
         description="Reminders you set for your applications."
         actions={
@@ -353,11 +329,28 @@ export default function FollowUps() {
           </button>
         }
       />
-      <section aria-label="Follow-up summary" className="mb-6 grid gap-4 sm:grid-cols-3">
-        <SummaryCard label="Open" value={counts?.open ?? null} hint="Pending follow-ups" />
-        <SummaryCard label="Overdue" value={counts?.overdue ?? null} hint="Due date has passed" warn />
-        <SummaryCard label="Completed" value={counts?.completed ?? null} hint="Marked done" />
-      </section>
+      <dl
+        aria-label="Follow-up summary"
+        className="mb-6 grid grid-cols-1 gap-px overflow-hidden rounded-card border border-line bg-line shadow-card sm:grid-cols-3"
+      >
+        {[
+          { label: 'Open', value: counts?.open ?? null, hint: 'Pending follow-ups', warn: false },
+          { label: 'Overdue', value: counts?.overdue ?? null, hint: 'Due date has passed', warn: true },
+          { label: 'Completed', value: counts?.completed ?? null, hint: 'Marked done', warn: false },
+        ].map((item) => (
+          <div key={item.label} className="min-w-0 bg-surface-solid px-5 py-4">
+            <dt className="text-sm text-ink-muted">{item.label}</dt>
+            <dd
+              className={`mt-1 font-display text-2xl tabular-nums ${
+                item.warn && item.value !== null && item.value > 0 ? 'text-warn-ink' : 'text-ink'
+              }`}
+            >
+              {item.value ?? '-'}
+            </dd>
+            <p className="mt-0.5 text-[13px] text-ink-subtle">{item.hint}</p>
+          </div>
+        ))}
+      </dl>
       <p role="status" className="sr-only">
         {loadingText}
       </p>

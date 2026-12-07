@@ -19,16 +19,16 @@ const inputClass =
   'min-h-9 w-full rounded-lg border border-control bg-surface px-3 text-sm text-ink disabled:cursor-not-allowed disabled:opacity-50'
 
 const primaryButton =
-  'inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
 
 const secondaryButton =
-  'inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink transition-colors duration-150 hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-sunken px-3 text-sm font-medium text-ink transition-colors duration-150 hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
 
 const dangerButton =
-  'min-h-9 cursor-pointer rounded-lg border border-line bg-surface px-3 text-sm font-medium text-err-ink transition-colors duration-150 hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
+  'min-h-10 cursor-pointer rounded-lg bg-sunken px-3 text-sm font-medium text-err-ink transition-colors duration-150 hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
 
 const iconButton =
-  'inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-ink-subtle transition-colors duration-150 hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-ink-subtle transition-colors duration-150 hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
 
 const filterOptions: { value: FollowUpFilter; label: string }[] = [
   { value: 'pending', label: 'Pending' },
@@ -95,10 +95,10 @@ function EditRow({ item, saving, onSave, onCancel }: EditRowProps) {
     <form onSubmit={handleSubmit} className="flex min-w-0 flex-1 flex-wrap items-end gap-3">
       <div className="min-w-0 flex-1 basis-64">
         <div className="mb-1.5 flex items-center justify-between gap-3">
-          <label htmlFor={titleId} className="text-xs font-medium text-ink-muted">
+          <label htmlFor={titleId} className="text-[13px] font-medium text-ink-muted">
             Title
           </label>
-          <span className="text-xs text-ink-muted">
+          <span className="text-[13px] text-ink-muted">
             {title.length}/{TITLE_MAX}
           </span>
         </div>
@@ -113,7 +113,7 @@ function EditRow({ item, saving, onSave, onCancel }: EditRowProps) {
         />
       </div>
       <div className="w-44">
-        <label htmlFor={dueId} className="mb-1.5 block text-xs font-medium text-ink-muted">
+        <label htmlFor={dueId} className="mb-1.5 block text-[13px] font-medium text-ink-muted">
           Due date
         </label>
         <input
@@ -289,15 +289,15 @@ export default function FollowUpList({
                       <p className={`break-words text-sm font-semibold ${done ? 'text-ink-muted' : 'text-ink'}`}>
                         {item.title}
                       </p>
-                      <p className="mt-0.5 truncate text-xs text-ink-muted">{applicationLabel(item.application)}</p>
+                      <p className="mt-0.5 truncate text-[13px] text-ink-muted">{applicationLabel(item.application)}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       {done ? (
-                        <span className="text-xs text-ink-muted">Done {formatDate(item.completed_at)}</span>
+                        <span className="text-[13px] text-ink-muted">Done {formatDate(item.completed_at)}</span>
                       ) : (
                         <>
                           <span
-                            className={`text-xs ${item.is_overdue ? 'font-medium text-warn-ink' : 'text-ink-muted'}`}
+                            className={`text-[13px] ${item.is_overdue ? 'font-medium text-warn-ink' : 'text-ink-muted'}`}
                           >
                             {formatDueDate(item.due_date)}
                           </span>

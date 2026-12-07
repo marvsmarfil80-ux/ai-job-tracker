@@ -22,23 +22,23 @@ const icons: Record<NotificationType, LucideIcon> = {
   email_sync_failed: CircleAlert,
 }
 
-const chipClasses: Record<NotificationTone, string> = {
-  ok: 'bg-ok-soft text-ok-ink',
-  warn: 'bg-warn-soft text-warn-ink',
-  err: 'bg-err-soft text-err-ink',
-  info: 'bg-info-soft text-info-ink',
-  idle: 'bg-idle-soft text-idle-ink',
+const iconToneClasses: Record<NotificationTone, string> = {
+  ok: 'text-ok-ink',
+  warn: 'text-warn-ink',
+  err: 'text-err-ink',
+  info: 'text-info-ink',
+  idle: 'text-idle-ink',
 }
 
 const secondaryButton =
-  'min-h-10 cursor-pointer rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink transition-colors duration-150 hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
+  'min-h-10 cursor-pointer rounded-lg bg-sunken px-3 text-sm font-medium text-ink transition-colors duration-150 hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
 
 const readButton =
-  'inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-sunken px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
 
 const markReadTone = 'text-accent-ink hover:bg-accent-soft hover:text-accent-soft-ink'
 
-const markUnreadTone = 'text-ink-muted hover:bg-sunken hover:text-ink'
+const markUnreadTone = 'text-ink-muted hover:bg-line hover:text-ink'
 
 type NotificationListProps = {
   items: NotificationOut[]
@@ -59,9 +59,7 @@ function RowContent({ item }: { item: NotificationOut }) {
   const Icon = isKnownType(item.type) ? icons[item.type] : Info
   return (
     <>
-      <span
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${chipClasses[toneFor(item.type)]}`}
-      >
+      <span className={`flex shrink-0 pt-0.5 ${iconToneClasses[toneFor(item.type)]}`}>
         <Icon size={18} aria-hidden="true" />
       </span>
       <span className="block min-w-0 flex-1">

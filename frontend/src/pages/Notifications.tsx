@@ -242,12 +242,7 @@ export default function Notifications() {
         }
       />
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        {loaded !== null && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-0.5 text-[13px] font-medium text-accent-soft-ink">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
-            {unreadCount} unread
-          </span>
-        )}
+        {loaded !== null && <span className="text-sm text-ink-muted">{unreadCount} unread</span>}
         <div
           role="group"
           aria-label="Show notifications"

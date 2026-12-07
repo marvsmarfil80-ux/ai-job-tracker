@@ -9,10 +9,10 @@ const inputClass =
   'min-h-10 w-full rounded-lg border border-control bg-surface px-3 text-sm text-ink placeholder:text-ink-subtle transition-colors duration-150 hover:border-ink-muted disabled:cursor-not-allowed disabled:opacity-50'
 
 const primaryButton =
-  'inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
 
 const secondaryButton =
-  'min-h-9 cursor-pointer rounded-lg border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
+  'min-h-10 cursor-pointer rounded-lg bg-sunken px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
 
 type FollowUpFormProps = {
   applications: ChoiceOption[]
@@ -87,7 +87,7 @@ export default function FollowUpForm({ applications, saving, error, onSave, onCa
             <label htmlFor={titleId} className="text-sm font-medium text-ink">
               Title
             </label>
-            <span className="text-xs text-ink-muted">
+            <span className="text-[13px] text-ink-muted">
               {title.length}/{TITLE_MAX}
             </span>
           </div>
