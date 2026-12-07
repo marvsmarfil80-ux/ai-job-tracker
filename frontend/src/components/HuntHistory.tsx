@@ -13,7 +13,7 @@ type HuntHistoryProps = {
 }
 
 const pagerButton =
-  'inline-flex items-center gap-1 rounded-lg border border-control bg-surface px-3 py-1.5 text-sm font-medium text-ink enabled:hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex items-center gap-1 rounded-lg bg-sunken h-10 px-3 text-sm font-medium text-ink enabled:hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
 
 export default function HuntHistory({
   huntList,
@@ -28,10 +28,8 @@ export default function HuntHistory({
 
   return (
     <section className="rounded-card border border-line bg-surface p-6 shadow-card">
-      <p className="text-xs font-semibold uppercase tracking-widest text-ink-subtle">
-        Recent activity
-      </p>
-      <h2 className="mt-2 text-xl font-semibold text-ink">Hunt history</h2>
+      <p className="text-sm text-ink-muted">Recent activity</p>
+      <h2 className="mt-1 text-lg text-ink">Hunt history</h2>
 
       {isEmpty ? (
         <EmptyState title="No hunts yet." hint="Run a hunt to fetch jobs." />
@@ -45,7 +43,7 @@ export default function HuntHistory({
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-ink">Run #{run.id}</p>
-                      <p className="text-xs text-ink-muted">
+                      <p className="text-[13px] text-ink-muted">
                         {run.total_new} new · {formatDateTime(run.started_at)} · {run.trigger}
                       </p>
                     </div>
@@ -56,7 +54,7 @@ export default function HuntHistory({
                       {issues.map((step, index) => (
                         <li
                           key={`${run.id}-${step.source}-${index}`}
-                          className="text-xs text-ink-muted"
+                          className="text-[13px] text-ink-muted"
                         >
                           <span className="font-medium text-ink">{stepLabel(step.source)}</span>
                           {': '}

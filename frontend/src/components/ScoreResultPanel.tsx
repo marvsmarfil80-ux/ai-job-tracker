@@ -31,14 +31,12 @@ export default function ScoreResultPanel({ result }: ScoreResultPanelProps) {
 
   return (
     <section className="mb-6 rounded-card border border-line bg-surface p-5 shadow-card">
-      <p className="text-xs font-semibold uppercase tracking-widest text-ink-subtle">
-        Score result
-      </p>
+      <h2 className="text-base text-ink">Score result</h2>
       <dl className="mt-4 grid grid-cols-2 gap-3 min-[1050px]:grid-cols-4">
         {stats.map((stat) => (
           <div key={stat.label} className="rounded-lg bg-sunken px-3 py-2.5">
-            <dt className="text-xs text-ink-muted">{stat.label}</dt>
-            <dd className="mt-1 text-lg font-semibold tabular-nums text-ink">{stat.value}</dd>
+            <dt className="text-[13px] text-ink-muted">{stat.label}</dt>
+            <dd className="mt-1 font-display text-lg tabular-nums text-ink">{stat.value}</dd>
           </div>
         ))}
       </dl>

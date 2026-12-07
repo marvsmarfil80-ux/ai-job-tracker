@@ -146,9 +146,7 @@ export default function JobHunter() {
       setScoreRunning(false)
     }
   }
-
   const headerProps = {
-    eyebrow: 'Automation workspace',
     title: 'Job Hunter',
     description: 'Search remote job feeds, then let AI score only the new jobs.',
   }
@@ -201,7 +199,7 @@ export default function JobHunter() {
         }
       />
 
-      <p className="-mt-3 mb-6 text-xs text-ink-subtle">
+      <p className="-mt-3 mb-6 text-[13px] text-ink-subtle">
         Run Hunt: Fetches job feeds only. No AI is used. Score New Jobs: Uses AI (Groq). Counts toward the daily limit.
       </p>
 

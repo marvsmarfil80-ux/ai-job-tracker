@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ChangeEvent } from 'react'
-import { Sparkles } from 'lucide-react'
+import { Gauge } from 'lucide-react'
 
 type ScoreNewJobsCardProps = {
   running: boolean
@@ -32,7 +32,17 @@ export default function ScoreNewJobsCard({ running, onScore }: ScoreNewJobsCardP
   }
 
   return (
-    <div className="inline-flex items-center gap-2">
+    <div className="inline-flex h-10 items-stretch">
+      <button
+        type="button"
+        onClick={handleScore}
+        disabled={running}
+        title="Uses AI (Groq). Counts toward the daily limit."
+        className="inline-flex items-center gap-2 rounded-l-lg border border-control bg-surface px-4 text-sm font-medium text-ink focus-visible:relative focus-visible:z-10 enabled:hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        <Gauge size={16} aria-hidden="true" />
+        {running ? 'Scoring...' : 'Score New Jobs'}
+      </button>
       <input
         id="score-count"
         type="number"
@@ -43,18 +53,8 @@ export default function ScoreNewJobsCard({ running, onScore }: ScoreNewJobsCardP
         onBlur={handleCountBlur}
         aria-label="Jobs to score"
         title="Jobs to score (1-20)"
-        className="w-16 rounded-lg border border-control bg-surface px-2.5 py-2 text-sm text-ink focus-visible:border-focus"
+        className="-ml-px w-14 rounded-r-lg border border-control bg-sunken px-2 text-center text-sm tabular-nums text-ink focus-visible:relative focus-visible:z-10 focus-visible:border-focus"
       />
-      <button
-        type="button"
-        onClick={handleScore}
-        disabled={running}
-        title="Uses AI (Groq). Counts toward the daily limit."
-        className="inline-flex items-center gap-2 rounded-lg border border-control bg-surface px-4 py-2 text-sm font-medium text-ink enabled:hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        <Sparkles size={16} aria-hidden="true" />
-        {running ? 'Scoring...' : 'Score New Jobs'}
-      </button>
     </div>
   )
 }
