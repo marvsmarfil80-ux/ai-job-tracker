@@ -18,7 +18,7 @@ type AllowedSendersCardProps = {
 }
 
 const outlineButton =
-  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg border border-control bg-surface px-3 text-sm font-medium text-ink enabled:hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-sunken px-3 text-sm font-medium text-ink enabled:hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
 
 const primaryButton =
   'inline-flex h-10 items-center whitespace-nowrap rounded-lg bg-accent-600 px-4 text-sm font-medium text-white enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'

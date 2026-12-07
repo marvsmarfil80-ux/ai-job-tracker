@@ -30,7 +30,7 @@ type EmailListProps = {
 }
 
 const pagerButton =
-  'inline-flex h-10 items-center gap-1 rounded-lg border border-control bg-surface px-3 text-sm font-medium text-ink enabled:hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center gap-1 rounded-lg bg-sunken px-3 text-sm font-medium text-ink enabled:hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
 
 const chipClasses: Record<Tone, string> = {
   ok: 'bg-ok-soft text-ok-ink',

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CircleAlert, Clock, RefreshCw, Search, Sparkles, Unlink } from 'lucide-react'
+import { CircleAlert, Clock, ListChecks, RefreshCw, Search, Unlink } from 'lucide-react'
 import PageHeader from '../components/PageHeader'
 import SkeletonBlock from '../components/SkeletonBlock'
 import ErrorState from '../components/ErrorState'
@@ -76,7 +76,7 @@ function toOption(application: ApplicationOut): ChoiceOption {
 }
 
 const outlineButton =
-  'inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg border border-control bg-surface px-4 text-sm font-medium text-ink transition-colors duration-150 enabled:hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-sunken px-4 text-sm font-medium text-ink transition-colors duration-150 enabled:hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
 
 const primaryButton =
   'inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
@@ -469,7 +469,7 @@ export default function ApplicationEmails() {
               disabled={busyActive}
               className={outlineButton}
             >
-              <Sparkles size={16} aria-hidden="true" />
+              <ListChecks size={16} aria-hidden="true" />
               Process Emails
             </button>
             <button

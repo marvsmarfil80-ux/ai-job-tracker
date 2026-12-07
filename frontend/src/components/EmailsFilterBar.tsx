@@ -20,11 +20,11 @@ type FilterMenuProps = {
 }
 
 const chipBase =
-  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
 
-const chipIdle = 'border-control bg-surface text-ink hover:bg-sunken'
+const chipIdle = 'bg-sunken text-ink hover:bg-line'
 
-const chipActive = 'border-accent-600 bg-accent-soft text-accent-soft-ink'
+const chipActive = 'bg-accent-soft text-accent-soft-ink'
 
 function FilterMenu({ name, allLabel, value, options, disabled, onSelect }: FilterMenuProps) {
   const current = options.find((option) => option.value === value)?.label ?? allLabel
