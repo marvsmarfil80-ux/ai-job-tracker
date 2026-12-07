@@ -31,10 +31,10 @@ const chipClasses: Record<NotificationTone, string> = {
 }
 
 const secondaryButton =
-  'min-h-9 cursor-pointer rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink transition-colors duration-150 hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
+  'min-h-10 cursor-pointer rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink transition-colors duration-150 hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
 
 const readButton =
-  'inline-flex min-h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
 
 const markReadTone = 'text-accent-ink hover:bg-accent-soft hover:text-accent-soft-ink'
 
@@ -75,8 +75,8 @@ function RowContent({ item }: { item: NotificationOut }) {
             </span>
           )}
         </span>
-        <span className="mt-1 block break-words text-sm text-ink-muted">{item.message}</span>
-        <span className="mt-1.5 block text-xs text-ink-muted">{formatDateTime(item.created_at)}</span>
+        <span className="mt-1 block wrap-break-word text-sm text-ink-muted">{item.message}</span>
+        <span className="mt-1.5 block text-[13px] text-ink-muted">{formatDateTime(item.created_at)}</span>
       </span>
     </>
   )
@@ -84,17 +84,17 @@ function RowContent({ item }: { item: NotificationOut }) {
 
 export function NotificationListSkeleton() {
   return (
-    <section aria-hidden="true" className="overflow-hidden rounded-card border border-line bg-surface">
+    <section aria-hidden="true" className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
       <ul>
         {[0, 1, 2, 3].map((key) => (
-          <li key={key} className="flex items-center gap-4 border-b border-line px-6 py-4 last:border-b-0">
+          <li key={key} className="flex items-center gap-4 border-b border-line px-4 py-4 last:border-b-0 sm:px-6">
             <SkeletonBlock className="h-9 w-9 shrink-0" />
             <div className="min-w-0 flex-1 space-y-2">
               <SkeletonBlock className="h-4 w-32" />
               <SkeletonBlock className="h-4 w-3/4" />
               <SkeletonBlock className="h-3 w-24" />
             </div>
-            <SkeletonBlock className="h-9 w-36 shrink-0" />
+            <SkeletonBlock className="h-9 w-20 shrink-0 sm:w-36" />
           </li>
         ))}
       </ul>
@@ -121,7 +121,7 @@ export default function NotificationList({
       <section
         aria-label="Notifications list"
         aria-busy={refreshing}
-        className={`rounded-card border border-line bg-surface transition-opacity duration-150 ${
+        className={`rounded-card border border-line bg-surface shadow-card transition-opacity duration-150 ${
           refreshing ? 'opacity-60' : ''
         }`}
       >
@@ -152,7 +152,7 @@ export default function NotificationList({
     <section
       aria-label="Notifications list"
       aria-busy={refreshing}
-      className={`overflow-hidden rounded-card border border-line bg-surface transition-opacity duration-150 ${
+      className={`overflow-hidden rounded-card border border-line bg-surface shadow-card transition-opacity duration-150 ${
         refreshing ? 'opacity-60' : ''
       }`}
     >
@@ -162,7 +162,7 @@ export default function NotificationList({
           return (
             <li
               key={item.id}
-              className={`flex items-center gap-4 border-b border-line px-6 py-4 transition-colors duration-150 last:border-b-0 ${
+              className={`flex flex-col gap-3 border-b border-line px-4 py-4 transition-colors duration-150 last:border-b-0 sm:flex-row sm:items-center sm:gap-4 sm:px-6 ${
                 route !== null ? 'hover:bg-sunken' : ''
               }`}
             >
@@ -180,7 +180,7 @@ export default function NotificationList({
                   <RowContent item={item} />
                 </div>
               )}
-              <div className="flex w-36 shrink-0 justify-end">
+              <div className="flex w-full shrink-0 sm:w-36 sm:justify-end">
                 <button
                   type="button"
                   onClick={() => onToggleRead(item.id, !item.is_read)}
@@ -206,7 +206,7 @@ export default function NotificationList({
           )
         })}
       </ul>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-6 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-4 sm:px-6">
         <p className="text-sm text-ink-muted">
           Showing {start}-{end} of {total}
         </p>

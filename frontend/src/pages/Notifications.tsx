@@ -20,7 +20,7 @@ const NETWORK_TEXT = 'Could not reach the server. Check that the backend is runn
 
 const GONE_TEXT = 'This notification no longer exists. The list was refreshed.'
 
-const cardClass = 'rounded-card border border-line bg-surface'
+const cardClass = 'rounded-card border border-line bg-surface shadow-card'
 
 type Loaded = {
   requestKey: string
@@ -228,7 +228,7 @@ export default function Notifications() {
             type="button"
             onClick={handleMarkAll}
             disabled={unreadCount === 0 || busyActive || loaded === null}
-            className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
             {busy === 'all' ? (
               'Marking...'
@@ -243,7 +243,7 @@ export default function Notifications() {
       />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         {loaded !== null && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent-soft-ink">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-0.5 text-[13px] font-medium text-accent-soft-ink">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
             {unreadCount} unread
           </span>
@@ -260,7 +260,7 @@ export default function Notifications() {
               aria-pressed={filter === option.value}
               onClick={() => changeFilter(option.value)}
               disabled={busyActive}
-              className={`min-h-8 cursor-pointer rounded-md px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed ${
+              className={`min-h-10 cursor-pointer rounded-md px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed sm:min-h-9 ${
                 filter === option.value
                   ? 'bg-surface text-ink shadow-sm'
                   : 'text-ink-muted hover:text-ink'
