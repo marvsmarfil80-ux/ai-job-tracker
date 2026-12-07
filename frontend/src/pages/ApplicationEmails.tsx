@@ -6,6 +6,7 @@ import ErrorState from '../components/ErrorState'
 import EmailList, { EmailListSkeleton } from '../components/EmailList'
 import EmailDetailPanel, { EmailDetailSkeleton } from '../components/EmailDetailPanel'
 import AllowedSendersCard from '../components/AllowedSendersCard'
+import SettingsBlock from '../components/SettingsBlock'
 import EmailsFilterBar from '../components/EmailsFilterBar'
 import { EmailActionConfirm, PreviewResultCard, ProcessResultCard } from '../components/EmailActionsPanel'
 import type { ChoiceOption } from '../components/ChoiceMenu'
@@ -21,6 +22,7 @@ import type {
   EmailProcessResult,
 } from '../lib/emails'
 import {
+  ALLOWED_SENDERS_DESCRIPTION,
   EMAIL_PAGE_SIZE,
   addAllowedSender,
   emptyEmailFilters,
@@ -416,19 +418,19 @@ export default function ApplicationEmails() {
   function renderSenders() {
     if (senders === null && sendersError !== null) {
       return (
-        <section className={cardClass}>
+        <SettingsBlock id="allowed-senders" title="Allowed senders" description={ALLOWED_SENDERS_DESCRIPTION}>
           <ErrorState message={sendersError} onRetry={() => setSendersReloadKey((value) => value + 1)} />
-        </section>
+        </SettingsBlock>
       )
     }
     if (senders === null) {
       return (
-        <section aria-hidden="true" className={`${cardClass} p-6`}>
-          <SkeletonBlock className="h-5 w-36" />
-          <SkeletonBlock className="mt-3 h-4 w-3/4" />
-          <SkeletonBlock className="mt-5 h-10 w-full" />
-          <SkeletonBlock className="mt-3 h-10 w-full" />
-        </section>
+        <SettingsBlock id="allowed-senders" title="Allowed senders" description={ALLOWED_SENDERS_DESCRIPTION}>
+          <div aria-hidden="true" className="space-y-3 p-5">
+            <SkeletonBlock className="h-10 w-full" />
+            <SkeletonBlock className="h-10 w-full" />
+          </div>
+        </SettingsBlock>
       )
     }
     return (
@@ -600,7 +602,7 @@ export default function ApplicationEmails() {
         </div>
       </div>
 
-      <div className="mt-6">{renderSenders()}</div>
+      <div className="mt-8 lg:mt-10">{renderSenders()}</div>
     </div>
   )
 }

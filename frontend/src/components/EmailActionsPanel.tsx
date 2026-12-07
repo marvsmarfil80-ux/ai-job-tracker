@@ -17,10 +17,10 @@ type EmailActionConfirmProps = {
 }
 
 const outlineButton =
-  'inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-control bg-surface px-3 text-sm font-medium text-ink enabled:hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg border border-control bg-surface px-3 text-sm font-medium text-ink enabled:hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
 
 const primaryButton =
-  'inline-flex h-9 items-center whitespace-nowrap rounded-lg bg-accent-600 px-3 text-sm font-medium text-white enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center whitespace-nowrap rounded-lg bg-accent-600 px-3 text-sm font-medium text-white enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
 
 export function EmailActionConfirm({ mode, busy, onConfirm, onCancel }: EmailActionConfirmProps) {
   const [limitText, setLimitText] = useState(String(PROCESS_LIMIT_DEFAULT))
@@ -107,7 +107,7 @@ export function ProcessResultCard({
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss result"
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 hover:bg-sunken hover:text-ink"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 hover:bg-sunken hover:text-ink"
         >
           <X size={16} aria-hidden="true" />
         </button>
@@ -115,12 +115,12 @@ export function ProcessResultCard({
       <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 min-[1050px]:grid-cols-5">
         {stats.map(([label, value]) => (
           <div key={label} className="rounded-lg bg-sunken p-3">
-            <dt className="text-xs text-ink-muted">{label}</dt>
+            <dt className="text-[13px] text-ink-muted">{label}</dt>
             <dd className="mt-1 text-lg font-semibold text-ink">{value}</dd>
           </div>
         ))}
       </dl>
-      <p className="mt-3 text-xs text-ink-muted">
+      <p className="mt-3 text-[13px] text-ink-muted">
         Daily AI limit for emails: {result.cap.used_before} used before this run, {result.cap.remaining_after} of{' '}
         {result.cap.limit} left.
       </p>
@@ -156,7 +156,7 @@ export function PreviewResultCard({
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss filter preview"
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 hover:bg-sunken hover:text-ink"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 hover:bg-sunken hover:text-ink"
         >
           <X size={16} aria-hidden="true" />
         </button>
@@ -164,12 +164,12 @@ export function PreviewResultCard({
       <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {stats.map(([label, value]) => (
           <div key={label} className="rounded-lg bg-sunken p-3">
-            <dt className="text-xs text-ink-muted">{label}</dt>
+            <dt className="text-[13px] text-ink-muted">{label}</dt>
             <dd className="mt-1 text-lg font-semibold text-ink">{value}</dd>
           </div>
         ))}
       </dl>
-      <p className="mt-3 text-xs text-ink-muted">Looking back to {formatDateTime(preview.since)}.</p>
+      <p className="mt-3 text-[13px] text-ink-muted">Looking back to {formatDateTime(preview.since)}.</p>
       <p className="mt-2 text-sm text-ink-muted">
         The broad filter is {preview.broad_filter_enabled ? 'on' : 'off'}. A real sync would use a query of{' '}
         {preview.query_length} characters.

@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Plus } from 'lucide-react'
+import SettingsBlock from './SettingsBlock'
 import StatusBadge from './StatusBadge'
 import EmptyState from './EmptyState'
 import type { AllowedSender, EmailKind } from '../lib/emails'
-import { emailKindLabel, emailKindTone, kindOptions } from '../lib/emails'
+import { ALLOWED_SENDERS_DESCRIPTION, emailKindLabel, emailKindTone, kindOptions } from '../lib/emails'
 
 type AllowedSendersCardProps = {
   senders: AllowedSender[]
@@ -17,10 +18,10 @@ type AllowedSendersCardProps = {
 }
 
 const outlineButton =
-  'inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-control bg-surface px-3 text-sm font-medium text-ink enabled:hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg border border-control bg-surface px-3 text-sm font-medium text-ink enabled:hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
 
 const primaryButton =
-  'inline-flex h-9 items-center whitespace-nowrap rounded-lg bg-accent-600 px-3 text-sm font-medium text-white enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center whitespace-nowrap rounded-lg bg-accent-600 px-4 text-sm font-medium text-white enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
 
 export default function AllowedSendersCard({
   senders,
@@ -59,30 +60,22 @@ export default function AllowedSendersCard({
     setFormOpen(false)
   }
 
-  return (
-    <section
-      aria-labelledby="allowed-senders-heading"
-      className="rounded-card border border-line bg-surface p-6 shadow-card"
-    >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 id="allowed-senders-heading" className="text-lg font-bold tracking-tight text-ink">
-            Allowed senders
-          </h2>
-          <p className="mt-1 text-sm text-ink-muted">
-            Exact email addresses only. Emails from enabled senders are always imported. Other emails are imported only when the email filter in Settings is on.
-          </p>
-        </div>
-        {!formOpen && (
-          <button type="button" onClick={() => setFormOpen(true)} disabled={disabled} className={outlineButton}>
-            <Plus size={14} aria-hidden="true" />
-            Add sender
-          </button>
-        )}
-      </div>
+  const addButton = !formOpen ? (
+    <button type="button" onClick={() => setFormOpen(true)} disabled={disabled} className={`mt-3 ${outlineButton}`}>
+      <Plus size={14} aria-hidden="true" />
+      Add sender
+    </button>
+  ) : null
 
+  return (
+    <SettingsBlock
+      id="allowed-senders"
+      title="Allowed senders"
+      description={ALLOWED_SENDERS_DESCRIPTION}
+      aside={addButton}
+    >
       {formOpen && (
-        <form noValidate onSubmit={handleSubmit} className="mt-4 rounded-lg bg-sunken p-4">
+        <form noValidate onSubmit={handleSubmit} className="border-b border-line p-5">
           <label htmlFor="allowed-sender-email" className="text-sm font-medium text-ink">
             Sender email
           </label>
@@ -95,13 +88,13 @@ export default function AllowedSendersCard({
             autoComplete="off"
             placeholder="name@company.com"
             disabled={adding}
-            className="mt-1.5 h-10 w-full rounded-lg border border-control bg-surface px-3 text-sm text-ink placeholder:text-ink-subtle focus:border-focus disabled:opacity-50"
+            className="mt-2 h-10 w-full rounded-lg border border-control bg-sunken px-3 text-sm text-ink placeholder:text-ink-subtle focus:border-focus disabled:opacity-50"
           />
-          <p className="mt-3 text-sm font-medium text-ink">Kind</p>
+          <p className="mt-4 text-sm font-medium text-ink">Kind</p>
           <div
             role="group"
             aria-label="Sender kind"
-            className="mt-1.5 inline-flex rounded-lg border border-control bg-surface p-1"
+            className="mt-2 inline-flex rounded-lg border border-control bg-sunken p-1"
           >
             {kindOptions.map((option) => (
               <button
@@ -110,7 +103,7 @@ export default function AllowedSendersCard({
                 aria-pressed={kind === option.value}
                 onClick={() => setKind(option.value)}
                 disabled={adding}
-                className={`h-8 rounded-md px-3 text-sm font-medium transition-colors duration-150 ${
+                className={`h-9 rounded-md px-3 text-sm font-medium transition-colors duration-150 ${
                   kind === option.value ? 'bg-accent-600 text-white' : 'text-ink-muted hover:text-ink'
                 }`}
               >
@@ -123,7 +116,7 @@ export default function AllowedSendersCard({
               {formError}
             </p>
           )}
-          <div className="mt-4 flex items-center gap-2">
+          <div className="mt-4 flex flex-wrap items-center gap-2">
             <button type="submit" disabled={adding} className={primaryButton}>
               {adding ? 'Adding...' : 'Add sender'}
             </button>
@@ -140,12 +133,12 @@ export default function AllowedSendersCard({
           hint="Add the exact address an employer or job alert sends from."
         />
       ) : (
-        <ul className="mt-4 divide-y divide-line border-t border-line">
+        <ul className="divide-y divide-line px-5">
           {senders.map((item) => (
-            <li key={item.id} className="flex items-center gap-3 py-3">
+            <li key={item.id} className="flex items-center gap-4 py-4">
               <div className="min-w-0 flex-1">
-                <p className="break-all text-sm font-semibold text-ink">{item.sender}</p>
-                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                <p className="break-all text-sm font-medium text-ink">{item.sender}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
                   <StatusBadge tone={emailKindTone(item.kind)}>{emailKindLabel(item.kind)}</StatusBadge>
                   <StatusBadge tone={item.enabled ? 'ok' : 'idle'}>
                     {item.enabled ? 'Enabled' : 'Disabled'}
@@ -159,7 +152,7 @@ export default function AllowedSendersCard({
                 aria-label={`${item.enabled ? 'Disable' : 'Enable'} ${item.sender}`}
                 onClick={() => onToggle(item.id, !item.enabled)}
                 disabled={disabled || busyId !== null}
-                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-150 before:absolute before:-inset-2.5 before:content-[''] disabled:cursor-not-allowed disabled:opacity-50 ${
                   item.enabled ? 'bg-accent-600' : 'bg-control'
                 }`}
               >
@@ -176,11 +169,10 @@ export default function AllowedSendersCard({
       )}
 
       {error && (
-        <p role="alert" className="mt-3 text-sm text-err-ink">
+        <p role="alert" className="border-t border-line px-5 py-3 text-sm text-err-ink">
           {error}
         </p>
       )}
-      <p className="mt-3 text-xs text-ink-muted">Senders cannot be deleted. Turn one off to stop importing from it.</p>
-    </section>
+    </SettingsBlock>
   )
 }

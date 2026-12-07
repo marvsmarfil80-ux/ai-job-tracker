@@ -335,3 +335,6 @@ export function emailErrorText(email: EmailOut): { title: string; detail: string
     detail: 'The AI did not return a valid answer, so this email was not classified.',
   }
 }
+
+export const ALLOWED_SENDERS_DESCRIPTION =
+  'Exact email addresses only. Emails from enabled senders are always imported. Other emails are imported only when the email filter in Settings is on. Senders cannot be deleted. Turn one off to stop importing from it.'
