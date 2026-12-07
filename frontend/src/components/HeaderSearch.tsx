@@ -103,21 +103,21 @@ export default function HeaderSearch() {
           }}
           onFocus={() => setOpen(true)}
           onKeyDown={handleKeyDown}
-          className="h-10 w-72 rounded-xl border border-control bg-surface-solid pl-9 pr-16 text-sm text-ink placeholder:text-ink-muted"
+          className="h-9 w-56 rounded-lg bg-sunken pl-9 pr-16 text-sm text-ink placeholder:text-ink-muted lg:w-64"
         />
-        <kbd
+        <span
           aria-hidden="true"
-          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-md border border-line px-1.5 text-xs text-ink-muted"
+          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-ink-subtle"
         >
           Ctrl K
-        </kbd>
+        </span>
       </div>
       {listVisible && (
         <ul
           id={listId}
           role="listbox"
           aria-label="Pages"
-          className="absolute right-0 top-full z-30 mt-1.5 w-72 rounded-xl border border-line bg-surface-solid p-1.5 shadow-card"
+          className="absolute right-0 top-full z-30 mt-1.5 w-72 rounded-lg border border-line bg-surface-solid p-1.5 shadow-card"
         >
           {results.map(({ to, label, icon: Icon }, index) => (
             <li
@@ -141,7 +141,7 @@ export default function HeaderSearch() {
       {open && results.length === 0 && (
         <div
           role="status"
-          className="absolute right-0 top-full z-30 mt-1.5 w-72 rounded-xl border border-line bg-surface-solid px-3 py-2.5 text-sm text-ink-muted shadow-card"
+          className="absolute right-0 top-full z-30 mt-1.5 w-72 rounded-lg border border-line bg-surface-solid px-3 py-2.5 text-sm text-ink-muted shadow-card"
         >
           No pages found
         </div>
