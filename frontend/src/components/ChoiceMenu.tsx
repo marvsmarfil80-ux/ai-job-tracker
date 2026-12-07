@@ -114,7 +114,7 @@ export default function ChoiceMenu({
           role="menu"
           aria-label={menuLabel}
           onKeyDown={handleMenuKeyDown}
-          className={`absolute top-full z-20 mt-1.5 min-w-[13rem] rounded-xl border border-line bg-surface-solid p-1.5 shadow-card ${
+          className={`absolute top-full z-20 mt-1.5 min-w-[13rem] rounded-lg border border-line bg-surface-solid p-1.5 shadow-card ${
             align === 'right' ? 'right-0' : 'left-0'
           } ${menuClassName}`}
         >

@@ -86,7 +86,7 @@ export default function ResumeDraftCard({
       aside={draftBadge}
     >
       <div className="space-y-4 p-5">
-        <div className="rounded-xl border border-dashed border-control bg-sunken px-4 py-6 text-center">
+        <div className="rounded-lg border border-dashed border-control bg-sunken px-4 py-6 text-center">
           <div className="flex flex-col items-center gap-1">
             <Upload size={20} className="text-accent-ink" aria-hidden="true" />
             <p className="text-sm font-medium text-accent-ink">Upload a resume PDF</p>
