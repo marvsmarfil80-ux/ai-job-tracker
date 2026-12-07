@@ -401,12 +401,12 @@ export default function Applications() {
             onClick={() => setShowFilters((value) => !value)}
             aria-expanded={showFilters}
             aria-controls="application-filters"
-            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg border border-control bg-surface px-3.5 text-sm font-medium text-ink hover:bg-sunken"
+            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-sunken px-3.5 text-sm font-medium text-ink hover:bg-line"
           >
             <SlidersHorizontal size={15} aria-hidden="true" />
             Filter applications
             {activeFilterCount > 0 && (
-              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-600 px-1.5 text-xs font-semibold text-white">
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-600 px-1.5 text-[13px] font-semibold text-white">
                 {activeFilterCount}
               </span>
             )}

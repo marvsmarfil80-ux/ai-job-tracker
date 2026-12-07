@@ -5,7 +5,7 @@ import type { JobOut } from '../types'
 import type { Tone } from '../lib/hunt'
 import { statusText } from '../lib/hunt'
 import { sourceLabel } from '../lib/sources'
-import { initialOf, jobGridColumns, pipelineLabel, verdictTone, workModeLabel } from '../lib/jobs'
+import { jobGridColumns, pipelineLabel, verdictTone, workModeLabel } from '../lib/jobs'
 import { formatDate, formatDateTime } from '../lib/time'
 import StatusBadge from './StatusBadge'
 import MarkAppliedForm from './MarkAppliedForm'
@@ -31,10 +31,10 @@ type JobRowProps = {
 }
 
 const outlineButton =
-  'inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-control bg-surface px-3 text-sm font-medium text-ink enabled:hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-surface-solid px-3 text-sm font-medium text-ink enabled:hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
 
 const primaryButton =
-  'inline-flex h-9 items-center rounded-lg bg-accent-600 px-3 text-sm font-medium text-white enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center rounded-lg bg-accent-600 px-3 text-sm font-medium text-white enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
 
 export default function JobRow({
   job,
@@ -77,12 +77,9 @@ export default function JobRow({
     <div>
       <div className={`${jobGridColumns} min-h-[88px] items-start px-4 py-5`}>
         <div className="flex min-w-0 items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-sm font-bold text-accent-soft-ink">
-            {initialOf(job)}
-          </span>
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-ink">{job.title}</p>
-            <p className="mt-1 flex min-w-0 items-center gap-1.5 overflow-hidden text-xs text-ink-muted">
+            <p className="truncate text-[15px] font-medium text-ink">{job.title}</p>
+            <p className="mt-1 flex min-w-0 items-center gap-1.5 overflow-hidden text-[13px] text-ink-muted">
               <span className="truncate">{job.company ?? 'Company not listed'}</span>
               <span className="shrink-0 text-ink-subtle" aria-hidden="true">
                 ·
@@ -102,30 +99,27 @@ export default function JobRow({
 
         <div className="min-w-0">
           {job.pipeline_status === 'new' ? (
-            <p className="text-sm text-ink-muted">Not scored yet</p>
+            <p className="text-sm text-ink-subtle">Not scored yet</p>
           ) : job.pipeline_status === 'filtered_out' || job.pipeline_status === 'error' ? (
-            <p className="w-full truncate text-xs text-ink-muted">{job.filter_reason ?? '—'}</p>
+            <p className="w-full truncate text-[13px] text-ink-muted">{job.filter_reason ?? '—'}</p>
           ) : (
             <div className="flex min-w-0 flex-col items-start gap-1">
               {job.score !== null && (
-                <p className="text-xl font-bold leading-none tabular-nums text-accent-ink">
+                <p className="font-display text-xl leading-none tabular-nums text-accent-ink">
                   {job.score}
                 </p>
               )}
               {job.verdict && (
                 <StatusBadge tone={verdictTone(job.verdict)}>{statusText(job.verdict)}</StatusBadge>
               )}
-              {job.reason && <p className="w-full truncate text-xs text-ink-muted">{job.reason}</p>}
+              {job.reason && <p className="w-full truncate text-[13px] text-ink-muted">{job.reason}</p>}
             </div>
           )}
         </div>
 
         <div>
           {job.work_mode ? (
-            <span className="inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full bg-sunken px-2.5 py-0.5 text-xs font-medium text-ink-muted">
-              <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
-              {workModeLabel(job.work_mode)}
-            </span>
+            <span className="text-sm text-ink-muted">{workModeLabel(job.work_mode)}</span>
           ) : (
             <span className="text-sm text-ink-subtle">—</span>
           )}
@@ -136,7 +130,7 @@ export default function JobRow({
           {hasApplication ? (
             <StatusBadge tone="ok">Applied</StatusBadge>
           ) : job.opened_at ? (
-            <p className="w-full truncate text-xs text-ink-muted">
+            <p className="w-full truncate text-[13px] text-ink-muted">
               Opened {formatDate(job.opened_at)}
             </p>
           ) : null}
@@ -166,7 +160,7 @@ export default function JobRow({
             {job.filter_reason && <p>Filter reason: {job.filter_reason}</p>}
             {job.red_flags && job.red_flags.length > 0 && (
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-ink-muted">
+                <p className="text-sm font-medium text-ink">
                   Red flags
                 </p>
                 <ul className="mt-1 list-disc space-y-1 pl-5">

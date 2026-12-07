@@ -24,14 +24,9 @@ type ApplicationListProps = {
 }
 
 const pagerButton =
-  'inline-flex h-9 items-center gap-1 rounded-lg border border-control bg-surface px-3 text-sm font-medium text-ink enabled:hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center gap-1 rounded-lg bg-sunken px-3 text-sm font-medium text-ink enabled:hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
 
 const skeletonRows = [0, 1, 2, 3, 4]
-
-function initialFor(item: ApplicationOut): string {
-  const basis = item.job.company?.trim() || item.job.title.trim()
-  return basis.charAt(0).toUpperCase() || '?'
-}
 
 export function ApplicationListSkeleton() {
   return (
@@ -111,7 +106,7 @@ export default function ApplicationList({
         <p className="text-sm font-semibold text-ink">
           {total} {total === 1 ? 'application' : 'applications'}
         </p>
-        <p className="text-xs text-ink-subtle">Newest first</p>
+        <p className="text-[13px] text-ink-subtle">Newest first</p>
       </div>
 
       {items.length === 0 ? (
@@ -135,22 +130,16 @@ export default function ApplicationList({
                     selected ? 'border-accent-600 bg-sunken' : 'border-transparent hover:bg-sunken'
                   }`}
                 >
-                  <span
-                    aria-hidden="true"
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-sm font-bold text-accent-soft-ink"
-                  >
-                    {initialFor(item)}
-                  </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold text-ink">{item.job.title}</span>
-                    <span className="mt-0.5 flex min-w-0 items-center gap-1.5 overflow-hidden text-xs text-ink-muted">
+                    <span className="mt-0.5 flex min-w-0 items-center gap-1.5 overflow-hidden text-[13px] text-ink-muted">
                       <span className="truncate">{item.job.company ?? 'Company not listed'}</span>
                       <span className="shrink-0" aria-hidden="true">
                         ·
                       </span>
                       <span className="shrink-0 whitespace-nowrap">via {sourceLabel(item.job.source)}</span>
                     </span>
-                    <span className="mt-0.5 block text-xs text-ink-muted">
+                    <span className="mt-0.5 block text-[13px] text-ink-muted">
                       Applied {formatDate(item.applied_at)}
                     </span>
                   </span>
@@ -166,7 +155,7 @@ export default function ApplicationList({
 
       {showPager && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3">
-          <p className="text-xs text-ink-muted">{rangeText(offset, items.length, total)}</p>
+          <p className="text-[13px] text-ink-muted">{rangeText(offset, items.length, total)}</p>
           <div className="flex items-center gap-2">
             <button
               type="button"

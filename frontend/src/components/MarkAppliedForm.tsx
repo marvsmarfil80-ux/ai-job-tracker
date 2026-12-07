@@ -31,7 +31,7 @@ export default function MarkAppliedForm({
         rows={3}
         className="mt-1 w-full rounded-lg border border-control bg-surface px-3 py-2 text-sm text-ink"
       />
-      <p className="mt-1 text-right text-xs text-ink-subtle">{notes.length} / 2000</p>
+      <p className="mt-1 text-right text-[13px] text-ink-subtle">{notes.length} / 2000</p>
       <p className="mt-1 text-sm text-ink-muted">
         This only records the application in this tracker. Nothing is sent to the employer.
       </p>
@@ -41,7 +41,7 @@ export default function MarkAppliedForm({
           onClick={() => onConfirm(notes)}
           disabled={disabled}
           aria-label={saving ? `Saving application for ${jobTitle}` : `Mark as applied: ${jobTitle}`}
-          className="inline-flex h-9 items-center rounded-lg bg-accent-600 px-3 text-sm font-medium text-white enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-10 items-center rounded-lg bg-accent-600 px-3 text-sm font-medium text-white enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {saving ? 'Saving...' : 'Mark as applied'}
         </button>
@@ -50,7 +50,7 @@ export default function MarkAppliedForm({
           onClick={onCancel}
           disabled={disabled}
           aria-label={`Cancel marking ${jobTitle} as applied`}
-          className="inline-flex h-9 items-center rounded-lg border border-control bg-surface px-3 text-sm font-medium text-ink enabled:hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-10 items-center rounded-lg bg-sunken px-3 text-sm font-medium text-ink enabled:hover:bg-line disabled:cursor-not-allowed disabled:opacity-50"
         >
           Cancel
         </button>

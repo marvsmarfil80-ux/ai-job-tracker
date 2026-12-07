@@ -33,18 +33,18 @@ type DetailBodyProps = Omit<ApplicationDetailPanelProps, 'detail'> & {
 }
 
 const outlineButton =
-  'inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-control bg-surface px-3 text-sm font-medium text-ink enabled:hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-sunken px-3 text-sm font-medium text-ink enabled:hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
 
 const primaryButton =
   'inline-flex h-9 items-center whitespace-nowrap rounded-lg bg-accent-600 px-3 text-sm font-medium text-white enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
 
 const dangerButton =
-  'inline-flex h-9 items-center whitespace-nowrap rounded-lg border border-control bg-surface px-3 text-sm font-medium text-err-ink enabled:hover:bg-err-soft disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center whitespace-nowrap rounded-lg bg-sunken px-3 text-sm font-medium text-err-ink enabled:hover:bg-err-soft disabled:cursor-not-allowed disabled:opacity-50'
 
 const confirmButton =
   'inline-flex h-9 items-center whitespace-nowrap rounded-lg bg-err-soft px-3 text-sm font-semibold text-err-ink disabled:cursor-not-allowed disabled:opacity-50'
 
-const sectionLabel = 'text-xs font-semibold uppercase tracking-widest text-ink-muted'
+const sectionLabel = 'text-sm font-medium text-ink'
 
 function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }: DetailBodyProps) {
   const [draftStatus, setDraftStatus] = useState<ApplicationStatus>(detail.status)
@@ -93,11 +93,11 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }:
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <p className={sectionLabel}>Application detail</p>
-          <h2 className="mt-1.5 text-xl font-bold tracking-tight text-ink">{detail.job.title}</h2>
+          <h2 className="mt-1.5 text-xl text-ink">{detail.job.title}</h2>
           <p className="mt-1 text-sm text-ink-muted">
             {detail.job.company ?? 'Company not listed'} · via {sourceLabel(detail.job.source)}
           </p>
-          <p className="mt-0.5 text-xs text-ink-subtle">Applied {formatDateTime(detail.applied_at)}</p>
+          <p className="mt-0.5 text-[13px] text-ink-subtle">Applied {formatDateTime(detail.applied_at)}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <a
@@ -161,7 +161,7 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }:
               </div>
             </div>
             {deletable && (
-              <p className="mt-2 text-xs text-ink-muted">
+              <p className="mt-2 text-[13px] text-ink-muted">
                 This adds a history entry, so this application can no longer be deleted.
               </p>
             )}
@@ -224,7 +224,7 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }:
                     </StatusBadge>
                   )}
                 </div>
-                <p className="text-xs text-ink-subtle">
+                <p className="text-[13px] text-ink-subtle">
                   {event.from_status === null
                     ? 'Created'
                     : `From ${applicationStatusLabel(event.from_status)}`}{' '}
@@ -242,7 +242,7 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }:
             Notes
           </h3>
           {editingNotes && (
-            <span className="text-xs tabular-nums text-ink-subtle">
+            <span className="text-[13px] tabular-nums text-ink-subtle">
               {draftNotes.length.toLocaleString('en-US')} / {NOTES_MAX.toLocaleString('en-US')}
             </span>
           )}
