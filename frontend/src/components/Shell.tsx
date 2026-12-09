@@ -59,12 +59,12 @@ export default function Shell() {
   }, [open])
 
   return (
-    <div className="flex h-full bg-page text-ink">
+    <div className="flex h-full bg-page-glass text-ink">
       <div className="hidden lg:flex">
         <Sidebar unread={unread} />
       </div>
       <div id="mobile-menu" className={open ? 'fixed inset-0 z-40 flex lg:hidden' : 'hidden'}>
-        <div aria-hidden="true" className="absolute inset-0 bg-black/50" onClick={closeMenu} />
+        <div aria-hidden="true" className="absolute inset-0 bg-[rgb(0_0_0/0.55)]" onClick={closeMenu} />
         <div
           ref={drawerRef}
           role="dialog"
@@ -72,7 +72,7 @@ export default function Shell() {
           aria-label="Main menu"
           className="relative flex h-full"
         >
-          <Sidebar unread={unread} onNavigate={() => setOpenAt(null)} />
+          <Sidebar unread={unread} onNavigate={() => setOpenAt(null)} solid />
           <button
             ref={closeButtonRef}
             type="button"
@@ -84,8 +84,8 @@ export default function Shell() {
           </button>
         </div>
       </div>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-chrome px-4 sm:px-6 lg:h-[72px] lg:px-[42px]">
+      <div className="flex min-w-0 flex-1 flex-col lg:m-2 lg:rounded-[12px] lg:border lg:border-line lg:bg-chrome">
+        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-chrome px-4 sm:px-6 lg:h-[72px] lg:rounded-t-[12px] lg:px-8">
           <button
             ref={menuButtonRef}
             type="button"
@@ -118,7 +118,7 @@ export default function Shell() {
           </div>
         </header>
         <main className="min-w-0 flex-1 overflow-y-auto">
-          <div className="max-w-[1500px] px-4 pb-12 pt-6 sm:px-6 lg:px-[42px] lg:pt-8">
+          <div className="mx-auto w-full max-w-[1500px] px-4 pb-12 pt-6 sm:px-6 lg:px-8 lg:pt-8">
             <Outlet />
           </div>
         </main>
