@@ -79,7 +79,7 @@ def count_failed_notifications():
 
 def test_head_has_the_dismissed_column_and_the_new_type():
     assert_test_database()
-    assert current_revision() == "0006"
+    assert current_revision() == "0007"
     assert tuple(dismissed_column()) == ("YES", "timestamp with time zone")
     assert NEW_TYPE in type_constraint()
     insert_failed_notification()
@@ -99,7 +99,7 @@ def test_downgrade_then_upgrade_again_works():
             insert_failed_notification()
     finally:
         run_alembic("upgrade", "head")
-    assert current_revision() == "0006"
+    assert current_revision() == "0007"
     assert tuple(dismissed_column()) == ("YES", "timestamp with time zone")
     assert NEW_TYPE in type_constraint()
     insert_failed_notification()

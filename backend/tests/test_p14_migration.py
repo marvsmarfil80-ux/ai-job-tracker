@@ -87,7 +87,7 @@ def job_source_email(job_id):
 
 def test_head_has_match_reason_and_source_email():
     assert_test_database()
-    assert current_revision() == "0006"
+    assert current_revision() == "0007"
     assert tuple(column_info("emails", "match_reason")) == ("YES", "text")
     assert tuple(column_info("jobs", "source_email_id")) == ("YES", "bigint")
     for reason in ("allowed_sender", "company", "keyword"):
@@ -122,5 +122,5 @@ def test_downgrade_then_upgrade_again_backfills_allowed_sender():
         assert column_info("jobs", "source_email_id") is None
     finally:
         run_alembic("upgrade", "head")
-    assert current_revision() == "0006"
+    assert current_revision() == "0007"
     assert email_reason(email_id) == "allowed_sender"
