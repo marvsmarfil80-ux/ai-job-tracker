@@ -1,11 +1,34 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { Menu, X } from 'lucide-react'
+import { Calendar, Menu, X } from 'lucide-react'
 import Sidebar from './Sidebar'
 import { navItems } from '../lib/nav'
 import HeaderSearch from './HeaderSearch'
 import { useUnreadCount } from '../lib/useUnreadCount'
 import ThemeToggle from './ThemeToggle'
+
+const weekdayLabel = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Manila',
+  weekday: 'long',
+})
+const monthDayLabel = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Manila',
+  month: 'long',
+  day: 'numeric',
+})
+const dayValue = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Manila',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+
+function toDayValue(date: Date) {
+  const parts = Object.fromEntries(
+    dayValue.formatToParts(date).map((part) => [part.type, part.value]),
+  )
+  return `${parts.year}-${parts.month}-${parts.day}`
+}
 
 export default function Shell() {
   const { pathname } = useLocation()
@@ -14,10 +37,16 @@ export default function Shell() {
     (item) => pathname === item.to || pathname.startsWith(`${item.to}/`),
   )
   const [openAt, setOpenAt] = useState<string | null>(null)
+  const [today, setToday] = useState(() => new Date())
   const open = openAt === pathname
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const drawerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const id = window.setInterval(() => setToday(new Date()), 60_000)
+    return () => window.clearInterval(id)
+  }, [])
 
   function closeMenu() {
     setOpenAt(null)
@@ -112,6 +141,16 @@ export default function Shell() {
               )}
             </ol>
           </nav>
+          <time
+            dateTime={toDayValue(today)}
+            className="hidden items-center gap-2 font-display text-base lg:flex"
+          >
+            <Calendar size={16} aria-hidden="true" className="shrink-0 text-accent-ink" />
+            <span>
+              <span className="font-semibold text-ink">{weekdayLabel.format(today)}</span>
+              <span className="font-normal text-ink-muted">, {monthDayLabel.format(today)}</span>
+            </span>
+          </time>
           <div className="ml-auto flex shrink-0 items-center gap-2">
             <HeaderSearch />
             <ThemeToggle />
