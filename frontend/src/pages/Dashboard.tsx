@@ -142,7 +142,7 @@ export default function Dashboard() {
   ]
 
   return (
-    <div>
+    <div className="lg:flex lg:flex-1 lg:flex-col">
       {header}
 
       <dl className={stripClass}>
@@ -165,7 +165,7 @@ export default function Dashboard() {
         ))}
       </dl>
 
-      <div className="mt-6 rounded-card border border-line bg-surface p-5 shadow-card">
+      <div className="mt-6 rounded-card border border-line bg-surface p-5 shadow-card lg:flex lg:flex-1 lg:flex-col">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
@@ -183,12 +183,14 @@ export default function Dashboard() {
         </div>
 
         {jobs.total === 0 ? (
-          <EmptyState
-            title="No recommended jobs yet"
-            hint="Score new jobs from Job Hunter to see recommendations here."
-          />
+          <div className="lg:flex lg:flex-1 lg:items-center lg:justify-center">
+            <EmptyState
+              title="No recommended jobs yet"
+              hint="Score new jobs from Job Hunter to see recommendations here."
+            />
+          </div>
         ) : (
-          <div className="mt-2 divide-y divide-line">
+          <div className="mt-2 divide-y divide-line lg:flex-1">
             {jobs.items.map((job, index) => (
               <RecommendedJobRow key={job.id} job={job} rank={index + 1} />
             ))}

@@ -85,7 +85,7 @@ export default function Shell() {
         </div>
       </div>
       <div className="flex min-w-0 flex-1 flex-col lg:m-2 lg:rounded-[12px] lg:border lg:border-line lg:bg-chrome">
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-chrome px-4 sm:px-6 lg:h-[72px] lg:rounded-t-[12px] lg:px-8">
+        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-chrome px-4 sm:px-6 lg:h-16 lg:rounded-t-[12px] lg:px-8">
           <button
             ref={menuButtonRef}
             type="button"
@@ -97,7 +97,7 @@ export default function Shell() {
           >
             <Menu size={20} aria-hidden="true" />
           </button>
-          <nav aria-label="Breadcrumb" className="min-w-0">
+          <nav aria-label="Breadcrumb" className="min-w-0 lg:hidden">
             <ol className="flex min-w-0 items-center gap-2 text-sm">
               <li className="hidden text-ink-muted sm:block">Workspace</li>
               {current && (
@@ -118,7 +118,7 @@ export default function Shell() {
           </div>
         </header>
         <main className="min-w-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-[1500px] px-4 pb-12 pt-6 sm:px-6 lg:px-8 lg:pt-8">
+          <div className="mx-auto w-full max-w-[1500px] px-4 pb-12 pt-6 sm:px-6 lg:flex lg:min-h-full lg:flex-col lg:px-8 lg:pt-8">
             <Outlet />
           </div>
         </main>
