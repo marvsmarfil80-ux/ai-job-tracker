@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { CircleAlert, ListFilter, Mail, MailCheck, RefreshCw, Unlink } from 'lucide-react'
+import {
+  ArrowLeft,
+  CircleAlert,
+  ListFilter,
+  Mail,
+  MailCheck,
+  RefreshCw,
+  RotateCcw,
+  Trash2,
+  Unlink,
+} from 'lucide-react'
 import PageHeader from '../components/PageHeader'
 import SkeletonBlock from '../components/SkeletonBlock'
 import ErrorState from '../components/ErrorState'
@@ -36,6 +46,7 @@ import {
   setEmailsArchived,
   startEmailSync,
 } from '../lib/emails'
+import { useMediaQuery } from '../lib/useMediaQuery'
 
 const NETWORK_TEXT = 'Could not reach the server. Check that the backend is running, then try again.'
 const GONE_TEXT = 'This email no longer exists.'
@@ -82,6 +93,15 @@ const outlineButton =
 const primaryButton =
   'inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
 
+const narrowBackButton =
+  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-surface-solid px-3 text-sm font-medium text-ink shadow-control transition-colors duration-150 enabled:hover:bg-sunken'
+
+const narrowDeleteButton =
+  'inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-lg border border-control-crimson bg-control-bg px-3 text-sm font-medium text-control-crimson-text transition-colors duration-150 enabled:hover:bg-control-crimson-hover disabled:cursor-not-allowed disabled:opacity-50'
+
+const narrowRestoreButton =
+  'inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-lg border border-line bg-control-bg px-3 text-sm font-medium text-ink transition-colors duration-150 enabled:hover:bg-control-green-hover disabled:cursor-not-allowed disabled:opacity-50'
+
 const cardClass = 'rounded-card border border-line bg-surface shadow-card'
 
 const noticeClasses: Record<Notice['tone'], string> = {
@@ -115,9 +135,13 @@ export default function ApplicationEmails() {
   const [trash, setTrash] = useState(false)
   const [checkedIds, setCheckedIds] = useState<number[]>([])
   const [selectionMode, setSelectionMode] = useState(false)
+  const [narrowOpen, setNarrowOpen] = useState(false)
+  const isWide = useMediaQuery('(min-width: 1050px)')
   const busyRef = useRef(false)
   const detailRef = useRef<HTMLElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const backRef = useRef<HTMLButtonElement>(null)
+  const narrowReturnRef = useRef<{ scrollTop: number; id: number } | null>(null)
 
   const viewKey = JSON.stringify({ filters, trash })
   const requestKey = `${viewKey}|${offset}|${reloadKey}`
@@ -229,6 +253,25 @@ export default function ApplicationEmails() {
     if (node !== null) node.scrollTop = 0
   }, [selectedId])
 
+  useEffect(() => {
+    if (isWide || !narrowOpen) return
+    const node = backRef.current
+    if (node === null) return
+    node.scrollIntoView({ block: 'start' })
+    node.focus({ preventScroll: true })
+  }, [isWide, narrowOpen, selectedId])
+
+  useEffect(() => {
+    if (narrowOpen || isWide) return
+    const pending = narrowReturnRef.current
+    if (pending === null) return
+    narrowReturnRef.current = null
+    const main = document.querySelector('main')
+    if (main !== null) main.scrollTop = pending.scrollTop
+    const row = document.querySelector<HTMLButtonElement>(`[data-email-row-id="${pending.id}"]`)
+    row?.focus({ preventScroll: true })
+  }, [narrowOpen, isWide])
+
   const listError = loadError !== null && loadError.requestKey === requestKey ? loadError.message : null
   const items = loaded?.items ?? []
   const total = loaded?.total ?? 0
@@ -249,6 +292,7 @@ export default function ApplicationEmails() {
     setOffset(0)
     setCheckedIds([])
     setSelectionMode(false)
+    setNarrowOpen(false)
     setNotice(null)
   }
 
@@ -257,6 +301,7 @@ export default function ApplicationEmails() {
     setOffset(0)
     setCheckedIds([])
     setSelectionMode(false)
+    setNarrowOpen(false)
     setNotice(null)
   }
 
@@ -266,6 +311,7 @@ export default function ApplicationEmails() {
     setOffset(0)
     setCheckedIds([])
     setSelectionMode(false)
+    setNarrowOpen(false)
     setNotice(null)
   }
 
@@ -288,8 +334,8 @@ export default function ApplicationEmails() {
     setCheckedIds([])
   }
 
-  async function runArchive(ids: number[], archived: boolean, undo: boolean) {
-    if (ids.length === 0 || busyRef.current) return
+  async function runArchive(ids: number[], archived: boolean, undo: boolean): Promise<boolean> {
+    if (ids.length === 0 || busyRef.current) return false
     busyRef.current = true
     setBusy('archive')
     setNotice(null)
@@ -315,6 +361,7 @@ export default function ApplicationEmails() {
         tone: missing > 0 ? 'warn' : 'ok',
         undo: !undo && result.updated.length > 0 ? { ids: result.updated, archived: !archived } : undefined,
       })
+      return true
     } catch (error) {
       setNotice({
         message: errorText(
@@ -323,6 +370,7 @@ export default function ApplicationEmails() {
         ),
         tone: 'err',
       })
+      return false
     } finally {
       busyRef.current = false
       setBusy(null)
@@ -336,12 +384,28 @@ export default function ApplicationEmails() {
   function handleSelectRow(id: number) {
     setSelectedId(id)
     setDetailError(null)
+    if (!isWide) {
+      const main = document.querySelector('main')
+      narrowReturnRef.current = { scrollTop: main?.scrollTop ?? 0, id }
+      setNarrowOpen(true)
+    }
+  }
+
+  function handleBack() {
+    setNarrowOpen(false)
+  }
+
+  async function handleNarrowArchive() {
+    if (selected === null) return
+    const ok = await runArchive([selected.id], !trash, false)
+    if (ok) setNarrowOpen(false)
   }
 
   function handlePrevious() {
     setOffset((current) => Math.max(0, current - EMAIL_PAGE_SIZE))
     setCheckedIds([])
     setSelectionMode(false)
+    setNarrowOpen(false)
     setNotice(null)
   }
 
@@ -349,6 +413,7 @@ export default function ApplicationEmails() {
     setOffset((current) => (current + EMAIL_PAGE_SIZE >= total ? current : current + EMAIL_PAGE_SIZE))
     setCheckedIds([])
     setSelectionMode(false)
+    setNarrowOpen(false)
     setNotice(null)
   }
 
@@ -493,6 +558,7 @@ export default function ApplicationEmails() {
     }
     return (
       <EmailList
+        key={isWide ? 'wide' : 'narrow'}
         items={items}
         offset={offset}
         total={total}
@@ -502,6 +568,7 @@ export default function ApplicationEmails() {
         filtersActive={filtersActive}
         filters={filters}
         trash={trash}
+        narrow={!isWide}
         selectionMode={selectionMode}
         checkedIds={checked}
         onToggleChecked={handleToggleChecked}
@@ -516,6 +583,25 @@ export default function ApplicationEmails() {
         onPrevious={handlePrevious}
         onNext={handleNext}
         onClearFilters={handleClear}
+      />
+    )
+  }
+
+  function renderDetail() {
+    if (listStatus === 'skeleton' && listError === null) {
+      return <EmailDetailSkeleton />
+    }
+    return (
+      <EmailDetailPanel
+        email={selected}
+        applicationOptions={applicationOptions}
+        applicationsError={applicationsError}
+        busy={busy === 'link'}
+        disabled={busyActive}
+        error={detailError}
+        onLink={handleLink}
+        onRetryApplications={() => setApplicationsReloadKey((value) => value + 1)}
+        panelRef={detailRef}
       />
     )
   }
@@ -696,37 +782,59 @@ export default function ApplicationEmails() {
         </dl>
       )}
 
-      <div className="mt-6 grid items-start gap-6 min-[1050px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <section
-          aria-label="Email list"
-          className="min-w-0 rounded-card border border-line bg-surface shadow-card"
-        >
-          {renderList()}
-        </section>
-        <div
-          ref={scrollRef}
-          role="region"
-          aria-label="Email details"
-          tabIndex={0}
-          className="min-w-0 min-[1050px]:sticky min-[1050px]:top-6 min-[1050px]:max-h-[calc(100vh-3rem)] min-[1050px]:overflow-y-auto min-[1050px]:overscroll-contain"
-        >
-          {listStatus === 'skeleton' && listError === null ? (
-            <EmailDetailSkeleton />
+      {isWide ? (
+        <div className="mt-6 grid items-start gap-6 min-[1050px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <section
+            aria-label="Email list"
+            className="min-w-0 rounded-card border border-line bg-surface shadow-card"
+          >
+            {renderList()}
+          </section>
+          <div
+            ref={scrollRef}
+            role="region"
+            aria-label="Email details"
+            tabIndex={0}
+            className="min-w-0 min-[1050px]:sticky min-[1050px]:top-6 min-[1050px]:max-h-[calc(100vh-3rem)] min-[1050px]:overflow-y-auto min-[1050px]:overscroll-contain"
+          >
+            {renderDetail()}
+          </div>
+        </div>
+      ) : (
+        <div className="mt-6">
+          {narrowOpen && selected !== null ? (
+            <div>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <button ref={backRef} type="button" onClick={handleBack} className={narrowBackButton}>
+                  <ArrowLeft size={16} aria-hidden="true" />
+                  Back to list
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleNarrowArchive()}
+                  disabled={busyActive}
+                  className={trash ? narrowRestoreButton : narrowDeleteButton}
+                >
+                  {trash ? (
+                    <RotateCcw size={16} aria-hidden="true" />
+                  ) : (
+                    <Trash2 size={16} aria-hidden="true" />
+                  )}
+                  {trash ? 'Restore' : 'Delete'}
+                </button>
+              </div>
+              {renderDetail()}
+            </div>
           ) : (
-            <EmailDetailPanel
-              email={selected}
-              applicationOptions={applicationOptions}
-              applicationsError={applicationsError}
-              busy={busy === 'link'}
-              disabled={busyActive}
-              error={detailError}
-              onLink={handleLink}
-              onRetryApplications={() => setApplicationsReloadKey((value) => value + 1)}
-              panelRef={detailRef}
-            />
+            <section
+              aria-label="Email list"
+              className="min-w-0 rounded-card border border-line bg-surface shadow-card"
+            >
+              {renderList()}
+            </section>
           )}
         </div>
-      </div>
+      )}
 
       <div className="mt-8 lg:mt-10">{renderSenders()}</div>
     </div>

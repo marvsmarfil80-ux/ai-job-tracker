@@ -28,6 +28,7 @@ type EmailListProps = {
   filtersActive: boolean
   filters: EmailFilters
   trash: boolean
+  narrow: boolean
   selectionMode: boolean
   checkedIds: number[]
   onToggleChecked: (id: number) => void
@@ -105,6 +106,7 @@ export default function EmailList({
   filtersActive,
   filters,
   trash,
+  narrow,
   selectionMode,
   checkedIds,
   onToggleChecked,
@@ -277,7 +279,7 @@ export default function EmailList({
             const sender = parseSender(item.sender)
             const classText = emailClassText(item)
             const needsAttention = item.status !== 'processed'
-            const menuOpen = !selectionMode && openMenu?.id === item.id
+            const menuOpen = !selectionMode && !narrow && openMenu?.id === item.id
             return (
               <li
                 key={item.id}
@@ -304,18 +306,19 @@ export default function EmailList({
                     rowRefs.current[item.id] = node
                   }}
                   type="button"
+                  data-email-row-id={item.id}
                   onClick={() => {
                     if (selectionMode) {
                       onToggleChecked(item.id)
                     } else {
                       onSelectRow(item.id)
-                      toggleMenu(item.id)
+                      if (!narrow) toggleMenu(item.id)
                     }
                   }}
                   disabled={disabled}
                   aria-current={selected ? 'true' : undefined}
-                  aria-haspopup={selectionMode ? undefined : 'menu'}
-                  aria-expanded={selectionMode ? undefined : menuOpen}
+                  aria-haspopup={selectionMode || narrow ? undefined : 'menu'}
+                  aria-expanded={selectionMode || narrow ? undefined : menuOpen}
                   className="min-w-0 flex-1 px-5 py-4 text-left transition-colors duration-150 hover:bg-sunken disabled:cursor-not-allowed"
                 >
                   <span className="flex items-start justify-between gap-4">
