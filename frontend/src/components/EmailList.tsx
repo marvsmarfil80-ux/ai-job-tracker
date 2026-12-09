@@ -36,8 +36,6 @@ type EmailListProps = {
   onCancelSelection: () => void
   onBulkAction: () => void
   onSelectRow: (id: number) => void
-  onView: (id: number) => void
-  onViewListings: (id: number) => void
   onArchiveOne: (id: number) => void
   onViewChange: (trash: boolean) => void
   onFiltersChange: (next: EmailFilters) => void
@@ -53,7 +51,7 @@ const idleButton =
   'inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-lg border border-line bg-control-bg px-3 text-sm font-medium text-ink transition-colors duration-150 enabled:hover:bg-control-green-hover disabled:cursor-not-allowed disabled:opacity-50'
 
 const deleteButton =
-  'inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-lg border border-control-crimson bg-control-bg px-3 text-sm font-medium text-control-crimson transition-colors duration-150 enabled:hover:bg-control-crimson-hover disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-lg border border-control-crimson bg-control-bg px-3 text-sm font-medium text-control-crimson-text transition-colors duration-150 enabled:hover:bg-control-crimson-hover disabled:cursor-not-allowed disabled:opacity-50'
 
 const segmentButton =
   'inline-flex h-10 items-center px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
@@ -115,8 +113,6 @@ export default function EmailList({
   onCancelSelection,
   onBulkAction,
   onSelectRow,
-  onView,
-  onViewListings,
   onArchiveOne,
   onViewChange,
   onFiltersChange,
@@ -357,8 +353,6 @@ export default function EmailList({
                     trash={trash}
                     anchor={openMenu.rect}
                     anchorEl={openMenu.el}
-                    onView={() => onView(item.id)}
-                    onSeeListings={() => onViewListings(item.id)}
                     onArchive={() => onArchiveOne(item.id)}
                     onClose={closeMenu}
                   />

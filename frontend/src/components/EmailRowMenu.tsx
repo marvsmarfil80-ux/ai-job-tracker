@@ -10,8 +10,6 @@ type EmailRowMenuProps = {
   trash: boolean
   anchor: DOMRect
   anchorEl: HTMLElement | null
-  onView: () => void
-  onSeeListings: () => void
   onArchive: () => void
   onClose: (refocus: boolean) => void
 }
@@ -21,7 +19,7 @@ const itemBase =
 
 const itemClass = `${itemBase} text-ink hover:bg-control-green-hover focus-visible:bg-control-green-hover`
 
-const deleteItemClass = `${itemBase} border border-control-crimson bg-control-bg text-control-crimson hover:bg-control-crimson-hover focus-visible:bg-control-crimson-hover`
+const deleteItemClass = `${itemBase} border border-control-crimson bg-control-bg text-control-crimson-text hover:bg-control-crimson-hover focus-visible:bg-control-crimson-hover`
 
 export default function EmailRowMenu({
   email,

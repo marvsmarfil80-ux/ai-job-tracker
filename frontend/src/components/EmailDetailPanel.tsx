@@ -159,7 +159,7 @@ export default function EmailDetailPanel({
 
       <div className="mt-6 border-t border-line pt-6">
         {email.kind !== 'application' ? (
-          <div id={`email-jobs-${email.id}`} tabIndex={-1}>
+          <div>
             <h3 className={sectionHeading}>Jobs from this alert</h3>
             {email.jobs.length === 0 ? (
               <p className="mt-2 text-sm leading-relaxed text-ink-muted">

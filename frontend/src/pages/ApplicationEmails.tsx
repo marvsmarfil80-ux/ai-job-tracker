@@ -115,10 +115,6 @@ export default function ApplicationEmails() {
   const [trash, setTrash] = useState(false)
   const [checkedIds, setCheckedIds] = useState<number[]>([])
   const [selectionMode, setSelectionMode] = useState(false)
-  const [pendingAction, setPendingAction] = useState<{
-    emailId: number
-    target: 'top' | 'listings'
-  } | null>(null)
   const busyRef = useRef(false)
   const detailRef = useRef<HTMLElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -248,33 +244,6 @@ export default function ApplicationEmails() {
   const busyActive = busy !== null
   const checked = checkedIds.filter((id) => items.some((item) => item.id === id))
 
-  useEffect(() => {
-    if (pendingAction === null) return
-    if (selected === null || selectedId !== pendingAction.emailId) return
-    const node = scrollRef.current
-    if (node === null) return
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const behavior: ScrollBehavior = reduceMotion ? 'auto' : 'smooth'
-    if (pendingAction.target === 'top') {
-      node.scrollTo({ top: 0, behavior })
-      node.focus({ preventScroll: true })
-      if (window.innerWidth < 1050) node.scrollIntoView({ behavior, block: 'start' })
-    } else {
-      const listings = document.getElementById(`email-jobs-${pendingAction.emailId}`)
-      if (listings !== null) {
-        listings.scrollIntoView({ behavior, block: 'start' })
-        listings.focus({ preventScroll: true })
-      }
-    }
-        if (!reduceMotion) {
-      node.animate(
-        [{ boxShadow: '0 0 0 3px var(--t-control-green)' }, { boxShadow: '0 0 0 3px transparent' }],
-        { duration: 900, easing: 'ease-out' },
-      )
-    }
-    setPendingAction(null)
-  }, [pendingAction, selectedId, selected])
-
   function handleFiltersChange(next: EmailFilters) {
     setFilters(next)
     setOffset(0)
@@ -367,12 +336,6 @@ export default function ApplicationEmails() {
   function handleSelectRow(id: number) {
     setSelectedId(id)
     setDetailError(null)
-  }
-
-  function handleRowAction(id: number, target: 'top' | 'listings') {
-    setSelectedId(id)
-    setDetailError(null)
-    setPendingAction({ emailId: id, target })
   }
 
   function handlePrevious() {
@@ -547,8 +510,6 @@ export default function ApplicationEmails() {
         onCancelSelection={handleCancelSelection}
         onBulkAction={handleBulkAction}
         onSelectRow={handleSelectRow}
-        onView={(id) => handleRowAction(id, 'top')}
-        onViewListings={(id) => handleRowAction(id, 'listings')}
         onArchiveOne={(id) => void runArchive([id], !trash, false)}
         onViewChange={handleViewChange}
         onFiltersChange={handleFiltersChange}
