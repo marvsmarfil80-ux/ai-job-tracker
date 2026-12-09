@@ -8,7 +8,9 @@ type ErrorStateProps = {
 export default function ErrorState({ message, onRetry }: ErrorStateProps) {
   return (
     <div role="alert" className="flex flex-col items-center px-4 py-10 text-center">
-      <CircleAlert size={22} aria-hidden="true" className="text-err-ink" />
+      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-err-soft text-err-ink">
+        <CircleAlert size={20} aria-hidden="true" />
+      </span>
       <p className="mt-3 text-sm text-ink">{message}</p>
       <button
         type="button"

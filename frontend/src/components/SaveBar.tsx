@@ -1,3 +1,5 @@
+import { Save, Undo2 } from 'lucide-react'
+
 type SaveBarProps = {
   dirty: boolean
   saving: boolean
@@ -22,16 +24,18 @@ export default function SaveBar({ dirty, saving, disabled, onSave, onDiscard }: 
           type="button"
           onClick={onDiscard}
           disabled={blocked}
-          className="inline-flex h-10 flex-1 items-center justify-center rounded-lg border border-control bg-surface-solid px-4 text-sm font-medium text-ink transition-colors duration-150 enabled:hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+          className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-surface-solid px-4 text-sm font-medium text-ink shadow-control transition-colors duration-150 enabled:hover:bg-sunken enabled:motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
         >
+          <Undo2 size={16} aria-hidden="true" />
           Discard
         </button>
         <button
           type="button"
           onClick={onSave}
           disabled={blocked}
-          className="inline-flex h-10 flex-1 items-center justify-center rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+          className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
         >
+          <Save size={16} aria-hidden="true" />
           {saving ? 'Saving...' : 'Save changes'}
         </button>
       </div>

@@ -38,7 +38,7 @@ export default function ScoreNewJobsCard({ running, onScore }: ScoreNewJobsCardP
         onClick={handleScore}
         disabled={running}
         title="Uses AI (Groq). Counts toward the daily limit."
-        className="inline-flex items-center gap-2 rounded-l-lg border border-control bg-surface px-4 text-sm font-medium text-ink focus-visible:relative focus-visible:z-10 enabled:hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex items-center gap-1.5 rounded-l-lg border border-transparent bg-accent-600 px-4 text-sm font-medium text-white focus-visible:relative focus-visible:z-10 enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:border-line disabled:bg-sunken disabled:text-ink-muted"
       >
         <Gauge size={16} aria-hidden="true" />
         {running ? 'Scoring...' : 'Score New Jobs'}
