@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ListFilter } from 'lucide-react'
+import { ArrowLeft, ListFilter } from 'lucide-react'
 import { api } from '../lib/api'
 import { ApiError } from '../types'
 import PageHeader from '../components/PageHeader'
@@ -16,6 +16,7 @@ import type {
   ApplicationOut,
 } from '../lib/applications'
 import { APPLICATION_PAGE_SIZE } from '../lib/applications'
+import { useMediaQuery } from '../lib/useMediaQuery'
 
 const initialFilters: ApplicationFilters = { search: '', status: '' }
 
@@ -68,6 +69,9 @@ function toSummary(detail: ApplicationDetail): ApplicationOut {
 
 const cardClass = 'rounded-card border border-line bg-surface shadow-card'
 
+const narrowBackButton =
+  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-surface-solid px-3 text-sm font-medium text-ink shadow-control enabled:hover:bg-sunken'
+
 export default function Applications() {
   const [filters, setFilters] = useState<ApplicationFilters>(initialFilters)
   const [showFilters, setShowFilters] = useState(false)
@@ -84,7 +88,11 @@ export default function Applications() {
   const [busy, setBusy] = useState<DetailBusy | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [notice, setNotice] = useState<Notice | null>(null)
+  const [narrowOpen, setNarrowOpen] = useState(false)
   const busyRef = useRef(false)
+  const backRef = useRef<HTMLButtonElement>(null)
+  const narrowReturnRef = useRef<{ scrollTop: number; id: number } | null>(null)
+  const isWide = useMediaQuery('(min-width: 1024px)')
 
   const status = filters.status
   const viewKey = JSON.stringify([status, search])
@@ -160,6 +168,27 @@ export default function Applications() {
     }
   }, [selectedId, detailKey])
 
+  useEffect(() => {
+    if (isWide || !narrowOpen) return
+    const node = backRef.current
+    if (node === null) return
+    node.scrollIntoView({ block: 'start' })
+    node.focus({ preventScroll: true })
+  }, [isWide, narrowOpen, selectedId])
+
+  useEffect(() => {
+    if (narrowOpen || isWide) return
+    const pending = narrowReturnRef.current
+    if (pending === null) return
+    narrowReturnRef.current = null
+    const main = document.querySelector('main')
+    if (main !== null) main.scrollTop = pending.scrollTop
+    const row = document.querySelector<HTMLButtonElement>(
+      `[data-application-row-id="${pending.id}"]`,
+    )
+    row?.focus({ preventScroll: true })
+  }, [narrowOpen, isWide])
+
   const listError = loadError !== null && loadError.requestKey === requestKey ? loadError.message : null
   const items = loaded?.items ?? []
   const total = loaded?.total ?? 0
@@ -202,6 +231,15 @@ export default function Applications() {
     setSelectedId(id)
     setActionError(null)
     setNotice(null)
+    if (!isWide) {
+      const main = document.querySelector('main')
+      narrowReturnRef.current = { scrollTop: main?.scrollTop ?? 0, id }
+      setNarrowOpen(true)
+    }
+  }
+
+  function handleBack() {
+    setNarrowOpen(false)
   }
 
   function handlePrevious() {
@@ -268,6 +306,8 @@ export default function Applications() {
     try {
       await api.delete<void>(`/applications/${id}`)
       setSelectedId(null)
+      narrowReturnRef.current = null
+      setNarrowOpen(false)
       setNotice({ message: DELETED_TEXT, tone: 'ok' })
       setReloadKey((value) => value + 1)
       return true
@@ -435,10 +475,24 @@ export default function Applications() {
         </p>
       )}
 
-      <div className="grid items-start gap-6 min-[1050px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        {renderList()}
-        <div className="min-[1050px]:sticky min-[1050px]:top-6">{renderDetail()}</div>
-      </div>
+      {isWide ? (
+        <div className="grid items-start gap-6 min-[1050px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          {renderList()}
+          <div className="min-[1050px]:sticky min-[1050px]:top-6">{renderDetail()}</div>
+        </div>
+      ) : narrowOpen && selectedId !== null ? (
+        <div>
+          <div className="mb-3">
+            <button ref={backRef} type="button" onClick={handleBack} className={narrowBackButton}>
+              <ArrowLeft size={16} aria-hidden="true" />
+              Back to list
+            </button>
+          </div>
+          {renderDetail()}
+        </div>
+      ) : (
+        <div>{renderList()}</div>
+      )}
     </div>
   )
 }

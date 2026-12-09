@@ -126,6 +126,7 @@ export default function ApplicationList({
                   type="button"
                   onClick={() => onSelect(item.id)}
                   disabled={disabled}
+                  data-application-row-id={item.id}
                   aria-current={selected ? 'true' : undefined}
                   className={`flex w-full items-center gap-3 border-l-2 px-5 py-4 text-left transition-colors duration-150 disabled:cursor-not-allowed ${
                     selected ? 'border-accent-600 bg-sunken' : 'border-transparent hover:bg-sunken'

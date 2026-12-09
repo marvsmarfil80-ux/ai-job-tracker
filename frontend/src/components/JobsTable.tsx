@@ -6,6 +6,7 @@ import JobRow from './JobRow'
 import type { BusyState } from './JobRow'
 import EmptyState from './EmptyState'
 import SkeletonBlock from './SkeletonBlock'
+import { useMediaQuery } from '../lib/useMediaQuery'
 
 export type JobsTab = 'active' | 'dismissed'
 
@@ -42,7 +43,20 @@ const tabBase = 'inline-flex h-10 items-center gap-2 border-b-2 px-1 text-sm fon
 
 const skeletonRows = [0, 1, 2, 3, 4]
 
-function SkeletonRows() {
+function SkeletonRows({ card }: { card: boolean }) {
+  if (card) {
+    return (
+      <div aria-hidden="true" className="divide-y divide-line">
+        {skeletonRows.map((row) => (
+          <div key={row} className="space-y-2 px-4 py-4">
+            <SkeletonBlock className="h-4 w-3/4" />
+            <SkeletonBlock className="h-3 w-1/2" />
+            <SkeletonBlock className="h-5 w-32" />
+          </div>
+        ))}
+      </div>
+    )
+  }
   return (
     <div aria-hidden="true" className="mt-1 divide-y divide-line">
       {skeletonRows.map((row) => (
@@ -90,6 +104,7 @@ export default function JobsTable({
   onClearFilters,
 }: JobsTableProps) {
   const showPager = status !== 'skeleton' && total > 0
+  const narrow = !useMediaQuery('(min-width: 768px)')
 
   function renderEmpty() {
     if (filtersActive) {
@@ -131,7 +146,7 @@ export default function JobsTable({
         {status === 'ready' ? '' : 'Loading jobs.'}
       </p>
 
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div role="tablist" aria-label="Job lists" className="flex items-center gap-5">
           <button
             type="button"
@@ -169,26 +184,16 @@ export default function JobsTable({
         )}
       </div>
 
-      <div className="mt-5 overflow-x-auto">
-        <div className="min-w-[860px]">
-          <div
-            className={`${jobGridColumns} items-center border-b border-line px-4 pb-2 text-[13px] text-ink-muted`}
-          >
-            <span className="whitespace-nowrap">Job</span>
-            <span className="whitespace-nowrap">AI signal</span>
-            <span className="whitespace-nowrap">Work mode</span>
-            <span className="whitespace-nowrap">State</span>
-            <span aria-hidden="true" />
-          </div>
-
+      {narrow ? (
+        <div className="mt-5">
           {status === 'skeleton' ? (
-            <SkeletonRows />
+            <SkeletonRows card />
           ) : jobs.length === 0 ? (
             renderEmpty()
           ) : (
             <div
               aria-busy={status === 'refreshing'}
-              className={`mt-1 divide-y divide-line transition-opacity duration-150 ${
+              className={`divide-y divide-line transition-opacity duration-150 ${
                 status === 'refreshing' ? 'opacity-60' : ''
               }`}
             >
@@ -196,6 +201,7 @@ export default function JobsTable({
                 <JobRow
                   key={job.id}
                   job={job}
+                  card
                   expanded={expandedId === job.id}
                   busyAction={busy !== null && busy.id === job.id ? busy.action : null}
                   disabled={disabled}
@@ -210,7 +216,51 @@ export default function JobsTable({
             </div>
           )}
         </div>
-      </div>
+      ) : (
+        <div className="mt-5 overflow-x-auto">
+          <div className="min-w-[860px]">
+            <div
+              className={`${jobGridColumns} items-center border-b border-line px-4 pb-2 text-[13px] text-ink-muted`}
+            >
+              <span className="whitespace-nowrap">Job</span>
+              <span className="whitespace-nowrap">AI signal</span>
+              <span className="whitespace-nowrap">Work mode</span>
+              <span className="whitespace-nowrap">State</span>
+              <span aria-hidden="true" />
+            </div>
+
+            {status === 'skeleton' ? (
+              <SkeletonRows card={false} />
+            ) : jobs.length === 0 ? (
+              renderEmpty()
+            ) : (
+              <div
+                aria-busy={status === 'refreshing'}
+                className={`mt-1 divide-y divide-line transition-opacity duration-150 ${
+                  status === 'refreshing' ? 'opacity-60' : ''
+                }`}
+              >
+                {jobs.map((job) => (
+                  <JobRow
+                    key={job.id}
+                    job={job}
+                    card={false}
+                    expanded={expandedId === job.id}
+                    busyAction={busy !== null && busy.id === job.id ? busy.action : null}
+                    disabled={disabled}
+                    error={rowErrors[job.id] ?? null}
+                    onToggle={() => onToggle(job.id)}
+                    onOpen={() => onOpen(job.id)}
+                    onDismiss={() => onDismiss(job.id)}
+                    onRestore={() => onRestore(job.id)}
+                    onApply={(notes) => onApply(job.id, notes)}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {showPager && (
         <div className="mt-4 flex items-center justify-end gap-2">
