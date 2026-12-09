@@ -13,7 +13,10 @@ export default function SourcesList({ sources }: SourcesListProps) {
   return (
     <section className="rounded-card border border-line bg-surface p-6 shadow-card">
       <p className="text-sm text-ink-muted">Connected sources</p>
-      <h2 className="mt-1 text-lg text-ink">Sources</h2>
+      <h2 className="mt-1 flex items-center gap-2 text-lg text-ink">
+        <Rss size={16} aria-hidden="true" className="shrink-0 text-ink-muted" />
+        Sources
+      </h2>
 
       {sources.length === 0 ? (
         <EmptyState title="No sources are configured." hint="" />

@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, History } from 'lucide-react'
 import { formatDateTime } from '../lib/time'
 import { runTones, statusText, stepLabel } from '../lib/hunt'
 import EmptyState from './EmptyState'
@@ -13,7 +13,7 @@ type HuntHistoryProps = {
 }
 
 const pagerButton =
-  'inline-flex items-center gap-1 rounded-lg bg-sunken h-10 px-3 text-sm font-medium text-ink enabled:hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex items-center gap-1 rounded-lg bg-surface-solid h-10 px-3 text-sm font-medium text-ink shadow-control enabled:hover:bg-sunken enabled:motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
 
 export default function HuntHistory({
   huntList,
@@ -29,7 +29,10 @@ export default function HuntHistory({
   return (
     <section className="rounded-card border border-line bg-surface p-6 shadow-card">
       <p className="text-sm text-ink-muted">Recent activity</p>
-      <h2 className="mt-1 text-lg text-ink">Hunt history</h2>
+      <h2 className="mt-1 flex items-center gap-2 text-lg text-ink">
+        <History size={16} aria-hidden="true" className="shrink-0 text-ink-muted" />
+        Hunt history
+      </h2>
 
       {isEmpty ? (
         <EmptyState title="No hunts yet." hint="Run a hunt to fetch jobs." />

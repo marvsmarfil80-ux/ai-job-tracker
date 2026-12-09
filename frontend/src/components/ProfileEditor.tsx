@@ -66,7 +66,7 @@ export default function ProfileEditor({
           type="button"
           onClick={onSave}
           disabled={saveDisabled}
-          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-accent-600 px-5 text-sm font-medium text-white transition-colors duration-150 enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-subtle sm:w-auto"
+          className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-accent-600 px-5 text-sm font-medium text-white transition-colors duration-150 enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-subtle sm:w-auto"
         >
           <Save size={16} aria-hidden="true" />
           {saving ? 'Saving...' : 'Save'}

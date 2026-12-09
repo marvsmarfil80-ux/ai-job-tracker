@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ShieldCheck, Upload } from 'lucide-react'
+import { FileText, Plus, ShieldCheck, Upload } from 'lucide-react'
 import type { ChangeEvent } from 'react'
 import type { ResumeDraftOut } from '../types'
 import StatusBadge from './StatusBadge'
@@ -107,8 +107,9 @@ export default function ResumeDraftCard({
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={busy}
-              className="h-10 rounded-lg border border-control bg-surface px-4 text-sm font-medium text-ink transition-colors duration-150 enabled:hover:bg-line disabled:cursor-not-allowed disabled:text-ink-subtle"
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-control bg-surface px-4 text-sm font-medium text-ink transition-colors duration-150 enabled:hover:bg-line disabled:cursor-not-allowed disabled:text-ink-subtle"
             >
+              <Upload size={16} aria-hidden="true" />
               Choose PDF
             </button>
             <button
@@ -117,8 +118,9 @@ export default function ResumeDraftCard({
                 if (selectedFile) onCreate(selectedFile)
               }}
               disabled={!selectedFile || busy}
-              className="h-10 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-subtle"
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-subtle"
             >
+              <FileText size={16} aria-hidden="true" />
               Create draft
             </button>
           </div>
@@ -222,8 +224,9 @@ export default function ResumeDraftCard({
               <button
                 type="button"
                 onClick={onAddDraft}
-                className="h-10 rounded-lg border border-accent-ink px-4 text-sm font-medium text-accent-ink transition-colors duration-150 hover:bg-accent-soft"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-accent-ink px-4 text-sm font-medium text-accent-ink transition-colors duration-150 hover:bg-accent-soft"
               >
+                <Plus size={16} aria-hidden="true" />
                 Add draft to profile text
               </button>
             </div>

@@ -1,4 +1,4 @@
-import { Mail, Rss } from 'lucide-react'
+import { Clock, Mail, Rss } from 'lucide-react'
 import StatusBadge from './StatusBadge'
 import { formatDateTime } from '../lib/time'
 import { formatDuration, runTones, statusText, stepLabel, stepTones } from '../lib/hunt'
@@ -25,7 +25,8 @@ export default function LatestRunCard({ run }: LatestRunCardProps) {
     <section className="rounded-card border border-line bg-surface p-6 shadow-card">
       <p className="text-sm text-ink-muted">Latest run</p>
       <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg text-ink">
+        <h2 className="flex items-center gap-2 text-lg text-ink">
+          <Clock size={16} aria-hidden="true" className="shrink-0 text-ink-muted" />
           Run #{run.id} · {formatDateTime(run.started_at)}
         </h2>
         <StatusBadge tone={runTones[run.status]}>{statusText(run.status)}</StatusBadge>
