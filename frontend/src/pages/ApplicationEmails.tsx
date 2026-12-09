@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CircleAlert, Clock, ListChecks, RefreshCw, Search, Unlink } from 'lucide-react'
+import { CircleAlert, ListFilter, Mail, MailCheck, RefreshCw, Unlink } from 'lucide-react'
 import PageHeader from '../components/PageHeader'
 import SkeletonBlock from '../components/SkeletonBlock'
 import ErrorState from '../components/ErrorState'
@@ -7,7 +7,6 @@ import EmailList, { EmailListSkeleton } from '../components/EmailList'
 import EmailDetailPanel, { EmailDetailSkeleton } from '../components/EmailDetailPanel'
 import AllowedSendersCard from '../components/AllowedSendersCard'
 import SettingsBlock from '../components/SettingsBlock'
-import EmailsFilterBar from '../components/EmailsFilterBar'
 import { EmailActionConfirm, PreviewResultCard, ProcessResultCard } from '../components/EmailActionsPanel'
 import type { ChoiceOption } from '../components/ChoiceMenu'
 import { ApiError } from '../types'
@@ -34,6 +33,7 @@ import {
   processEmails,
   previewEmailSync,
   setAllowedSenderEnabled,
+  setEmailsArchived,
   startEmailSync,
 } from '../lib/emails'
 
@@ -55,9 +55,10 @@ type LoadError = {
 type Notice = {
   message: string
   tone: 'ok' | 'warn' | 'err'
+  undo?: { ids: number[]; archived: boolean }
 }
 
-type Busy = 'process' | 'sync' | 'preview' | 'link' | 'add' | 'toggle'
+type Busy = 'process' | 'sync' | 'preview' | 'link' | 'add' | 'toggle' | 'archive'
 
 function errorText(error: unknown, fallback: string): string {
   if (error instanceof ApiError) {
@@ -76,7 +77,7 @@ function toOption(application: ApplicationOut): ChoiceOption {
 }
 
 const outlineButton =
-  'inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-sunken px-4 text-sm font-medium text-ink transition-colors duration-150 enabled:hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-surface-solid px-4 text-sm font-medium text-ink shadow-control transition-colors duration-150 enabled:hover:bg-sunken enabled:motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
 
 const primaryButton =
   'inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
@@ -111,9 +112,18 @@ export default function ApplicationEmails() {
   const [preview, setPreview] = useState<EmailPreview | null>(null)
   const [detailError, setDetailError] = useState<string | null>(null)
   const [notice, setNotice] = useState<Notice | null>(null)
+  const [trash, setTrash] = useState(false)
+  const [checkedIds, setCheckedIds] = useState<number[]>([])
+  const [selectionMode, setSelectionMode] = useState(false)
+  const [pendingAction, setPendingAction] = useState<{
+    emailId: number
+    target: 'top' | 'listings'
+  } | null>(null)
   const busyRef = useRef(false)
+  const detailRef = useRef<HTMLElement>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
 
-  const viewKey = JSON.stringify(filters)
+  const viewKey = JSON.stringify({ filters, trash })
   const requestKey = `${viewKey}|${offset}|${reloadKey}`
 
   useEffect(() => {
@@ -121,7 +131,7 @@ export default function ApplicationEmails() {
 
     async function load() {
       try {
-        const list = await fetchEmails(filters, offset)
+        const list = await fetchEmails(filters, offset, trash)
         if (cancelled) return
         if (list.items.length === 0 && offset > 0 && list.total > 0) {
           setOffset(Math.floor((list.total - 1) / EMAIL_PAGE_SIZE) * EMAIL_PAGE_SIZE)
@@ -144,7 +154,7 @@ export default function ApplicationEmails() {
     return () => {
       cancelled = true
     }
-  }, [filters, offset, requestKey, viewKey])
+  }, [filters, offset, requestKey, viewKey, trash])
 
   useEffect(() => {
     let cancelled = false
@@ -218,6 +228,11 @@ export default function ApplicationEmails() {
     }
   }, [applicationsReloadKey])
 
+  useEffect(() => {
+    const node = scrollRef.current
+    if (node !== null) node.scrollTop = 0
+  }, [selectedId])
+
   const listError = loadError !== null && loadError.requestKey === requestKey ? loadError.message : null
   const items = loaded?.items ?? []
   const total = loaded?.total ?? 0
@@ -231,31 +246,146 @@ export default function ApplicationEmails() {
   const filtersActive =
     filters.kind !== '' || filters.status !== '' || filters.emailClass !== '' || filters.linked !== ''
   const busyActive = busy !== null
+  const checked = checkedIds.filter((id) => items.some((item) => item.id === id))
+
+  useEffect(() => {
+    if (pendingAction === null) return
+    if (selected === null || selectedId !== pendingAction.emailId) return
+    const node = scrollRef.current
+    if (node === null) return
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const behavior: ScrollBehavior = reduceMotion ? 'auto' : 'smooth'
+    if (pendingAction.target === 'top') {
+      node.scrollTo({ top: 0, behavior })
+      node.focus({ preventScroll: true })
+      if (window.innerWidth < 1050) node.scrollIntoView({ behavior, block: 'start' })
+    } else {
+      const listings = document.getElementById(`email-jobs-${pendingAction.emailId}`)
+      if (listings !== null) {
+        listings.scrollIntoView({ behavior, block: 'start' })
+        listings.focus({ preventScroll: true })
+      }
+    }
+        if (!reduceMotion) {
+      node.animate(
+        [{ boxShadow: '0 0 0 3px var(--t-control-green)' }, { boxShadow: '0 0 0 3px transparent' }],
+        { duration: 900, easing: 'ease-out' },
+      )
+    }
+    setPendingAction(null)
+  }, [pendingAction, selectedId, selected])
 
   function handleFiltersChange(next: EmailFilters) {
     setFilters(next)
     setOffset(0)
+    setCheckedIds([])
+    setSelectionMode(false)
     setNotice(null)
   }
 
   function handleClear() {
     setFilters(emptyEmailFilters)
     setOffset(0)
+    setCheckedIds([])
+    setSelectionMode(false)
     setNotice(null)
   }
 
-  function handleSelect(id: number) {
+  function handleViewChange(next: boolean) {
+    if (next === trash) return
+    setTrash(next)
+    setOffset(0)
+    setCheckedIds([])
+    setSelectionMode(false)
+    setNotice(null)
+  }
+
+  function handleToggleChecked(id: number) {
+    setCheckedIds((current) =>
+      current.includes(id) ? current.filter((value) => value !== id) : [...current, id],
+    )
+  }
+
+  function handleToggleAll() {
+    setCheckedIds(checked.length === items.length ? [] : items.map((item) => item.id))
+  }
+
+  function handleStartSelection() {
+    setSelectionMode(true)
+  }
+
+  function handleCancelSelection() {
+    setSelectionMode(false)
+    setCheckedIds([])
+  }
+
+  async function runArchive(ids: number[], archived: boolean, undo: boolean) {
+    if (ids.length === 0 || busyRef.current) return
+    busyRef.current = true
+    setBusy('archive')
+    setNotice(null)
+    try {
+      const result = await setEmailsArchived(ids, archived)
+      if (!undo) {
+        setCheckedIds([])
+        setSelectionMode(false)
+      }
+      setReloadKey((value) => value + 1)
+      const count = result.updated.length
+      const base = archived
+        ? count === 1
+          ? '1 email moved to Trash.'
+          : `${count} emails moved to Trash.`
+        : count === 1
+          ? '1 email restored.'
+          : `${count} emails restored.`
+      const missing = result.not_found.length
+      const message = missing > 0 ? `${base} ${missing} no longer exist.` : base
+      setNotice({
+        message,
+        tone: missing > 0 ? 'warn' : 'ok',
+        undo: !undo && result.updated.length > 0 ? { ids: result.updated, archived: !archived } : undefined,
+      })
+    } catch (error) {
+      setNotice({
+        message: errorText(
+          error,
+          archived ? 'Could not move the emails to Trash.' : 'Could not restore the emails.',
+        ),
+        tone: 'err',
+      })
+    } finally {
+      busyRef.current = false
+      setBusy(null)
+    }
+  }
+
+  function handleBulkAction() {
+    void runArchive(checked, !trash, false)
+  }
+
+  function handleSelectRow(id: number) {
     setSelectedId(id)
     setDetailError(null)
   }
 
+  function handleRowAction(id: number, target: 'top' | 'listings') {
+    setSelectedId(id)
+    setDetailError(null)
+    setPendingAction({ emailId: id, target })
+  }
+
   function handlePrevious() {
     setOffset((current) => Math.max(0, current - EMAIL_PAGE_SIZE))
+    setCheckedIds([])
+    setSelectionMode(false)
     setNotice(null)
   }
 
   function handleNext() {
     setOffset((current) => (current + EMAIL_PAGE_SIZE >= total ? current : current + EMAIL_PAGE_SIZE))
+    setCheckedIds([])
+    setSelectionMode(false)
     setNotice(null)
   }
 
@@ -407,7 +537,21 @@ export default function ApplicationEmails() {
         disabled={busyActive || listStatus !== 'ready'}
         refreshing={listStatus === 'refreshing'}
         filtersActive={filtersActive}
-        onSelect={handleSelect}
+        filters={filters}
+        trash={trash}
+        selectionMode={selectionMode}
+        checkedIds={checked}
+        onToggleChecked={handleToggleChecked}
+        onToggleAll={handleToggleAll}
+        onStartSelection={handleStartSelection}
+        onCancelSelection={handleCancelSelection}
+        onBulkAction={handleBulkAction}
+        onSelectRow={handleSelectRow}
+        onView={(id) => handleRowAction(id, 'top')}
+        onViewListings={(id) => handleRowAction(id, 'listings')}
+        onArchiveOne={(id) => void runArchive([id], !trash, false)}
+        onViewChange={handleViewChange}
+        onFiltersChange={handleFiltersChange}
         onPrevious={handlePrevious}
         onNext={handleNext}
         onClearFilters={handleClear}
@@ -460,7 +604,7 @@ export default function ApplicationEmails() {
               disabled={busyActive}
               className={outlineButton}
             >
-              <Search size={16} aria-hidden="true" />
+              <ListFilter size={16} aria-hidden="true" />
               Preview filter
             </button>
             <button
@@ -469,7 +613,7 @@ export default function ApplicationEmails() {
               disabled={busyActive}
               className={outlineButton}
             >
-              <ListChecks size={16} aria-hidden="true" />
+              <MailCheck size={16} aria-hidden="true" />
               Process Emails
             </button>
             <button
@@ -513,9 +657,26 @@ export default function ApplicationEmails() {
       )}
 
       {notice !== null && (
-        <p role="status" className={`mb-6 rounded-lg px-4 py-3 text-sm ${noticeClasses[notice.tone]}`}>
-          {notice.message}
-        </p>
+        <div
+          role="status"
+          className={`mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg px-4 py-3 text-sm ${noticeClasses[notice.tone]}`}
+        >
+          <span>{notice.message}</span>
+          {notice.undo !== undefined && (
+            <button
+              type="button"
+              disabled={busyActive}
+              onClick={() => {
+                if (notice.undo !== undefined) {
+                  void runArchive(notice.undo.ids, notice.undo.archived, true)
+                }
+              }}
+              className="shrink-0 font-medium underline underline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Undo
+            </button>
+          )}
+        </div>
       )}
 
       {processResult !== null && (
@@ -542,28 +703,33 @@ export default function ApplicationEmails() {
           </button>
         </div>
       ) : (
-        <dl className={`${cardClass} grid grid-cols-1 divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0`}>
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
           {counts === null
             ? [0, 1, 2].map((index) => (
-                <div key={index} className="flex items-center gap-3 px-5 py-4">
-                  <SkeletonBlock className="h-5 w-5 shrink-0" />
-                  <div>
-                    <SkeletonBlock className="h-4 w-24" />
-                    <SkeletonBlock className="mt-1.5 h-6 w-10" />
-                  </div>
+                <div key={index} className="rounded-card border border-line bg-surface px-4 py-3 shadow-card">
+                  <SkeletonBlock className="h-4 w-24" />
+                  <SkeletonBlock className="mt-1.5 h-6 w-10" />
                 </div>
               ))
             : [
-                { label: 'Unprocessed', value: counts.unprocessed, Icon: Clock, tone: 'text-warn-ink' },
-                { label: 'Errors', value: counts.errors, Icon: CircleAlert, tone: 'text-err-ink' },
-                { label: 'Unlinked application emails', value: counts.unlinked, Icon: Unlink, tone: 'text-accent-ink' },
-              ].map(({ label, value, Icon, tone }) => (
-                <div key={label} className="flex items-center gap-3 px-5 py-4">
-                  <Icon size={18} aria-hidden="true" className={`shrink-0 ${tone}`} />
-                  <div className="min-w-0">
-                    <dt className="text-[13px] text-ink-muted">{label}</dt>
-                    <dd className="font-display text-xl leading-tight text-ink">{value}</dd>
-                  </div>
+                { label: 'Unprocessed', value: counts.unprocessed, icon: Mail, tone: 'bg-warn-soft text-warn-ink' },
+                { label: 'Errors', value: counts.errors, icon: CircleAlert, tone: 'bg-err-soft text-err-ink' },
+                { label: 'Unlinked application emails', value: counts.unlinked, icon: Unlink, tone: 'bg-accent-soft text-accent-soft-ink' },
+              ].map(({ label, value, icon: Icon, tone }) => (
+                <div key={label} className="min-w-0 rounded-card border border-line bg-surface px-4 py-3 shadow-card">
+                  <dt className="flex items-center gap-2 text-[13px] text-ink-muted">
+                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${tone}`}>
+                      <Icon size={16} aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 wrap-break-word">{label}</span>
+                  </dt>
+                  <dd
+                    className={`mt-1 font-display text-2xl tabular-nums ${
+                      value === 0 ? 'text-ink-subtle' : 'text-ink'
+                    }`}
+                  >
+                    {value}
+                  </dd>
                 </div>
               ))}
         </dl>
@@ -574,17 +740,15 @@ export default function ApplicationEmails() {
           aria-label="Email list"
           className="min-w-0 rounded-card border border-line bg-surface shadow-card"
         >
-          <div className="border-b border-line px-5 py-4">
-            <EmailsFilterBar
-              filters={filters}
-              disabled={busyActive}
-              onChange={handleFiltersChange}
-              onClear={handleClear}
-            />
-          </div>
           {renderList()}
         </section>
-        <div className="min-w-0 min-[1050px]:sticky min-[1050px]:top-6">
+        <div
+          ref={scrollRef}
+          role="region"
+          aria-label="Email details"
+          tabIndex={0}
+          className="min-w-0 min-[1050px]:sticky min-[1050px]:top-6 min-[1050px]:max-h-[calc(100vh-3rem)] min-[1050px]:overflow-y-auto min-[1050px]:overscroll-contain"
+        >
           {listStatus === 'skeleton' && listError === null ? (
             <EmailDetailSkeleton />
           ) : (
@@ -597,6 +761,7 @@ export default function ApplicationEmails() {
               error={detailError}
               onLink={handleLink}
               onRetryApplications={() => setApplicationsReloadKey((value) => value + 1)}
+              panelRef={detailRef}
             />
           )}
         </div>

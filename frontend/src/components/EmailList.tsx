@@ -1,5 +1,6 @@
-import { ChevronLeft, ChevronRight, Link2 } from 'lucide-react'
-import type { EmailOut } from '../lib/emails'
+import { useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight, Link2, RotateCcw, Trash2 } from 'lucide-react'
+import type { EmailFilters, EmailOut } from '../lib/emails'
 import {
   emailClassText,
   emailClassTone,
@@ -11,6 +12,8 @@ import {
 import { shortDateTime } from '../lib/emailDate'
 import type { Tone } from '../lib/hunt'
 import { rangeText } from '../lib/jobs'
+import EmailRowMenu from './EmailRowMenu'
+import EmailsFilterBar from './EmailsFilterBar'
 import EmptyState from './EmptyState'
 import SkeletonBlock from './SkeletonBlock'
 import StatusBadge from './StatusBadge'
@@ -23,14 +26,41 @@ type EmailListProps = {
   disabled: boolean
   refreshing: boolean
   filtersActive: boolean
-  onSelect: (id: number) => void
+  filters: EmailFilters
+  trash: boolean
+  selectionMode: boolean
+  checkedIds: number[]
+  onToggleChecked: (id: number) => void
+  onToggleAll: () => void
+  onStartSelection: () => void
+  onCancelSelection: () => void
+  onBulkAction: () => void
+  onSelectRow: (id: number) => void
+  onView: (id: number) => void
+  onViewListings: (id: number) => void
+  onArchiveOne: (id: number) => void
+  onViewChange: (trash: boolean) => void
+  onFiltersChange: (next: EmailFilters) => void
   onPrevious: () => void
   onNext: () => void
   onClearFilters: () => void
 }
 
 const pagerButton =
-  'inline-flex h-10 items-center gap-1 rounded-lg bg-sunken px-3 text-sm font-medium text-ink enabled:hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center gap-1 rounded-lg bg-surface-solid px-3 text-sm font-medium text-ink shadow-control enabled:hover:bg-sunken enabled:motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
+
+const idleButton =
+  'inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-lg border border-line bg-control-bg px-3 text-sm font-medium text-ink transition-colors duration-150 enabled:hover:bg-control-green-hover disabled:cursor-not-allowed disabled:opacity-50'
+
+const deleteButton =
+  'inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-lg border border-control-crimson bg-control-bg px-3 text-sm font-medium text-control-crimson transition-colors duration-150 enabled:hover:bg-control-crimson-hover disabled:cursor-not-allowed disabled:opacity-50'
+
+const segmentButton =
+  'inline-flex h-10 items-center px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
+
+const segmentOn = 'bg-control-green text-white'
+
+const segmentOff = 'border border-line bg-control-bg text-ink enabled:hover:bg-control-green-hover'
 
 const chipClasses: Record<Tone, string> = {
   ok: 'bg-ok-soft text-ok-ink',
@@ -75,12 +105,48 @@ export default function EmailList({
   disabled,
   refreshing,
   filtersActive,
-  onSelect,
+  filters,
+  trash,
+  selectionMode,
+  checkedIds,
+  onToggleChecked,
+  onToggleAll,
+  onStartSelection,
+  onCancelSelection,
+  onBulkAction,
+  onSelectRow,
+  onView,
+  onViewListings,
+  onArchiveOne,
+  onViewChange,
+  onFiltersChange,
   onPrevious,
   onNext,
   onClearFilters,
 }: EmailListProps) {
+  const [openMenu, setOpenMenu] = useState<{ id: number; rect: DOMRect; el: HTMLElement } | null>(null)
+  const rowRefs = useRef<Record<number, HTMLButtonElement | null>>({})
   const showPager = total > 0
+  const allChecked = items.length > 0 && items.every((item) => checkedIds.includes(item.id))
+  const someChecked = checkedIds.length > 0
+
+  function closeMenu(refocus: boolean) {
+    if (refocus && openMenu !== null) {
+      rowRefs.current[openMenu.id]?.focus()
+    }
+    setOpenMenu(null)
+  }
+
+  function toggleMenu(id: number) {
+    const node = rowRefs.current[id]
+    setOpenMenu((current) =>
+      current?.id === id
+        ? null
+        : node
+          ? { id, rect: node.getBoundingClientRect(), el: node }
+          : current,
+    )
+  }
 
   function renderEmpty() {
     if (filtersActive) {
@@ -96,6 +162,14 @@ export default function EmailList({
         />
       )
     }
+    if (trash) {
+      return (
+        <EmptyState
+          title="Trash is empty."
+          hint="Deleted emails appear here and can be restored."
+        />
+      )
+    }
     return (
       <EmptyState
         title="No emails yet."
@@ -104,13 +178,93 @@ export default function EmailList({
     )
   }
 
+  function renderControls() {
+    if (selectionMode) {
+      return (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm font-medium text-ink">
+              <input
+                type="checkbox"
+                checked={allChecked}
+                ref={(el) => {
+                  if (el) el.indeterminate = someChecked && !allChecked
+                }}
+                onChange={onToggleAll}
+                disabled={disabled}
+                className="h-4 w-4 accent-control-green"
+              />
+              Select all on this page
+            </label>
+            <p className="text-sm font-medium text-ink">{checkedIds.length} selected</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onBulkAction}
+              disabled={disabled || checkedIds.length === 0}
+              className={trash ? idleButton : deleteButton}
+            >
+              {trash ? <RotateCcw size={14} aria-hidden="true" /> : <Trash2 size={14} aria-hidden="true" />}
+              {trash ? 'Restore' : 'Delete'}
+            </button>
+            <button type="button" onClick={onCancelSelection} disabled={disabled} className={idleButton}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )
+    }
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div role="group" aria-label="Mailbox" className="inline-flex shrink-0">
+          <button
+            type="button"
+            aria-pressed={!trash}
+            onClick={() => onViewChange(false)}
+            className={`${segmentButton} rounded-l-lg ${!trash ? segmentOn : segmentOff}`}
+          >
+            Inbox
+          </button>
+          <button
+            type="button"
+            aria-pressed={trash}
+            onClick={() => onViewChange(true)}
+            className={`${segmentButton} rounded-r-lg ${trash ? segmentOn : segmentOff}`}
+          >
+            Trash
+          </button>
+        </div>
+        <div className="flex items-center gap-2">
+          <EmailsFilterBar
+            filters={filters}
+            disabled={disabled}
+            onChange={onFiltersChange}
+            onClear={onClearFilters}
+          />
+          <button
+            type="button"
+            onClick={onStartSelection}
+            disabled={disabled || items.length === 0}
+            className={idleButton}
+          >
+            Select
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <section>
-      <div className="flex items-center justify-between gap-4 px-5 py-3">
-        <p className="text-sm font-medium text-ink">
-          {total} {total === 1 ? 'email' : 'emails'}
-        </p>
-        <p className="text-[13px] text-ink-subtle">Newest first</p>
+      <div className="px-4 py-3 sm:px-5">
+        {renderControls()}
+        <div className="mt-2 flex items-center gap-3">
+          <p className="text-sm font-medium text-ink">
+            {total} {total === 1 ? 'email' : 'emails'}
+          </p>
+          <p className="text-[13px] text-ink-subtle">Newest first</p>
+        </div>
       </div>
 
       {items.length === 0 ? (
@@ -123,19 +277,50 @@ export default function EmailList({
         >
           {items.map((item) => {
             const selected = item.id === selectedId
+            const checked = checkedIds.includes(item.id)
             const sender = parseSender(item.sender)
             const classText = emailClassText(item)
             const needsAttention = item.status !== 'processed'
+            const menuOpen = !selectionMode && openMenu?.id === item.id
             return (
-              <li key={item.id}>
+              <li
+                key={item.id}
+                className={`flex items-start border-l-2 transition-colors duration-150 ${
+                  selected ? 'border-accent-600 bg-sunken' : 'border-transparent'
+                }`}
+              >
+                {selectionMode && (
+                  <label
+                    aria-label={`Select email: ${item.subject ?? 'No subject'}`}
+                    className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => onToggleChecked(item.id)}
+                      disabled={disabled}
+                      className="h-4 w-4 accent-accent-600 disabled:cursor-not-allowed"
+                    />
+                  </label>
+                )}
                 <button
+                  ref={(node) => {
+                    rowRefs.current[item.id] = node
+                  }}
                   type="button"
-                  onClick={() => onSelect(item.id)}
+                  onClick={() => {
+                    if (selectionMode) {
+                      onToggleChecked(item.id)
+                    } else {
+                      onSelectRow(item.id)
+                      toggleMenu(item.id)
+                    }
+                  }}
                   disabled={disabled}
                   aria-current={selected ? 'true' : undefined}
-                  className={`block w-full border-l-2 px-5 py-4 text-left transition-colors duration-150 disabled:cursor-not-allowed ${
-                    selected ? 'border-accent-600 bg-sunken' : 'border-transparent hover:bg-sunken'
-                  }`}
+                  aria-haspopup={selectionMode ? undefined : 'menu'}
+                  aria-expanded={selectionMode ? undefined : menuOpen}
+                  className="min-w-0 flex-1 px-5 py-4 text-left transition-colors duration-150 hover:bg-sunken disabled:cursor-not-allowed"
                 >
                   <span className="flex items-start justify-between gap-4">
                     <span
@@ -166,6 +351,18 @@ export default function EmailList({
                     )}
                   </span>
                 </button>
+                {menuOpen && openMenu !== null && (
+                  <EmailRowMenu
+                    email={item}
+                    trash={trash}
+                    anchor={openMenu.rect}
+                    anchorEl={openMenu.el}
+                    onView={() => onView(item.id)}
+                    onSeeListings={() => onViewListings(item.id)}
+                    onArchive={() => onArchiveOne(item.id)}
+                    onClose={closeMenu}
+                  />
+                )}
               </li>
             )
           })}

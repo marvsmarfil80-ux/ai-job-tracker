@@ -57,6 +57,11 @@ export type CapInfo = {
   remaining_after: number
 }
 
+export type ArchiveResult = {
+  updated: number[]
+  not_found: number[]
+}
+
 export type EmailProcessResult = {
   requested: number
   processed: number
@@ -237,15 +242,20 @@ export function stoppedReasonText(reason: string): string {
   return `Processing stopped early: ${reason}`
 }
 
-export function fetchEmails(filters: EmailFilters, offset: number): Promise<EmailList> {
+export function fetchEmails(filters: EmailFilters, offset: number, trash = false): Promise<EmailList> {
   return api.get<EmailList>('/emails', {
     kind: filters.kind || undefined,
     status: filters.status || undefined,
     class: filters.emailClass || undefined,
     linked: filters.linked === '' ? undefined : filters.linked === 'yes',
+    archived: trash ? true : undefined,
     limit: EMAIL_PAGE_SIZE,
     offset,
   })
+}
+
+export function setEmailsArchived(ids: number[], archived: boolean): Promise<ArchiveResult> {
+  return api.post<ArchiveResult>('/emails/archive', { ids, archived })
 }
 
 export async function fetchEmailCounts(): Promise<EmailCounts> {

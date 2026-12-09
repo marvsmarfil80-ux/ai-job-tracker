@@ -1,4 +1,5 @@
-import { ChevronDown, ExternalLink, Link2, Unlink } from 'lucide-react'
+import type { Ref } from 'react'
+import { ChevronDown, ExternalLink, Link2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ChoiceMenu from './ChoiceMenu'
 import type { ChoiceOption } from './ChoiceMenu'
@@ -29,9 +30,13 @@ type EmailDetailPanelProps = {
   error: string | null
   onLink: (applicationId: number | null) => void
   onRetryApplications: () => void
+  panelRef?: Ref<HTMLElement>
 }
 
 const outlineButton =
+  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-surface-solid px-3 text-sm font-medium text-ink shadow-control enabled:hover:bg-sunken enabled:motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
+
+const menuTrigger =
   'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-sunken px-3 text-sm font-medium text-ink enabled:hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
 
 const sectionHeading = 'text-sm font-medium text-ink'
@@ -75,6 +80,7 @@ export default function EmailDetailPanel({
   error,
   onLink,
   onRetryApplications,
+  panelRef,
 }: EmailDetailPanelProps) {
   if (email === null) {
     return (
@@ -91,7 +97,12 @@ export default function EmailDetailPanel({
   const menuDisabled = disabled || applicationOptions.length === 0
 
   return (
-    <section aria-label="Email detail" className="rounded-card border border-line bg-surface p-6 shadow-card">
+    <section
+      ref={panelRef}
+      tabIndex={-1}
+      aria-label="Email detail"
+      className="rounded-card border border-line bg-surface p-6 shadow-card"
+    >
       <h2 className="text-lg leading-snug text-ink wrap-break-word">{email.subject ?? 'No subject'}</h2>
       <p className="mt-2 text-sm font-medium text-ink wrap-break-word">{sender.name}</p>
       {sender.address !== sender.name && (
@@ -148,7 +159,7 @@ export default function EmailDetailPanel({
 
       <div className="mt-6 border-t border-line pt-6">
         {email.kind !== 'application' ? (
-          <>
+          <div id={`email-jobs-${email.id}`} tabIndex={-1}>
             <h3 className={sectionHeading}>Jobs from this alert</h3>
             {email.jobs.length === 0 ? (
               <p className="mt-2 text-sm leading-relaxed text-ink-muted">
@@ -191,7 +202,7 @@ export default function EmailDetailPanel({
               Job alerts create jobs and are not linked to applications. Opening a listing does not mark it as
               applied.
             </p>
-          </>
+          </div>
         ) : (
           <>
             <h3 className={sectionHeading}>Linked application</h3>
@@ -228,7 +239,7 @@ export default function EmailDetailPanel({
                     value={linked !== null ? String(linked.id) : ''}
                     disabled={menuDisabled}
                     menuLabel="Applications"
-                    triggerClassName={outlineButton}
+                    triggerClassName={menuTrigger}
                     triggerContent={() => (
                       <>
                         {busy ? 'Saving...' : linked !== null ? 'Change application' : 'Link to application'}
@@ -239,7 +250,6 @@ export default function EmailDetailPanel({
                   />
                   {linked !== null && (
                     <button type="button" onClick={() => onLink(null)} disabled={disabled} className={outlineButton}>
-                      <Unlink size={14} aria-hidden="true" />
                       Unlink
                     </button>
                   )}
