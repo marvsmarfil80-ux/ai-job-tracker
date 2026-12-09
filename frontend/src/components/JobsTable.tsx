@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { Archive, ChevronLeft, ChevronRight, FilterX, ListChecks } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { JobOut } from '../types'
 import { jobGridColumns, rangeText } from '../lib/jobs'
@@ -36,7 +36,7 @@ type JobsTableProps = {
 }
 
 const pagerButton =
-  'inline-flex h-10 items-center gap-1 rounded-lg bg-sunken px-3 text-sm font-medium text-ink enabled:hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center gap-1 rounded-lg bg-surface-solid px-3 text-sm font-medium text-ink shadow-control enabled:hover:bg-sunken enabled:motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
 
 const tabBase = 'inline-flex h-10 items-center gap-2 border-b-2 px-1 text-sm font-medium'
 
@@ -99,6 +99,7 @@ export default function JobsTable({
           hint="Try a different search or clear the filters."
           action={
             <button type="button" onClick={onClearFilters} className={pagerButton}>
+              <FilterX size={16} strokeWidth={1.75} aria-hidden="true" />
               Clear filters
             </button>
           }
@@ -143,8 +144,9 @@ export default function JobsTable({
                 : 'border-transparent text-ink-muted hover:text-ink'
             }`}
           >
+            <ListChecks size={16} strokeWidth={1.75} aria-hidden="true" />
             Active
-            <span className="text-[13px] text-ink-subtle">{activeCount}</span>
+            <span className="text-[13px] tabular-nums text-ink-subtle">{activeCount}</span>
           </button>
           <button
             type="button"
@@ -157,12 +159,13 @@ export default function JobsTable({
                 : 'border-transparent text-ink-muted hover:text-ink'
             }`}
           >
+            <Archive size={16} strokeWidth={1.75} aria-hidden="true" />
             Dismissed
-            <span className="text-[13px] text-ink-subtle">{dismissedCount}</span>
+            <span className="text-[13px] tabular-nums text-ink-subtle">{dismissedCount}</span>
           </button>
         </div>
         {showPager && (
-          <p className="text-[13px] text-ink-muted">{rangeText(offset, jobs.length, total)}</p>
+          <p className="text-[13px] tabular-nums text-ink-muted">{rangeText(offset, jobs.length, total)}</p>
         )}
       </div>
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { SlidersHorizontal } from 'lucide-react'
+import { ListFilter } from 'lucide-react'
 import { api } from '../lib/api'
 import { ApiError } from '../types'
 import PageHeader from '../components/PageHeader'
@@ -401,9 +401,9 @@ export default function Applications() {
             onClick={() => setShowFilters((value) => !value)}
             aria-expanded={showFilters}
             aria-controls="application-filters"
-            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-sunken px-3.5 text-sm font-medium text-ink hover:bg-line"
+            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-surface-solid px-3.5 text-sm font-medium text-ink shadow-control hover:bg-sunken motion-safe:hover:-translate-y-px"
           >
-            <SlidersHorizontal size={15} aria-hidden="true" />
+            <ListFilter size={16} aria-hidden="true" />
             Filter applications
             {activeFilterCount > 0 && (
               <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-600 px-1.5 text-[13px] font-semibold text-white">

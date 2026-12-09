@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, FilterX } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { ApplicationOut } from '../lib/applications'
 import { applicationStatusLabel, applicationStatusTone } from '../lib/applications'
@@ -24,7 +24,7 @@ type ApplicationListProps = {
 }
 
 const pagerButton =
-  'inline-flex h-10 items-center gap-1 rounded-lg bg-sunken px-3 text-sm font-medium text-ink enabled:hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center gap-1 rounded-lg bg-surface-solid px-3 text-sm font-medium text-ink shadow-control enabled:hover:bg-sunken enabled:motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
 
 const skeletonRows = [0, 1, 2, 3, 4]
 
@@ -78,6 +78,7 @@ export default function ApplicationList({
           hint="Try a different search or clear the filters."
           action={
             <button type="button" onClick={onClearFilters} className={pagerButton}>
+              <FilterX size={16} strokeWidth={1.75} aria-hidden="true" />
               Clear filters
             </button>
           }
@@ -103,7 +104,7 @@ export default function ApplicationList({
   return (
     <section className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
       <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
-        <p className="text-sm font-semibold text-ink">
+        <p className="text-sm font-semibold tabular-nums text-ink">
           {total} {total === 1 ? 'application' : 'applications'}
         </p>
         <p className="text-[13px] text-ink-subtle">Newest first</p>
@@ -139,7 +140,7 @@ export default function ApplicationList({
                       </span>
                       <span className="shrink-0 whitespace-nowrap">via {sourceLabel(item.job.source)}</span>
                     </span>
-                    <span className="mt-0.5 block text-[13px] text-ink-muted">
+                    <span className="mt-0.5 block text-[13px] tabular-nums text-ink-muted">
                       Applied {formatDate(item.applied_at)}
                     </span>
                   </span>
@@ -155,7 +156,7 @@ export default function ApplicationList({
 
       {showPager && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3">
-          <p className="text-[13px] text-ink-muted">{rangeText(offset, items.length, total)}</p>
+          <p className="text-[13px] tabular-nums text-ink-muted">{rangeText(offset, items.length, total)}</p>
           <div className="flex items-center gap-2">
             <button
               type="button"

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ExternalLink, MoreHorizontal } from 'lucide-react'
+import { Check, ExternalLink, MoreHorizontal, RotateCcw, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { JobOut } from '../types'
 import type { Tone } from '../lib/hunt'
@@ -31,10 +31,10 @@ type JobRowProps = {
 }
 
 const outlineButton =
-  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-surface-solid px-3 text-sm font-medium text-ink enabled:hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-surface-solid px-3 text-sm font-medium text-ink shadow-control enabled:hover:bg-sunken enabled:motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
 
 const primaryButton =
-  'inline-flex h-10 items-center rounded-lg bg-accent-600 px-3 text-sm font-medium text-white enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center gap-1.5 rounded-lg bg-accent-600 px-3 text-sm font-medium text-white enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
 
 export default function JobRow({
   job,
@@ -75,7 +75,7 @@ export default function JobRow({
 
   return (
     <div>
-      <div className={`${jobGridColumns} min-h-[88px] items-start px-4 py-5`}>
+      <div className={`${jobGridColumns} min-h-[88px] items-start px-4 py-5 transition-colors duration-150 hover:bg-sunken`}>
         <div className="flex min-w-0 items-start gap-3">
           <div className="min-w-0">
             <p className="truncate text-[15px] font-medium text-ink">{job.title}</p>
@@ -130,7 +130,7 @@ export default function JobRow({
           {hasApplication ? (
             <StatusBadge tone="ok">Applied</StatusBadge>
           ) : job.opened_at ? (
-            <p className="w-full truncate text-[13px] text-ink-muted">
+            <p className="w-full truncate text-[13px] tabular-nums text-ink-muted">
               Opened {formatDate(job.opened_at)}
             </p>
           ) : null}
@@ -156,7 +156,7 @@ export default function JobRow({
             {job.description && (
               <p className="whitespace-pre-line text-ink-muted">{job.description}</p>
             )}
-            <p>{job.opened_at ? `Opened ${formatDateTime(job.opened_at)}` : 'Not opened yet'}</p>
+            <p className="tabular-nums">{job.opened_at ? `Opened ${formatDateTime(job.opened_at)}` : 'Not opened yet'}</p>
             {job.filter_reason && <p>Filter reason: {job.filter_reason}</p>}
             {job.red_flags && job.red_flags.length > 0 && (
               <div>
@@ -194,6 +194,7 @@ export default function JobRow({
                 aria-label={busyAction === 'restore' ? `Restoring ${job.title}` : `Restore ${job.title}`}
                 className={outlineButton}
               >
+                <RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />
                 {busyAction === 'restore' ? 'Restoring...' : 'Restore'}
               </button>
             ) : (
@@ -205,6 +206,7 @@ export default function JobRow({
                   aria-label={busyAction === 'dismiss' ? `Dismissing ${job.title}` : `Dismiss ${job.title}`}
                   className={outlineButton}
                 >
+                  <X size={16} strokeWidth={1.75} aria-hidden="true" />
                   {busyAction === 'dismiss' ? 'Dismissing...' : 'Dismiss'}
                 </button>
               )
@@ -228,6 +230,7 @@ export default function JobRow({
                 aria-label={`Mark as applied: ${job.title}`}
                 className={primaryButton}
               >
+                <Check size={16} aria-hidden="true" />
                 Mark as applied
               </button>
             )}

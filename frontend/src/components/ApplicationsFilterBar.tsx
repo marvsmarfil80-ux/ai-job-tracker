@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react'
+import { FilterX, Search } from 'lucide-react'
 import { FilterChip } from './JobsFilterBar'
 import type { Option } from './JobsFilterBar'
 import { statusOptions } from '../lib/applications'
@@ -49,8 +49,9 @@ export default function ApplicationsFilterBar({ filters, onChange, onClear }: Ap
         <button
           type="button"
           onClick={onClear}
-          className="h-10 shrink-0 whitespace-nowrap px-1 text-sm font-medium text-accent-ink hover:underline"
+          className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap px-1 text-sm font-medium text-accent-ink hover:underline"
         >
+          <FilterX size={16} strokeWidth={1.75} aria-hidden="true" />
           Clear filters
         </button>
       )}

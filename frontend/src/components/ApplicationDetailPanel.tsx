@@ -1,5 +1,15 @@
 import { useState } from 'react'
-import { Check, CircleAlert, ExternalLink, Pencil, RotateCcw } from 'lucide-react'
+import {
+  Check,
+  CircleAlert,
+  ClipboardList,
+  ExternalLink,
+  History,
+  NotebookPen,
+  Pencil,
+  RotateCcw,
+  Trash2,
+} from 'lucide-react'
 import type { ApplicationChanges, ApplicationDetail, ApplicationStatus } from '../lib/applications'
 import {
   HISTORY_TEXT,
@@ -33,16 +43,16 @@ type DetailBodyProps = Omit<ApplicationDetailPanelProps, 'detail'> & {
 }
 
 const outlineButton =
-  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-sunken px-3 text-sm font-medium text-ink enabled:hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-surface-solid px-3 text-sm font-medium text-ink shadow-control enabled:hover:bg-sunken enabled:motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
 
 const primaryButton =
-  'inline-flex h-9 items-center whitespace-nowrap rounded-lg bg-accent-600 px-3 text-sm font-medium text-white enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent-600 px-3 text-sm font-medium text-white enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
 
 const dangerButton =
-  'inline-flex h-10 items-center whitespace-nowrap rounded-lg bg-sunken px-3 text-sm font-medium text-err-ink enabled:hover:bg-err-soft disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-surface-solid px-3 text-sm font-medium text-err-ink shadow-control enabled:hover:bg-sunken enabled:motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
 
 const confirmButton =
-  'inline-flex h-9 items-center whitespace-nowrap rounded-lg bg-err-soft px-3 text-sm font-semibold text-err-ink disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-err-soft px-3 text-sm font-semibold text-err-ink disabled:cursor-not-allowed disabled:opacity-50'
 
 const sectionLabel = 'text-sm font-medium text-ink'
 
@@ -92,12 +102,15 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }:
     <section className="rounded-card border border-line bg-surface p-6 shadow-card">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className={sectionLabel}>Application detail</p>
+          <p className={`${sectionLabel} flex items-center gap-2`}>
+            <ClipboardList size={16} aria-hidden="true" className="shrink-0 text-ink-muted" />
+            Application detail
+          </p>
           <h2 className="mt-1.5 text-xl text-ink">{detail.job.title}</h2>
           <p className="mt-1 text-sm text-ink-muted">
             {detail.job.company ?? 'Company not listed'} · via {sourceLabel(detail.job.source)}
           </p>
-          <p className="mt-0.5 text-[13px] text-ink-subtle">Applied {formatDateTime(detail.applied_at)}</p>
+          <p className="mt-0.5 text-[13px] tabular-nums text-ink-subtle">Applied {formatDateTime(detail.applied_at)}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <a
@@ -148,6 +161,7 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }:
                   disabled={disabled}
                   className={primaryButton}
                 >
+                  <Check size={16} strokeWidth={1.75} aria-hidden="true" />
                   {busy === 'status' ? 'Saving...' : 'Save status'}
                 </button>
                 <button
@@ -174,6 +188,7 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }:
                 <p className="text-sm text-info-ink">Undo this status change from email?</p>
                 <div className="ml-auto flex items-center gap-2">
                   <button type="button" onClick={handleUndo} disabled={disabled} className={primaryButton}>
+                    <RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />
                     {busy === 'undo' ? 'Undoing...' : 'Undo'}
                   </button>
                   <button
@@ -205,7 +220,10 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }:
       </div>
 
       <div className="mt-6">
-        <h3 className={sectionLabel}>Status history</h3>
+        <h3 className={`${sectionLabel} flex items-center gap-2`}>
+          <History size={16} aria-hidden="true" className="shrink-0 text-ink-muted" />
+          Status history
+        </h3>
         <ol className="mt-3 space-y-4">
           {history.map((event) => (
             <li key={event.id} className="flex items-start gap-3">
@@ -224,7 +242,7 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }:
                     </StatusBadge>
                   )}
                 </div>
-                <p className="text-[13px] text-ink-subtle">
+                <p className="text-[13px] tabular-nums text-ink-subtle">
                   {event.from_status === null
                     ? 'Created'
                     : `From ${applicationStatusLabel(event.from_status)}`}{' '}
@@ -238,7 +256,8 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }:
 
       <div className="mt-6">
         <div className="flex items-center justify-between gap-4">
-          <h3 id={notesHeadingId} className={sectionLabel}>
+          <h3 id={notesHeadingId} className={`${sectionLabel} flex items-center gap-2`}>
+            <NotebookPen size={16} aria-hidden="true" className="shrink-0 text-ink-muted" />
             Notes
           </h3>
           {editingNotes && (
@@ -267,6 +286,7 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }:
                 disabled={!notesChanged || disabled}
                 className={primaryButton}
               >
+                <Check size={16} strokeWidth={1.75} aria-hidden="true" />
                 {busy === 'notes' ? 'Saving...' : 'Save notes'}
               </button>
               <button
@@ -314,6 +334,7 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }:
                 disabled={disabled}
                 className={confirmButton}
               >
+                <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
                 {busy === 'delete' ? 'Deleting...' : 'Delete'}
               </button>
               <button
@@ -333,6 +354,7 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }:
             disabled={disabled || statusChanged || editingNotes}
             className={dangerButton}
           >
+            <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
             Delete application
           </button>
         )}

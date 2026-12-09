@@ -1,4 +1,4 @@
-import { ChevronDown, Search } from 'lucide-react'
+import { ChevronDown, Eye, FilterX, Search } from 'lucide-react'
 import ChoiceMenu from './ChoiceMenu'
 
 export type JobFilters = {
@@ -131,12 +131,13 @@ export default function JobsFilterBar({ filters, onChange, onClear }: JobsFilter
         type="button"
         aria-pressed={filters.openedOnly}
         onClick={() => onChange({ ...filters, openedOnly: !filters.openedOnly })}
-        className={`h-10 shrink-0 whitespace-nowrap rounded-lg px-3 text-sm font-medium ${
+        className={`inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium ${
           filters.openedOnly
             ? 'bg-accent-soft text-accent-soft-ink'
             : 'bg-sunken text-ink-muted hover:text-ink'
         }`}
       >
+        <Eye size={16} strokeWidth={1.75} aria-hidden="true" />
         Opened, not applied
       </button>
 
@@ -144,8 +145,9 @@ export default function JobsFilterBar({ filters, onChange, onClear }: JobsFilter
         <button
           type="button"
           onClick={onClear}
-          className="h-10 shrink-0 whitespace-nowrap px-1 text-sm font-medium text-accent-ink hover:underline"
+          className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap px-1 text-sm font-medium text-accent-ink hover:underline"
         >
+          <FilterX size={16} strokeWidth={1.75} aria-hidden="true" />
           Clear filters
         </button>
       )}
