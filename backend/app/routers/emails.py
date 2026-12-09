@@ -6,6 +6,8 @@ from app.db import get_db
 from app.models import Application, Email
 from app.schemas.applications import MAX_ID
 from app.schemas.emails import (
+    EmailArchiveRequest,
+    EmailArchiveResponse,
     EmailClass,
     EmailKind,
     EmailList,
@@ -19,7 +21,7 @@ from app.security import require_api_key
 from app.services.email_preview import run_preview
 from app.services.email_processing import run_email_processing
 from app.services.email_sync import finish_sync, start_sync
-from app.services.emails import get_email_item, list_emails
+from app.services.emails import get_email_item, list_emails, set_archived
 from app.services.groq_client import get_groq_client
 from app.services.hunts import TRIGGER_MANUAL
 
@@ -48,17 +50,24 @@ def preview_sync(db: Session = Depends(get_db)):
     return run_preview(db)
 
 
+
+@router.post("/archive", response_model=EmailArchiveResponse)
+def archive_emails(payload: EmailArchiveRequest, db: Session = Depends(get_db)):
+    return set_archived(db, payload.ids, payload.archived)
+
+
 @router.get("", response_model=EmailList)
 def get_emails(
     kind: EmailKind | None = None,
     status: EmailStatus | None = None,
     email_class: EmailClass | None = Query(default=None, alias="class"),
     linked: bool | None = None,
+    archived: bool = False,
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0, le=1000000),
     db: Session = Depends(get_db),
 ):
-    items, total = list_emails(db, kind, status, email_class, linked, limit, offset)
+    items, total = list_emails(db, kind, status, email_class, linked, limit, offset, archived)
     return {"items": items, "total": total, "limit": limit, "offset": offset}
 
 

@@ -184,7 +184,7 @@ All endpoints need `X-API-Key`, except `GET /health` (returns `{"status": "ok"}`
 | Applications | `POST /applications`, `GET /applications`, `GET /applications/{id}`, `PATCH /applications/{id}`, `DELETE /applications/{id}` |
 | Application events | `POST /application-events/{id}/undo` |
 | Follow-ups | `POST /follow-ups`, `GET /follow-ups`, `GET /follow-ups/{id}`, `PATCH /follow-ups/{id}`, `DELETE /follow-ups/{id}` |
-| Emails | `POST /emails/process`, `POST /emails/sync`, `GET /emails`, `GET /emails/{id}`, `PATCH /emails/{id}` |
+| Emails | `POST /emails/process`, `POST /emails/sync`, `POST /emails/archive`, `GET /emails`, `GET /emails/{id}`, `PATCH /emails/{id}` |
 | Allowed senders | `GET /allowed-senders`, `POST /allowed-senders`, `PATCH /allowed-senders/{id}` |
 | System | `GET /system/status` |
 | Dashboard | `GET /dashboard/summary` |
@@ -438,6 +438,8 @@ Undo: `POST /application-events/{id}/undo` restores the previous status. It work
 Allowed senders: `GET /allowed-senders`, `POST /allowed-senders` (`sender` as one exact email address and `kind`) and `PATCH /allowed-senders/{id}` (`enabled` only). There is no delete; disable a sender instead.
 
 Reading emails: `GET /emails` supports `kind`, `status`, `class`, `linked`, `limit` and `offset`, newest first. `GET /emails/{id}` returns one email. Each email includes `match_reason` (`allowed_sender`, `company`, `keyword` or null) and `jobs`, the jobs a job alert created (`id`, `title`, `company`, `url`; always an empty list for application emails). The stored HTML body is never returned.
+
+Archiving: `POST /emails/archive` with body `{"ids": [1, 2], "archived": true}` archives emails, and `"archived": false` restores them. It accepts 1 to 100 ids and is safe to repeat. The response lists `updated` and `not_found`. `GET /emails` hides archived emails unless you pass `archived=true`. Archived emails are skipped by email processing and are not imported again. Archiving deletes nothing: jobs, application links, history events and notifications stay, and nothing in Gmail changes.
 
 When the daily cap `email_classify_daily_cap` is reached, application emails stay `unprocessed` and job alerts are still processed. The cap counts Groq email calls per UTC day and is separate from `daily_score_cap`. Rate limits, Groq outages and bad API keys stop the run and leave the current email `unprocessed`.
 

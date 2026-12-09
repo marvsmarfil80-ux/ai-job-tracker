@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -89,3 +89,18 @@ class EmailPreviewOut(BaseModel):
     since: str
     query_length: int
     broad_filter_enabled: bool
+
+
+
+class EmailArchiveRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    ids: list[Annotated[int, Field(strict=True, ge=1, le=MAX_ID)]] = Field(
+        min_length=1, max_length=100
+    )
+    archived: bool = Field(strict=True)
+
+
+class EmailArchiveResponse(BaseModel):
+    updated: list[int]
+    not_found: list[int]

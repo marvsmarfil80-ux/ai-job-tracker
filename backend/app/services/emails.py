@@ -1,4 +1,4 @@
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, defer
 
 from app.models import Application, Email, Job
@@ -64,8 +64,9 @@ def list_emails(
     linked: bool | None,
     limit: int,
     offset: int,
+    archived: bool = False,
 ) -> tuple[list[dict], int]:
-    conditions = []
+    conditions = [Email.archived_at.is_not(None) if archived else Email.archived_at.is_(None)]
     if kind is not None:
         conditions.append(Email.kind == kind)
     if status is not None:
@@ -99,3 +100,22 @@ def get_email_item(db: Session, email_id: int) -> dict | None:
     email, application, job = row
     alert_jobs = load_alert_jobs(db, [email])
     return build_item(email, application, job, alert_jobs.get(email.id, []))
+
+
+
+def set_archived(db: Session, ids: list[int], archived: bool) -> dict:
+    wanted = list(dict.fromkeys(ids))
+    found = set(db.scalars(select(Email.id).where(Email.id.in_(wanted))).all())
+    if found:
+        value = func.coalesce(Email.archived_at, func.now()) if archived else None
+        db.execute(
+            update(Email)
+            .where(Email.id.in_(found))
+            .values(archived_at=value)
+            .execution_options(synchronize_session=False)
+        )
+        db.commit()
+    return {
+        "updated": [item for item in wanted if item in found],
+        "not_found": [item for item in wanted if item not in found],
+    }

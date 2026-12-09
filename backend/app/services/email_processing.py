@@ -53,7 +53,7 @@ STATUS_LABELS = {
 SELECT_EMAIL = text(
     "select id, kind, sender, subject, snippet, application_id, "
     "case when kind = 'job_alert' then body_html end as body_html "
-    "from emails where id = :id and status = 'unprocessed'"
+    "from emails where id = :id and status = 'unprocessed' and archived_at is null"
 )
 INSERT_JOB = text(
     "insert into jobs (source, title, company, url, url_normalized, location, "
@@ -126,7 +126,7 @@ def count_waiting_applications(db: Session) -> int:
     return db.execute(
         text(
             "select count(*) from emails "
-            "where kind = 'application' and status = 'unprocessed'"
+            "where kind = 'application' and status = 'unprocessed' and archived_at is null"
         )
     ).scalar_one()
 
@@ -167,7 +167,7 @@ def load_queue(db: Session, limit: int, alerts_only: bool) -> list[int]:
     kind_filter = "and kind = 'job_alert' " if alerts_only else ""
     rows = db.execute(
         text(
-            "select id from emails where status = 'unprocessed' "
+            "select id from emails where status = 'unprocessed' and archived_at is null "
             + kind_filter
             + "order by received_at asc, id asc limit :limit"
         ),
