@@ -16,16 +16,16 @@ import {
 } from '../lib/followUps'
 
 const inputClass =
-  'min-h-9 w-full rounded-lg border border-control bg-surface px-3 text-sm text-ink disabled:cursor-not-allowed disabled:opacity-50'
+  'min-h-10 w-full rounded-lg border border-control bg-surface px-3 text-sm text-ink disabled:cursor-not-allowed disabled:opacity-50'
 
 const primaryButton =
   'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
 
 const secondaryButton =
-  'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-sunken px-3 text-sm font-medium text-ink transition-colors duration-150 hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-surface-solid px-3 text-sm font-medium text-ink shadow-control transition-colors duration-150 enabled:hover:bg-sunken enabled:motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
 
 const dangerButton =
-  'min-h-10 cursor-pointer rounded-lg bg-sunken px-3 text-sm font-medium text-err-ink transition-colors duration-150 hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
+  'min-h-10 cursor-pointer rounded-lg bg-surface-solid px-3 text-sm font-medium text-err-ink shadow-control transition-colors duration-150 enabled:hover:bg-sunken enabled:motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
 
 const iconButton =
   'inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-ink-subtle transition-colors duration-150 hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
@@ -43,11 +43,11 @@ type ListHeaderProps = {
 
 function ListHeader({ filter, disabled, onFilterChange }: ListHeaderProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-4">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-4 sm:px-6">
       <h2 className="text-sm font-semibold text-ink">
         {filter === 'pending' ? 'Pending follow-ups' : 'Completed follow-ups'}
       </h2>
-      <div role="group" aria-label="Show follow-ups" className="inline-flex items-center gap-1 rounded-lg bg-sunken p-1">
+      <div role="group" aria-label="Show follow-ups" className="inline-flex w-full items-center gap-1 rounded-lg bg-sunken p-1 sm:w-auto">
         {filterOptions.map((option) => (
           <button
             key={option.value}
@@ -55,7 +55,7 @@ function ListHeader({ filter, disabled, onFilterChange }: ListHeaderProps) {
             aria-pressed={filter === option.value}
             onClick={() => onFilterChange(option.value)}
             disabled={disabled}
-            className={`min-h-8 cursor-pointer rounded-md px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed ${
+            className={`min-h-10 flex-1 cursor-pointer rounded-md px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed sm:flex-none ${
               filter === option.value ? 'bg-surface text-accent-ink shadow-sm' : 'text-ink-muted hover:text-ink'
             }`}
           >
@@ -112,7 +112,7 @@ function EditRow({ item, saving, onSave, onCancel }: EditRowProps) {
           className={inputClass}
         />
       </div>
-      <div className="w-44">
+      <div className="w-full sm:w-44">
         <label htmlFor={dueId} className="mb-1.5 block text-[13px] font-medium text-ink-muted">
           Due date
         </label>
@@ -125,11 +125,11 @@ function EditRow({ item, saving, onSave, onCancel }: EditRowProps) {
           className={inputClass}
         />
       </div>
-      <div className="flex items-center gap-2">
-        <button type="submit" disabled={trimmed === '' || saving} className={primaryButton}>
+      <div className="flex w-full gap-2 sm:w-auto">
+        <button type="submit" disabled={trimmed === '' || saving} className={`${primaryButton} flex-1 justify-center sm:flex-none`}>
           {saving ? 'Saving...' : 'Save'}
         </button>
-        <button type="button" onClick={onCancel} disabled={saving} className={secondaryButton}>
+        <button type="button" onClick={onCancel} disabled={saving} className={`${secondaryButton} flex-1 justify-center sm:flex-none`}>
           Cancel
         </button>
       </div>
@@ -140,13 +140,13 @@ function EditRow({ item, saving, onSave, onCancel }: EditRowProps) {
 export function FollowUpListSkeleton() {
   return (
     <section aria-hidden="true" className="overflow-hidden rounded-card border border-line bg-surface">
-      <div className="flex items-center justify-between gap-3 border-b border-line px-6 py-4">
+      <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-4 sm:px-6">
         <SkeletonBlock className="h-4 w-36" />
         <SkeletonBlock className="h-9 w-44" />
       </div>
       <ul>
         {[0, 1, 2].map((key) => (
-          <li key={key} className="flex items-center gap-4 border-b border-line px-6 py-4 last:border-b-0">
+          <li key={key} className="flex items-center gap-4 border-b border-line px-4 py-4 last:border-b-0 sm:px-6">
             <SkeletonBlock className="h-8 w-8 shrink-0" />
             <div className="min-w-0 flex-1 space-y-2">
               <SkeletonBlock className="h-4 w-48" />
@@ -261,14 +261,14 @@ export default function FollowUpList({
           const saving = busy !== null && busy.id === item.id && busy.kind === 'edit'
           const deleting = busy !== null && busy.id === item.id && busy.kind === 'delete'
           return (
-            <li key={item.id} className="border-b border-line px-6 py-4 last:border-b-0">
-              <div className="flex items-center gap-4">
+            <li key={item.id} className="border-b border-line px-4 py-4 last:border-b-0 sm:px-6">
+              <div className="flex flex-wrap items-start gap-x-3 gap-y-2 sm:flex-nowrap sm:items-center sm:gap-4">
                 <button
                   type="button"
                   onClick={() => onToggle(item)}
                   disabled={disabled || editing}
                   aria-label={toggling ? 'Saving...' : done ? `Reopen: ${item.title}` : `Mark done: ${item.title}`}
-                  className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${
+                  className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 sm:h-8 sm:w-8 ${
                     done
                       ? 'border-transparent bg-ok-soft text-ok-ink'
                       : 'border-control text-ink-subtle hover:border-accent-600 hover:text-accent-ink'
@@ -285,13 +285,13 @@ export default function FollowUpList({
                   />
                 ) : (
                   <>
-                    <div className="min-w-0 flex-1">
-                      <p className={`break-words text-sm font-semibold ${done ? 'text-ink-muted' : 'text-ink'}`}>
+                    <div className="min-w-0 flex-1 basis-[calc(100%-3.25rem)] sm:basis-auto">
+                      <p className={`wrap-break-word text-sm font-semibold ${done ? 'text-ink-muted' : 'text-ink'}`}>
                         {item.title}
                       </p>
                       <p className="mt-0.5 truncate text-[13px] text-ink-muted">{applicationLabel(item.application)}</p>
                     </div>
-                    <div className="flex shrink-0 items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-2 pl-[3.25rem] sm:pl-0">
                       {done ? (
                         <span className="text-[13px] text-ink-muted">Done {formatDate(item.completed_at)}</span>
                       ) : (
@@ -305,7 +305,7 @@ export default function FollowUpList({
                         </>
                       )}
                     </div>
-                    <div className="flex shrink-0 items-center gap-1">
+                    <div className="ml-auto flex shrink-0 items-center gap-1">
                       <button
                         type="button"
                         onClick={() => startEdit(item.id)}
@@ -335,11 +335,11 @@ export default function FollowUpList({
                   className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-err-soft px-4 py-3 sm:ml-12"
                 >
                   <p className="text-sm text-err-ink">Delete this follow-up? This cannot be undone.</p>
-                  <div className="flex items-center gap-2">
-                    <button type="button" onClick={() => handleDelete(item.id)} disabled={disabled} className={dangerButton}>
+                  <div className="flex w-full items-center gap-2 sm:w-auto">
+                    <button type="button" onClick={() => handleDelete(item.id)} disabled={disabled} className={`${dangerButton} flex-1 sm:flex-none`}>
                       {deleting ? 'Deleting...' : 'Delete'}
                     </button>
-                    <button type="button" onClick={() => setConfirmId(null)} disabled={deleting} className={secondaryButton}>
+                    <button type="button" onClick={() => setConfirmId(null)} disabled={deleting} className={`${secondaryButton} flex-1 sm:flex-none`}>
                       Cancel
                     </button>
                   </div>
@@ -349,7 +349,7 @@ export default function FollowUpList({
           )
         })}
       </ul>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-6 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-4 sm:px-6">
         <p className="text-sm text-ink-muted">
           Showing {start}-{end} of {total}
         </p>

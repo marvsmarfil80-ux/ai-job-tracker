@@ -50,7 +50,7 @@ export default function MarkAppliedForm({
           onClick={onCancel}
           disabled={disabled}
           aria-label={`Cancel marking ${jobTitle} as applied`}
-          className="inline-flex h-10 items-center rounded-lg bg-sunken px-3 text-sm font-medium text-ink enabled:hover:bg-line disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-10 items-center rounded-lg bg-surface-solid px-3 text-sm font-medium text-ink shadow-control enabled:hover:bg-sunken enabled:motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50"
         >
           Cancel
         </button>

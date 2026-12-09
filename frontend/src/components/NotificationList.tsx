@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check, CircleAlert, CircleDot, Clock, Info, Mail, Radar } from 'lucide-react'
+import { ArrowUpRight, CircleAlert, Clock, Info, Mail, Radar } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import EmptyState from './EmptyState'
 import SkeletonBlock from './SkeletonBlock'
@@ -31,10 +31,10 @@ const iconToneClasses: Record<NotificationTone, string> = {
 }
 
 const secondaryButton =
-  'min-h-10 cursor-pointer rounded-lg bg-sunken px-3 text-sm font-medium text-ink transition-colors duration-150 hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
+  'min-h-10 cursor-pointer rounded-lg bg-surface-solid px-3 text-sm font-medium text-ink shadow-control transition-colors duration-150 enabled:hover:bg-sunken enabled:motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
 
 const readButton =
-  'inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-sunken px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex min-h-10 w-full cursor-pointer items-center justify-center rounded-lg bg-surface-solid px-3 text-sm font-medium shadow-control transition-colors duration-150 motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
 
 const markReadTone = 'text-accent-ink hover:bg-accent-soft hover:text-accent-soft-ink'
 
@@ -188,15 +188,9 @@ export default function NotificationList({
                   {busyId === item.id ? (
                     'Marking...'
                   ) : item.is_read ? (
-                    <>
-                      <CircleDot size={15} aria-hidden="true" />
-                      Mark unread
-                    </>
+                    'Mark unread'
                   ) : (
-                    <>
-                      <Check size={15} aria-hidden="true" />
-                      Mark read
-                    </>
+                    'Mark read'
                   )}
                 </button>
               </div>

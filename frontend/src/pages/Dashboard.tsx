@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
-import { CalendarCheck, Clock, FileText, Search } from 'lucide-react'
-import type { ComponentType } from 'react'
 import { Link } from 'react-router-dom'
+import { CalendarCheck, Clock, FileText, Search } from 'lucide-react'
 import PageHeader from '../components/PageHeader'
 import RecommendedJobRow from '../components/RecommendedJobRow'
 import SkeletonBlock from '../components/SkeletonBlock'
@@ -13,10 +12,8 @@ import type { DashboardSummary, JobList } from '../types'
 
 type Status = 'loading' | 'ready' | 'error'
 
-type IconComponent = ComponentType<{ size?: number | string; className?: string }>
-
 const stripClass =
-  'grid grid-cols-1 gap-px overflow-hidden rounded-card border border-line bg-line shadow-card sm:grid-cols-2 min-[1050px]:grid-cols-4'
+  'grid grid-cols-2 gap-3 sm:gap-4 min-[1050px]:grid-cols-4'
 
 export default function Dashboard() {
   const [status, setStatus] = useState<Status>('loading')
@@ -81,7 +78,7 @@ export default function Dashboard() {
 
         <div className={stripClass}>
           {[0, 1, 2, 3].map((index) => (
-            <div key={index} className="bg-surface-solid px-5 py-4">
+            <div key={index} className="rounded-card border border-line bg-surface px-4 py-3 shadow-card">
               <SkeletonBlock className="h-4 w-28" />
               <SkeletonBlock className="mt-2 h-8 w-14" />
             </div>
@@ -137,11 +134,11 @@ export default function Dashboard() {
     )
   }
 
-  const stats: { label: string; value: number; Icon: IconComponent; tone: string }[] = [
-    { label: 'Total Applications', value: summary.total_applications, Icon: FileText, tone: 'text-accent-ink' },
-    { label: 'Pending Follow-ups', value: summary.pending_follow_ups, Icon: Clock, tone: 'text-warn-ink' },
-    { label: 'Interviews', value: summary.interviews, Icon: CalendarCheck, tone: 'text-info-ink' },
-    { label: 'Jobs Discovered', value: summary.jobs_discovered, Icon: Search, tone: 'text-ok-ink' },
+  const stats: { label: string; value: number; icon: typeof FileText; tone: string }[] = [
+    { label: 'Total Applications', value: summary.total_applications, icon: FileText, tone: 'bg-accent-soft text-accent-soft-ink' },
+    { label: 'Pending Follow-ups', value: summary.pending_follow_ups, icon: Clock, tone: 'bg-warn-soft text-warn-ink' },
+    { label: 'Interviews', value: summary.interviews, icon: CalendarCheck, tone: 'bg-info-soft text-info-ink' },
+    { label: 'Jobs Discovered', value: summary.jobs_discovered, icon: Search, tone: 'bg-ok-soft text-ok-ink' },
   ]
 
   return (
@@ -149,13 +146,21 @@ export default function Dashboard() {
       {header}
 
       <dl className={stripClass}>
-        {stats.map(({ label, value, Icon, tone }) => (
-          <div key={label} className="min-w-0 bg-surface-solid px-5 py-4">
-            <dt className="flex items-center gap-2 text-sm text-ink-muted">
-              <Icon size={16} className={`shrink-0 ${tone}`} />
+        {stats.map(({ label, value, icon: Icon, tone }) => (
+          <div key={label} className="min-w-0 rounded-card border border-line bg-surface px-4 py-3 shadow-card">
+            <dt className="flex items-center gap-2 text-[13px] text-ink-muted">
+              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${tone}`}>
+                <Icon size={16} aria-hidden="true" />
+              </span>
               <span className="min-w-0 wrap-break-word">{label}</span>
             </dt>
-            <dd className="mt-1 font-display text-2xl tabular-nums text-ink">{value}</dd>
+            <dd
+              className={`mt-1 font-display text-2xl tabular-nums ${
+                value === 0 ? 'text-ink-subtle' : 'text-ink'
+              }`}
+            >
+              {value}
+            </dd>
           </div>
         ))}
       </dl>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { CircleAlert, CircleCheck, Clock, Plus } from 'lucide-react'
 import { ApiError } from '../types'
 import PageHeader from '../components/PageHeader'
 import ErrorState from '../components/ErrorState'
@@ -31,10 +31,10 @@ const APPLICATION_GONE_TEXT = 'This application no longer exists. Choose another
 const cardClass = 'rounded-card border border-line bg-surface'
 
 const primaryButton =
-  'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto'
 
 const secondaryButton =
-  'min-h-10 cursor-pointer rounded-lg bg-sunken px-3 text-sm font-medium text-ink transition-colors duration-150 hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
+  'min-h-10 cursor-pointer rounded-lg bg-surface-solid px-3 text-sm font-medium text-ink shadow-control transition-colors duration-150 enabled:hover:bg-sunken enabled:motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
 
 type Loaded = {
   requestKey: string
@@ -331,25 +331,32 @@ export default function FollowUps() {
       />
       <dl
         aria-label="Follow-up summary"
-        className="mb-6 grid grid-cols-1 gap-px overflow-hidden rounded-card border border-line bg-line shadow-card sm:grid-cols-3"
+        className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4"
       >
         {[
-          { label: 'Open', value: counts?.open ?? null, hint: 'Pending follow-ups', warn: false },
-          { label: 'Overdue', value: counts?.overdue ?? null, hint: 'Due date has passed', warn: true },
-          { label: 'Completed', value: counts?.completed ?? null, hint: 'Marked done', warn: false },
-        ].map((item) => (
-          <div key={item.label} className="min-w-0 bg-surface-solid px-5 py-4">
-            <dt className="text-sm text-ink-muted">{item.label}</dt>
-            <dd
-              className={`mt-1 font-display text-2xl tabular-nums ${
-                item.warn && item.value !== null && item.value > 0 ? 'text-warn-ink' : 'text-ink'
-              }`}
-            >
-              {item.value ?? '-'}
-            </dd>
-            <p className="mt-0.5 text-[13px] text-ink-subtle">{item.hint}</p>
-          </div>
-        ))}
+          { label: 'Open', value: counts?.open ?? null, hint: 'Pending follow-ups', icon: Clock, tone: 'bg-accent-soft text-accent-soft-ink' },
+          { label: 'Overdue', value: counts?.overdue ?? null, hint: 'Due date has passed', icon: CircleAlert, tone: 'bg-warn-soft text-warn-ink' },
+          { label: 'Completed', value: counts?.completed ?? null, hint: 'Marked done', icon: CircleCheck, tone: 'bg-ok-soft text-ok-ink' },
+        ].map((item) => {
+          return (
+            <div key={item.label} className="min-w-0 rounded-card border border-line bg-surface px-4 py-3 shadow-card">
+              <dt className="flex items-center gap-2 text-[13px] text-ink-muted">
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${item.tone}`}>
+                  <item.icon size={16} aria-hidden="true" />
+                </span>
+                <span className="min-w-0 wrap-break-word">{item.label}</span>
+              </dt>
+              <dd
+                className={`mt-1 font-display text-2xl tabular-nums ${
+                  item.value === 0 ? 'text-ink-subtle' : 'text-ink'
+                }`}
+              >
+                {item.value ?? '-'}
+              </dd>
+              <p className="mt-0.5 text-[13px] text-ink-subtle">{item.hint}</p>
+            </div>
+          )
+        })}
       </dl>
       <p role="status" className="sr-only">
         {loadingText}

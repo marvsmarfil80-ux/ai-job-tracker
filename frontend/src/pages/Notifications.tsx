@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Check } from 'lucide-react'
+import { CheckCheck } from 'lucide-react'
 import { ApiError } from '../types'
 import PageHeader from '../components/PageHeader'
 import ErrorState from '../components/ErrorState'
@@ -228,16 +228,10 @@ export default function Notifications() {
             type="button"
             onClick={handleMarkAll}
             disabled={unreadCount === 0 || busyActive || loaded === null}
-            className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+            className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
-            {busy === 'all' ? (
-              'Marking...'
-            ) : (
-              <>
-                <Check size={16} aria-hidden="true" />
-                Mark all read
-              </>
-            )}
+            <CheckCheck size={16} aria-hidden="true" />
+            {busy === 'all' ? 'Marking...' : 'Mark all read'}
           </button>
         }
       />

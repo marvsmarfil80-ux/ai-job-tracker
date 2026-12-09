@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
-import { BriefcaseBusiness, CalendarPlus, Check, ChevronDown } from 'lucide-react'
+import { BriefcaseBusiness, CalendarPlus, ChevronDown } from 'lucide-react'
 import ChoiceMenu from './ChoiceMenu'
 import type { ChoiceOption } from './ChoiceMenu'
 import { TITLE_MAX, type FollowUpDraft } from '../lib/followUps'
@@ -9,10 +9,10 @@ const inputClass =
   'min-h-10 w-full rounded-lg border border-control bg-surface px-3 text-sm text-ink placeholder:text-ink-subtle transition-colors duration-150 hover:border-ink-muted disabled:cursor-not-allowed disabled:opacity-50'
 
 const primaryButton =
-  'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex min-h-10 cursor-pointer items-center rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
 
 const secondaryButton =
-  'min-h-10 cursor-pointer rounded-lg bg-sunken px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
+  'min-h-10 cursor-pointer rounded-lg bg-surface-solid px-4 text-sm font-medium text-ink shadow-control transition-colors duration-150 enabled:hover:bg-sunken enabled:motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
 
 type FollowUpFormProps = {
   applications: ChoiceOption[]
@@ -42,7 +42,7 @@ export default function FollowUpForm({ applications, saving, error, onSave, onCa
   }
 
   return (
-    <section aria-label="New follow-up" className="mb-6 rounded-card border border-line bg-surface p-6 shadow-card">
+    <section aria-label="New follow-up" className="mb-6 rounded-card border border-line bg-surface p-4 shadow-card sm:p-6">
       <div className="flex items-center gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-ink">
           <CalendarPlus size={18} aria-hidden="true" />
@@ -53,7 +53,7 @@ export default function FollowUpForm({ applications, saving, error, onSave, onCa
         </div>
       </div>
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-        <div className="max-w-xl">
+        <div className="w-full max-w-xl">
           <p className="mb-1.5 text-sm font-medium text-ink">Application</p>
           {applications.length === 0 ? (
             <p className="text-sm text-ink-muted">No applications yet. Mark a job as applied first.</p>
@@ -82,7 +82,7 @@ export default function FollowUpForm({ applications, saving, error, onSave, onCa
             />
           )}
         </div>
-        <div className="max-w-xl">
+        <div className="w-full max-w-xl">
           <div className="mb-1.5 flex items-center justify-between gap-3">
             <label htmlFor={titleId} className="text-sm font-medium text-ink">
               Title
@@ -102,7 +102,7 @@ export default function FollowUpForm({ applications, saving, error, onSave, onCa
             className={inputClass}
           />
         </div>
-        <div className="max-w-xs">
+        <div className="w-full max-w-xs">
           <label htmlFor={dueId} className="mb-1.5 block text-sm font-medium text-ink">
             Due date <span className="font-normal text-ink-muted">(optional)</span>
           </label>
@@ -121,17 +121,10 @@ export default function FollowUpForm({ applications, saving, error, onSave, onCa
           </p>
         )}
         <div className="flex items-center gap-2 pt-1">
-          <button type="submit" disabled={!canSave} className={primaryButton}>
-            {saving ? (
-              'Saving...'
-            ) : (
-              <>
-                <Check size={16} aria-hidden="true" />
-                Save
-              </>
-            )}
+          <button type="submit" disabled={!canSave} className={`${primaryButton} flex-1 justify-center sm:flex-none`}>
+            {saving ? 'Saving...' : 'Save'}
           </button>
-          <button type="button" onClick={onCancel} disabled={saving} className={secondaryButton}>
+          <button type="button" onClick={onCancel} disabled={saving} className={`${secondaryButton} flex-1 justify-center sm:flex-none`}>
             Cancel
           </button>
         </div>
