@@ -58,16 +58,16 @@ export function FilterChip({ label, ariaLabel, value, options, onChange }: Filte
       menuLabel={ariaLabel}
       triggerLabel={`${ariaLabel}: ${selected.label}`}
       align="left"
-      triggerClassName="flex h-10 items-center gap-1.5 rounded-lg bg-sunken px-3"
+      triggerClassName="control-outline flex h-10 items-center gap-1.5 rounded-lg px-3"
       triggerContent={(open) => (
         <>
-          <span className="whitespace-nowrap text-[13px] text-ink-muted">{label}</span>
-          <span className="flex items-center gap-1 whitespace-nowrap text-sm font-medium text-ink">
+          <span className="whitespace-nowrap text-[13px]">{label}</span>
+          <span className="flex items-center gap-1 whitespace-nowrap text-sm font-medium">
             {selected.label}
             <ChevronDown
               size={14}
               aria-hidden="true"
-              className={`text-ink-muted transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+              className={`transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
             />
           </span>
         </>
@@ -134,7 +134,7 @@ export default function JobsFilterBar({ filters, onChange, onClear }: JobsFilter
         className={`inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium ${
           filters.openedOnly
             ? 'bg-accent-soft text-accent-soft-ink'
-            : 'bg-sunken text-ink-muted hover:text-ink'
+            : 'control-outline'
         }`}
       >
         <Eye size={16} strokeWidth={1.75} aria-hidden="true" />

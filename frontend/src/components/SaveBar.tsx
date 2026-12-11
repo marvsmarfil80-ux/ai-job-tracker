@@ -24,7 +24,7 @@ export default function SaveBar({ dirty, saving, disabled, onSave, onDiscard }: 
           type="button"
           onClick={onDiscard}
           disabled={blocked}
-          className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-surface-solid px-4 text-sm font-medium text-ink shadow-control transition-colors duration-150 enabled:hover:bg-sunken enabled:motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+          className="control-outline inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
         >
           <Undo2 size={16} aria-hidden="true" />
           Discard

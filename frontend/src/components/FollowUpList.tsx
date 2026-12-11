@@ -22,13 +22,13 @@ const primaryButton =
   'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
 
 const secondaryButton =
-  'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-surface-solid px-3 text-sm font-medium text-ink shadow-control transition-colors duration-150 enabled:hover:bg-sunken enabled:motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
+  'control-outline inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
 
 const dangerButton =
-  'min-h-10 cursor-pointer rounded-lg bg-surface-solid px-3 text-sm font-medium text-err-ink shadow-control transition-colors duration-150 enabled:hover:bg-sunken enabled:motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
+  'control-outline min-h-10 cursor-pointer rounded-lg px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
 
 const iconButton =
-  'inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-ink-subtle transition-colors duration-150 hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50'
+  'control-icon inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
 
 const filterOptions: { value: FollowUpFilter; label: string }[] = [
   { value: 'pending', label: 'Pending' },
@@ -311,7 +311,7 @@ export default function FollowUpList({
                         onClick={() => startEdit(item.id)}
                         disabled={disabled}
                         aria-label={`Edit: ${item.title}`}
-                        className={`${iconButton} hover:text-ink`}
+                        className={iconButton}
                       >
                         <Pencil size={16} aria-hidden="true" />
                       </button>

@@ -88,19 +88,19 @@ function toOption(application: ApplicationOut): ChoiceOption {
 }
 
 const outlineButton =
-  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-surface-solid px-4 text-sm font-medium text-ink shadow-control transition-colors duration-150 enabled:hover:bg-sunken enabled:motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
+  'control-outline inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-4 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
 
 const primaryButton =
   'inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
 
 const narrowBackButton =
-  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-surface-solid px-3 text-sm font-medium text-ink shadow-control transition-colors duration-150 enabled:hover:bg-sunken'
+  'control-outline inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors duration-150'
 
 const narrowDeleteButton =
-  'inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-lg border border-control-crimson bg-control-bg px-3 text-sm font-medium text-control-crimson-text transition-colors duration-150 enabled:hover:bg-control-crimson-hover disabled:cursor-not-allowed disabled:opacity-50'
+  'control-outline inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
 
 const narrowRestoreButton =
-  'inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-lg border border-line bg-control-bg px-3 text-sm font-medium text-ink transition-colors duration-150 enabled:hover:bg-control-green-hover disabled:cursor-not-allowed disabled:opacity-50'
+  'control-outline inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
 
 const cardClass = 'rounded-card border border-line bg-surface shadow-card'
 

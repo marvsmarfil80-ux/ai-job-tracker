@@ -34,10 +34,10 @@ type EmailDetailPanelProps = {
 }
 
 const outlineButton =
-  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-surface-solid px-3 text-sm font-medium text-ink shadow-control enabled:hover:bg-sunken enabled:motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
+  'control-outline inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50'
 
 const menuTrigger =
-  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-sunken px-3 text-sm font-medium text-ink enabled:hover:bg-line disabled:cursor-not-allowed disabled:opacity-50'
+  'control-outline inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50'
 
 const sectionHeading = 'text-sm font-medium text-ink'
 

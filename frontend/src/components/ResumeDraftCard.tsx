@@ -107,7 +107,7 @@ export default function ResumeDraftCard({
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={busy}
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-control bg-surface px-4 text-sm font-medium text-ink transition-colors duration-150 enabled:hover:bg-line disabled:cursor-not-allowed disabled:text-ink-subtle"
+              className="control-outline inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:text-ink-subtle"
             >
               <Upload size={16} aria-hidden="true" />
               Choose PDF

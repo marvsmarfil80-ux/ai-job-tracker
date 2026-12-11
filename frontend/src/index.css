@@ -51,9 +51,10 @@
   --t-idle-ink: #475569;
   --t-control-bg: #FFFFFF;
   --t-control-green: #126B49;
-  --t-control-crimson: #A91D32;
+  --t-control-crimson: #C43D50;
+  --t-control-crimson-solid-hover: #A83042;
   --t-control-green-text: #126B49;
-  --t-control-crimson-text: #A91D32;
+  --t-control-crimson-text: #C43D50;
   --t-control-green-hover: color-mix(in srgb, var(--t-control-green) 12%, var(--t-control-bg));
   --t-control-crimson-hover: color-mix(in srgb, var(--t-control-crimson) 12%, var(--t-control-bg));
   --t-shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 8px 24px rgb(15 23 42 / 0.08);
@@ -92,6 +93,7 @@
   --t-control-bg: #171717;
   --t-control-green: #237A56;
   --t-control-crimson: #C43D50;
+  --t-control-crimson-solid-hover: #A83042;
   --t-control-green-text: #35996E;
   --t-control-crimson-text: #E26B7B;
   --t-control-green-hover: color-mix(in srgb, var(--t-control-green) 12%, var(--t-control-bg));
@@ -199,6 +201,37 @@
   .rounded-card.bg-surface:has([role="menu"]) {
     position: relative;
     z-index: 30;
+  }
+
+  .control-outline {
+    border: 1px solid var(--t-control-crimson);
+    background-color: var(--t-control-crimson);
+    color: #ffffff;
+  }
+
+  .control-outline:not(:disabled):hover {
+    border-color: var(--t-control-crimson-solid-hover);
+    background-color: var(--t-control-crimson-solid-hover);
+  }
+
+  .control-outline:disabled {
+    border-color: var(--t-sunken);
+    background-color: var(--t-sunken);
+    color: var(--t-ink-subtle);
+    opacity: 1 !important;
+    cursor: not-allowed;
+  }
+
+  .control-outline:disabled svg {
+    color: var(--t-ink-subtle);
+  }
+
+  .control-icon {
+    color: var(--t-control-crimson-text);
+  }
+
+  .control-icon:not(:disabled):hover {
+    background-color: var(--t-control-crimson-hover);
   }
 }
 

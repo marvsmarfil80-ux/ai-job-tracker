@@ -70,7 +70,7 @@ function toSummary(detail: ApplicationDetail): ApplicationOut {
 const cardClass = 'rounded-card border border-line bg-surface shadow-card'
 
 const narrowBackButton =
-  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-surface-solid px-3 text-sm font-medium text-ink shadow-control enabled:hover:bg-sunken'
+  'control-outline inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium'
 
 export default function Applications() {
   const [filters, setFilters] = useState<ApplicationFilters>(initialFilters)
@@ -441,7 +441,7 @@ export default function Applications() {
             onClick={() => setShowFilters((value) => !value)}
             aria-expanded={showFilters}
             aria-controls="application-filters"
-            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-surface-solid px-3.5 text-sm font-medium text-ink shadow-control hover:bg-sunken motion-safe:hover:-translate-y-px"
+            className="control-outline inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-sm font-medium"
           >
             <ListFilter size={16} aria-hidden="true" />
             Filter applications

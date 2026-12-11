@@ -13,7 +13,7 @@ type HuntHistoryProps = {
 }
 
 const pagerButton =
-  'inline-flex items-center gap-1 rounded-lg bg-surface-solid h-10 px-3 text-sm font-medium text-ink shadow-control enabled:hover:bg-sunken enabled:motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
+  'control-outline inline-flex items-center gap-1 rounded-lg h-10 px-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50'
 
 export default function HuntHistory({
   huntList,

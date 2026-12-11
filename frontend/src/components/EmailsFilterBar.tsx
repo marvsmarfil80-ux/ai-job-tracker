@@ -24,14 +24,14 @@ type FilterMenuProps = {
 const triggerClass =
   'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
 
-const triggerIdle = 'border border-line bg-control-bg text-ink enabled:hover:bg-control-green-hover'
+const triggerIdle = 'control-outline'
 
 const triggerActive = 'bg-control-green text-white'
 
 const filterTriggerClass =
   'inline-flex h-10 w-full items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
 
-const filterIdle = 'border border-line bg-control-bg text-ink enabled:hover:bg-control-green-hover'
+const filterIdle = 'control-outline'
 
 const filterActive = 'bg-control-green text-white'
 
@@ -47,7 +47,7 @@ function FilterMenu({ name, allLabel, value, options, disabled, onSelect }: Filt
       triggerClassName={`${filterTriggerClass} ${value !== '' ? filterActive : filterIdle}`}
       triggerContent={() => (
         <>
-          <span className="opacity-75">{name}:</span>
+          <span>{name}:</span>
           {current}
           <ChevronDown size={14} aria-hidden="true" className="ml-auto" />
         </>

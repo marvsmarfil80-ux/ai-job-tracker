@@ -31,7 +31,7 @@ const iconToneClasses: Record<NotificationTone, string> = {
 }
 
 const secondaryButton =
-  'min-h-10 cursor-pointer rounded-lg bg-surface-solid px-3 text-sm font-medium text-ink shadow-control transition-colors duration-150 enabled:hover:bg-sunken enabled:motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
+  'control-outline min-h-10 cursor-pointer rounded-lg px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
 
 const readButton =
   'inline-flex min-h-10 w-full cursor-pointer items-center justify-center rounded-lg bg-surface-solid px-3 text-sm font-medium shadow-control transition-colors duration-150 motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
