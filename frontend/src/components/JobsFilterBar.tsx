@@ -157,7 +157,7 @@ export default function JobsFilterBar({ filters, onChange, onClear }: JobsFilter
     return (
       <div
         ref={rootRef}
-        className="relative rounded-card border border-line bg-surface p-3 shadow-card"
+        className={`relative rounded-card border border-line bg-surface p-3 shadow-card ${open ? 'z-30' : ''}`}
       >
         <div className="flex items-center gap-2">
           <div className="relative min-w-0 flex-1">
