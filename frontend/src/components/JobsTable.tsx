@@ -48,7 +48,7 @@ function SkeletonRows({ card }: { card: boolean }) {
     return (
       <div aria-hidden="true" className="divide-y divide-line">
         {skeletonRows.map((row) => (
-          <div key={row} className="space-y-2 px-4 py-4">
+          <div key={row} className="space-y-2 px-3 py-4">
             <SkeletonBlock className="h-4 w-3/4" />
             <SkeletonBlock className="h-3 w-1/2" />
             <SkeletonBlock className="h-5 w-32" />
@@ -141,7 +141,7 @@ export default function JobsTable({
   }
 
   return (
-    <section className="rounded-card border border-line bg-surface p-6 shadow-card">
+    <section className="rounded-card border border-line bg-surface p-3 shadow-card md:p-6">
       <p role="status" className="sr-only">
         {status === 'ready' ? '' : 'Loading jobs.'}
       </p>

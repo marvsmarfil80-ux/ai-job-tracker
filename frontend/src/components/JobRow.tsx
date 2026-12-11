@@ -185,71 +185,67 @@ export default function JobRow({
   if (card) {
     return (
       <div>
-        <div className="flex items-start justify-between gap-3 px-4 py-4">
-          <div className="min-w-0 flex-1">
-            <p className="text-[15px] font-medium text-ink wrap-break-word">{job.title}</p>
-            <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[13px] text-ink-muted">
-              <span className="min-w-0 wrap-break-word">{job.company ?? 'Company not listed'}</span>
-              <span className="shrink-0 text-ink-subtle" aria-hidden="true">
-                ·
-              </span>
-              <a
-                href={job.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={onOpen}
-                aria-label={`Open listing for ${job.title} in a new tab`}
-                className="inline-flex min-h-10 shrink-0 items-center gap-1 whitespace-nowrap font-medium text-accent-ink hover:underline"
-              >
-                via {sourceLabel(job.source)}
-              </a>
-              {job.location && (
-                <>
-                  <span className="shrink-0 text-ink-subtle" aria-hidden="true">
-                    ·
-                  </span>
-                  <span className="min-w-0 wrap-break-word">{job.location}</span>
-                </>
-              )}
-            </p>
+        <div className="flex flex-col gap-3 px-3 py-4">
+          <p className="text-[15px] font-medium text-ink wrap-break-word">{job.title}</p>
 
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-              {job.pipeline_status === 'new' ? (
-                <p className="text-sm text-ink-subtle">Not scored yet</p>
-              ) : job.pipeline_status === 'filtered_out' || job.pipeline_status === 'error' ? (
-                <p className="text-[13px] text-ink-muted">{job.filter_reason ?? '—'}</p>
-              ) : (
-                <>
-                  {job.score !== null && (
-                    <p className="font-display text-xl leading-none tabular-nums text-accent-ink">
-                      {job.score}
-                    </p>
-                  )}
-                  {job.verdict && (
-                    <StatusBadge tone={verdictTone(job.verdict)}>{statusText(job.verdict)}</StatusBadge>
-                  )}
-                </>
-              )}
-              <span className="text-sm text-ink-muted">
-                {job.work_mode ? workModeLabel(job.work_mode) : '—'}
-              </span>
-              <StatusBadge tone={pipelineTone}>{pipelineLabel(job.pipeline_status)}</StatusBadge>
-              {hasApplication ? (
-                <StatusBadge tone="ok">Applied</StatusBadge>
-              ) : job.opened_at ? (
-                <p className="text-[13px] tabular-nums text-ink-muted">
-                  Opened {formatDate(job.opened_at)}
-                </p>
-              ) : null}
-            </div>
+          <p className="flex flex-wrap items-center gap-1.5 text-[13px] text-ink-muted">
+            <span className="min-w-0 wrap-break-word">{job.company ?? 'Company not listed'}</span>
+            {job.location && (
+              <>
+                <span className="shrink-0 text-ink-subtle" aria-hidden="true">
+                  ·
+                </span>
+                <span className="min-w-0 wrap-break-word">{job.location}</span>
+              </>
+            )}
+          </p>
 
-            {job.reason &&
-              job.pipeline_status !== 'new' &&
-              job.pipeline_status !== 'filtered_out' &&
-              job.pipeline_status !== 'error' && (
-                <p className="mt-2 text-[13px] text-ink-muted wrap-break-word">{job.reason}</p>
-              )}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <a
+              href={job.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={onOpen}
+              aria-label={`Open listing for ${job.title} in a new tab`}
+              className="inline-flex min-h-10 shrink-0 items-center gap-1 whitespace-nowrap font-medium text-accent-ink hover:underline"
+            >
+              via {sourceLabel(job.source)}
+            </a>
+            {job.pipeline_status === 'new' ? (
+              <p className="text-sm text-ink-subtle">Not scored yet</p>
+            ) : job.pipeline_status === 'filtered_out' || job.pipeline_status === 'error' ? (
+              <p className="text-[13px] text-ink-muted">{job.filter_reason ?? '—'}</p>
+            ) : (
+              <>
+                {job.score !== null && (
+                  <p className="font-display text-xl leading-none tabular-nums text-accent-ink">
+                    {job.score}
+                  </p>
+                )}
+                {job.verdict && (
+                  <StatusBadge tone={verdictTone(job.verdict)}>{statusText(job.verdict)}</StatusBadge>
+                )}
+              </>
+            )}
+            <span className="text-sm text-ink-muted">
+              {job.work_mode ? workModeLabel(job.work_mode) : '—'}
+            </span>
+            <StatusBadge tone={pipelineTone}>{pipelineLabel(job.pipeline_status)}</StatusBadge>
+            {hasApplication ? (
+              <StatusBadge tone="ok">Applied</StatusBadge>
+            ) : job.opened_at ? (
+              <p className="text-[13px] tabular-nums text-ink-muted">
+                Opened {formatDate(job.opened_at)}
+              </p>
+            ) : null}
           </div>
+
+          {job.reason &&
+            job.pipeline_status !== 'new' &&
+            job.pipeline_status !== 'filtered_out' &&
+            job.pipeline_status !== 'error' && (
+              <p className="text-[13px] text-ink-muted wrap-break-word">{job.reason}</p>
+            )}
 
           <button
             type="button"
@@ -257,7 +253,7 @@ export default function JobRow({
             aria-label={`More actions for ${job.title}`}
             aria-expanded={expanded}
             aria-controls={detailsId}
-            className={detailsButton}
+            className={`${detailsButton} self-start`}
           >
             <MoreHorizontal size={18} aria-hidden="true" />
             Details
