@@ -40,6 +40,8 @@
   --muted: #475569;
   --border: #8392a5;
   --line: #cdd6e2;
+  --crimson-fill: #c43d50;
+  --crimson-fill-hover: #a83042;
   --shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 6px 18px rgb(15 23 42 / 0.08);
   --accent: #15803d;
   --accent-hover: #166534;
@@ -67,6 +69,8 @@
   --muted: #a3a3a3;
   --border: #737373;
   --line: rgb(255 255 255 / 0.12);
+  --crimson-fill: #c43d50;
+  --crimson-fill-hover: #a83042;
   --shadow: 0 6px 18px rgb(0 0 0 / 0.4);
   --accent-soft: rgb(74 222 128 / 0.14);
   --link: #86efac;
@@ -465,9 +469,21 @@ textarea {
 }
 
 .btn.secondary {
-  background: transparent;
-  border-color: var(--border);
-  color: var(--text);
+  background: var(--crimson-fill);
+  border-color: var(--crimson-fill);
+  color: #ffffff;
+}
+
+.btn.secondary:hover:not(:disabled) {
+  background: var(--crimson-fill-hover);
+  border-color: var(--crimson-fill-hover);
+}
+
+.btn.secondary:disabled {
+  background: var(--line);
+  border-color: var(--line);
+  color: var(--muted);
+  opacity: 1;
 }
 
 .btn:disabled {
