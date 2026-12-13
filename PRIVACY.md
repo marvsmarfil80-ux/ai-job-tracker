@@ -8,11 +8,11 @@ AI Job Tracker is a personal, self-hosted tool. It is built and used by one pers
 
 The app connects to one Gmail account through the read-only scope `https://www.googleapis.com/auth/gmail.readonly`. It can only read email. It cannot send, modify, label or delete anything.
 
-It reads only messages from sender addresses that the owner has explicitly added to an allowlist. All other email is ignored.
+It reads only messages from enabled allowed sender addresses. An optional broad filter, off by default, can also read messages whose subject matches a company name of an active application or a keyword phrase. All other email is ignored.
 
 ## What the app stores
 
-For each allowlisted message, the app stores in the owner's own PostgreSQL database:
+For each matched message, the app stores in the owner's own PostgreSQL database:
 
 - the sender, the subject and a short snippet (at most 200 characters);
 - for job alert emails only, the HTML body, which is deleted right after the job links are extracted.

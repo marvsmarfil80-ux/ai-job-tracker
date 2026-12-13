@@ -7,7 +7,7 @@ A personal web app that automatically searches for remote jobs (as far as each s
 ## Hard rules
 
 - **No auto-submit.** The app never submits a job application. Opening a listing does not mean "applied". The app asks "Did you apply?" and only you confirm.
-- **Gmail is read-only.** The Gmail credential has the `gmail.readonly` scope only. Only allowlisted senders (exact email addresses) are read. Original emails are never changed.
+- **Gmail is read-only.** The Gmail credential has the `gmail.readonly` scope only. Emails are read only from enabled allowed senders (exact email addresses). An optional broad filter, off by default, can also match the subject against active application company names or keyword phrases (see Email filter rule). Original emails are never changed.
 - **The AI sees very little.** For emails, only the subject, the sender and a snippet of at most 200 characters can go to the AI. The email body never does.
 - **The AI never takes actions and never invents facts.** It only uses your stored profile. The code decides everything.
 - **In-app notifications only.** Follow-ups are a simple to-do list.
@@ -677,4 +677,4 @@ Read each site's full terms before any public demo. This project is not a public
 
 ## Privacy
 
-See `PRIVACY.md`. In short: Gmail is read-only, only allowlisted senders are read, and only the sender, subject and a snippet of at most 200 characters ever go to Groq.
+See `PRIVACY.md`. In short: Gmail is read-only, emails are read only from allowed senders (plus the optional broad filter, off by default), and only the sender, subject and a snippet of at most 200 characters ever go to Groq.
