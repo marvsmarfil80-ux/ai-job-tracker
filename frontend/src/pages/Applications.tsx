@@ -441,12 +441,12 @@ export default function Applications() {
             onClick={() => setShowFilters((value) => !value)}
             aria-expanded={showFilters}
             aria-controls="application-filters"
-            className="control-outline inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-sm font-medium"
+            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-accent-600 px-3.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700"
           >
             <ListFilter size={16} aria-hidden="true" />
             Filter applications
             {activeFilterCount > 0 && (
-              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-600 px-1.5 text-[13px] font-semibold text-white">
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-[13px] font-semibold text-accent-700">
                 {activeFilterCount}
               </span>
             )}

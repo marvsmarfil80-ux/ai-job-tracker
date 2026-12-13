@@ -38,7 +38,7 @@ const primaryButton =
   'inline-flex h-10 items-center gap-1.5 rounded-lg bg-accent-600 px-3 text-sm font-medium text-white enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
 
 const detailsButton =
-  'control-outline inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium'
+  'inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent-600 px-3 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700'
 
 export default function JobRow({
   job,

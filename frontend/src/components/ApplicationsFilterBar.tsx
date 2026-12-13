@@ -42,6 +42,7 @@ export default function ApplicationsFilterBar({ filters, onChange, onClear }: Ap
         ariaLabel="Application status"
         value={filters.status}
         options={options}
+        green
         onChange={(value) => onChange({ ...filters, status: value })}
       />
 

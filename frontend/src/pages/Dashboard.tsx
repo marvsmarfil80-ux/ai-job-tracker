@@ -187,6 +187,8 @@ export default function Dashboard() {
             <EmptyState
               title="No recommended jobs yet"
               hint="Score new jobs from Job Hunter to see recommendations here."
+              bareIcon
+              iconClassName="text-control-crimson-text"
             />
           </div>
         ) : (

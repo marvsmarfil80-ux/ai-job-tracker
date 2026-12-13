@@ -48,6 +48,9 @@ const outlineButton =
 const primaryButton =
   'inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent-600 px-3 text-sm font-medium text-white enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
 
+const greenButton =
+  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent-600 px-3 text-sm font-medium text-white enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
+
 const dangerButton =
   'control-outline inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50'
 
@@ -128,7 +131,7 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }:
               type="button"
               onClick={() => setEditingNotes(true)}
               disabled={disabled || statusChanged}
-              className={outlineButton}
+              className={greenButton}
             >
               <Pencil size={14} aria-hidden="true" />
               Edit notes

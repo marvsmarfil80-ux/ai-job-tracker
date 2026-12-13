@@ -19,21 +19,16 @@ export default function Sidebar({ onNavigate, unread = 0, solid = false }: Sideb
         to={to}
         onClick={onNavigate}
         className={({ isActive }) =>
-          `relative flex min-h-10 items-center gap-2.5 rounded-lg px-3 text-[13px] font-medium transition-colors duration-150 lg:min-h-9 ${
+          `relative flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-[15px] font-medium transition-colors duration-150 ${
             isActive
-              ? 'bg-accent-soft text-accent-soft-ink before:absolute before:bottom-2 before:left-0 before:top-2 before:w-1 before:rounded-full before:bg-accent-600'
-              : 'text-ink-muted hover:bg-sunken hover:text-ink'
+              ? 'bg-sunken font-semibold text-ink before:absolute before:bottom-2 before:left-0 before:top-2 before:w-1 before:rounded-full before:bg-accent-600'
+              : 'text-ink-muted hover:bg-skeleton hover:text-ink'
           }`
         }
       >
-        {({ isActive }) => (
+        {() => (
           <>
-            <Icon
-              size={16}
-              strokeWidth={1.75}
-              aria-hidden="true"
-              className={`shrink-0 ${isActive ? 'text-accent-soft-ink' : ''}`}
-            />
+            <Icon size={20} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
             {label}
             {to === '/notifications' && unread > 0 && (
               <span className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-accent-600 px-1.5 text-[12px] text-white">
@@ -48,7 +43,7 @@ export default function Sidebar({ onNavigate, unread = 0, solid = false }: Sideb
   }
 
   return (
-    <aside className={`flex w-[220px] shrink-0 flex-col overflow-y-auto overscroll-contain border-r border-line ${solid ? 'bg-surface-solid' : 'bg-sidebar'} px-3 pb-4 pt-5`}>
+    <aside className={`flex w-[248px] shrink-0 flex-col overflow-y-auto overscroll-contain border-r border-line ${solid ? 'bg-surface-solid' : 'bg-sidebar'} px-3 pb-4 pt-5`}>
       <div className="flex items-center gap-2.5 px-2 pb-4">
         <img
           src={aiLogo}

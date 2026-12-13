@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { ChevronDown, Eye, FilterX, Search, SlidersHorizontal } from 'lucide-react'
+import { Check, ChevronDown, Eye, FilterX, Search, SlidersHorizontal } from 'lucide-react'
 import ChoiceMenu from './ChoiceMenu'
 import { useMediaQuery } from '../lib/useMediaQuery'
 
@@ -54,7 +54,10 @@ const sortOptions: Option[] = [
 const menuTriggerClass =
   'inline-flex h-10 w-full items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
 
-export function FilterChip({ label, ariaLabel, value, options, onChange }: FilterChipProps) {
+const greenTriggerClass =
+  'inline-flex h-10 items-center gap-1.5 rounded-lg bg-accent-600 px-3 text-white transition-colors duration-150 hover:bg-accent-700'
+
+export function FilterChip({ label, ariaLabel, value, options, onChange, green = false }: FilterChipProps & { green?: boolean }) {
   const selected = options.find((option) => option.value === value) ?? options[0]
 
   return (
@@ -64,7 +67,7 @@ export function FilterChip({ label, ariaLabel, value, options, onChange }: Filte
       menuLabel={ariaLabel}
       triggerLabel={`${ariaLabel}: ${selected.label}`}
       align="left"
-      triggerClassName="control-outline flex h-10 items-center gap-1.5 rounded-lg px-3"
+      triggerClassName={green ? greenTriggerClass : 'control-outline flex h-10 items-center gap-1.5 rounded-lg px-3'}
       triggerContent={(open) => (
         <>
           <span className="whitespace-nowrap text-[13px]">{label}</span>
@@ -88,9 +91,10 @@ type NarrowFilterMenuProps = {
   value: string
   options: Option[]
   onChange: (value: string) => void
+  green?: boolean
 }
 
-function NarrowFilterMenu({ name, value, options, onChange }: NarrowFilterMenuProps) {
+function NarrowFilterMenu({ name, value, options, onChange, green = false }: NarrowFilterMenuProps) {
   const current = options.find((option) => option.value === value)?.label ?? options[0].label
   return (
     <ChoiceMenu
@@ -98,7 +102,7 @@ function NarrowFilterMenu({ name, value, options, onChange }: NarrowFilterMenuPr
       value={value}
       menuLabel={`${name} filter`}
       triggerLabel={`${name}: ${current}`}
-      triggerClassName={`${menuTriggerClass} ${value !== '' ? 'bg-control-green text-white' : 'control-outline'}`}
+      triggerClassName={`${menuTriggerClass} ${green ? 'bg-accent-600 text-white hover:bg-accent-700' : value !== '' ? 'bg-control-green text-white' : 'control-outline'}`}
       triggerContent={() => (
         <>
           <span>{name}:</span>
@@ -201,6 +205,7 @@ export default function JobsFilterBar({ filters, onChange, onClear }: JobsFilter
                 name="Verdict"
                 value={filters.verdict}
                 options={verdictOptions}
+                green
                 onChange={(value) => onChange({ ...filters, verdict: value })}
               />
               <NarrowFilterMenu
@@ -219,14 +224,11 @@ export default function JobsFilterBar({ filters, onChange, onClear }: JobsFilter
                 type="button"
                 aria-pressed={filters.openedOnly}
                 onClick={() => onChange({ ...filters, openedOnly: !filters.openedOnly })}
-                className={`inline-flex h-10 w-full items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium ${
-                  filters.openedOnly
-                    ? 'bg-accent-soft text-accent-soft-ink'
-                    : 'control-outline'
-                }`}
+                className="inline-flex h-10 w-full items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent-600 px-3 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700"
               >
                 <Eye size={16} strokeWidth={1.75} aria-hidden="true" />
                 Opened, not applied
+                {filters.openedOnly && <Check size={16} strokeWidth={1.75} aria-hidden="true" className="ml-auto" />}
               </button>
             </div>
             {isDirty && (
@@ -268,6 +270,7 @@ export default function JobsFilterBar({ filters, onChange, onClear }: JobsFilter
         ariaLabel="Verdict"
         value={filters.verdict}
         options={verdictOptions}
+        green
         onChange={(value) => onChange({ ...filters, verdict: value })}
       />
 
@@ -291,14 +294,11 @@ export default function JobsFilterBar({ filters, onChange, onClear }: JobsFilter
         type="button"
         aria-pressed={filters.openedOnly}
         onClick={() => onChange({ ...filters, openedOnly: !filters.openedOnly })}
-        className={`inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium ${
-          filters.openedOnly
-            ? 'bg-accent-soft text-accent-soft-ink'
-            : 'control-outline'
-        }`}
+        className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent-600 px-3 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700"
       >
         <Eye size={16} strokeWidth={1.75} aria-hidden="true" />
         Opened, not applied
+        {filters.openedOnly && <Check size={16} strokeWidth={1.75} aria-hidden="true" />}
       </button>
 
       {isDirty && (
