@@ -32,7 +32,7 @@ export default function StatusMenu({ value, disabled, onSelect }: StatusMenuProp
       disabled={disabled}
       menuLabel="Change status"
       align="right"
-      triggerClassName="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-accent-ink enabled:hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50"
+      triggerClassName="btn-secondary h-10 gap-1 px-3"
       triggerContent={(open) => (
         <>
           Change status

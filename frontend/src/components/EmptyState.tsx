@@ -11,11 +11,11 @@ type EmptyStateProps = {
 
 export default function EmptyState({ title, hint, action, bareIcon = false, iconClassName = '' }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center px-4 py-10 text-center">
+    <div className="flex flex-col items-center px-4 py-12 text-center">
       {bareIcon ? (
         <Inbox size={20} aria-hidden="true" className={iconClassName} />
       ) : (
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent-soft-ink">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-sunken text-ink-muted">
           <Inbox size={20} aria-hidden="true" className={iconClassName} />
         </span>
       )}

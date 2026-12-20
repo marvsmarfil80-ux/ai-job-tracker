@@ -54,7 +54,7 @@ export default function ActionNotices({
         <div
           key={item.key}
           role={item.tone === 'err' ? 'alert' : 'status'}
-          className={`flex items-start gap-3 rounded-card px-4 py-3 text-sm ${toneClasses[item.tone]}`}
+          className={`flex items-start gap-3 rounded-2xl px-4 py-3 text-sm ${toneClasses[item.tone]}`}
         >
           {item.tone === 'err' ? (
             <CircleAlert size={18} className="mt-0.5 shrink-0" aria-hidden="true" />

@@ -24,7 +24,7 @@ export default function SaveBar({ dirty, saving, disabled, onSave, onDiscard }: 
           type="button"
           onClick={onDiscard}
           disabled={blocked}
-          className="control-outline inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+          className="btn-secondary flex-1 sm:flex-none"
         >
           <Undo2 size={16} aria-hidden="true" />
           Discard
@@ -33,7 +33,7 @@ export default function SaveBar({ dirty, saving, disabled, onSave, onDiscard }: 
           type="button"
           onClick={onSave}
           disabled={blocked}
-          className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+          className="btn-primary flex-1 sm:flex-none"
         >
           <Save size={16} aria-hidden="true" />
           {saving ? 'Saving...' : 'Save changes'}

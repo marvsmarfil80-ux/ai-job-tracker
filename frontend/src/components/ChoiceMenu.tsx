@@ -114,7 +114,7 @@ export default function ChoiceMenu({
           role="menu"
           aria-label={menuLabel}
           onKeyDown={handleMenuKeyDown}
-          className={`absolute top-full z-20 mt-1.5 min-w-[13rem] rounded-lg border border-line bg-surface-solid p-1.5 shadow-card ${
+          className={`absolute top-full z-20 mt-1.5 min-w-[13rem] rounded-2xl border border-line bg-surface-solid p-1.5 shadow-card ${
             align === 'right' ? 'right-0' : 'left-0'
           } ${menuClassName}`}
         >
@@ -130,7 +130,7 @@ export default function ChoiceMenu({
                 role="menuitemradio"
                 aria-checked={current}
                 onClick={() => choose(option.value)}
-                className="flex w-full items-center gap-2.5 whitespace-nowrap rounded-lg px-2.5 py-2.5 text-left text-sm text-ink hover:bg-sunken focus-visible:bg-sunken"
+                className="flex w-full items-center gap-2.5 whitespace-nowrap rounded-xl px-2.5 py-2.5 text-left text-sm text-ink hover:bg-btn-fill-hover focus-visible:bg-btn-fill-hover"
               >
                 {option.dotClass && (
                   <span
