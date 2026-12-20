@@ -29,7 +29,7 @@ export default function MarkAppliedForm({
         onChange={(event) => setNotes(event.target.value)}
         maxLength={2000}
         rows={3}
-        className="mt-1 w-full rounded-lg border border-control bg-surface px-3 py-2 text-sm text-ink"
+        className="mt-1 w-full rounded-xl border border-control bg-surface px-3 py-2 text-sm text-ink"
       />
       <p className="mt-1 text-right text-[13px] text-ink-subtle">{notes.length} / 2000</p>
       <p className="mt-1 text-sm text-ink-muted">
@@ -50,7 +50,7 @@ export default function MarkAppliedForm({
           onClick={onCancel}
           disabled={disabled}
           aria-label={`Cancel marking ${jobTitle} as applied`}
-          className="control-outline inline-flex h-10 items-center rounded-lg px-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn-secondary inline-flex items-center disabled:cursor-not-allowed"
         >
           Cancel
         </button>

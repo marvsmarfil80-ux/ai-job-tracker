@@ -22,18 +22,18 @@ type FilterMenuProps = {
 }
 
 const triggerClass =
-  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex items-center gap-1.5 whitespace-nowrap disabled:cursor-not-allowed'
 
-const triggerIdle = 'control-outline'
+const triggerIdle = 'btn-secondary'
 
-const triggerActive = 'bg-control-green text-white'
+const triggerActive = 'btn-active'
 
 const filterTriggerClass =
-  'inline-flex h-10 w-full items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex w-full items-center gap-1.5 whitespace-nowrap disabled:cursor-not-allowed'
 
-const filterIdle = 'control-outline'
+const filterIdle = 'btn-secondary'
 
-const filterActive = 'bg-control-green text-white'
+const filterActive = 'btn-active'
 
 function FilterMenu({ name, allLabel, value, options, disabled, onSelect }: FilterMenuProps) {
   const current = options.find((option) => option.value === value)?.label ?? allLabel
@@ -111,7 +111,7 @@ export default function EmailsFilterBar({ filters, disabled, onChange, onClear }
           role="dialog"
           aria-label="Email filters"
           onKeyDown={handleKeyDown}
-          className="absolute right-0 top-full z-30 mt-1.5 w-72 max-w-[calc(100vw-2rem)] rounded-card border border-line bg-surface-solid p-3 shadow-card"
+          className="absolute right-0 top-full z-30 mt-1.5 w-72 max-w-[calc(100vw-2rem)] rounded-card bg-surface-solid p-3 shadow-card"
         >
           <div className="space-y-2">
             <FilterMenu

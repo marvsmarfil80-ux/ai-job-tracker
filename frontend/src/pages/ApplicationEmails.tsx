@@ -88,21 +88,21 @@ function toOption(application: ApplicationOut): ChoiceOption {
 }
 
 const outlineButton =
-  'control-outline inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-4 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-secondary inline-flex items-center gap-1.5 whitespace-nowrap disabled:cursor-not-allowed'
 
 const primaryButton =
-  'inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-primary inline-flex items-center gap-2 whitespace-nowrap disabled:cursor-not-allowed'
 
 const narrowBackButton =
-  'control-outline inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors duration-150'
+  'btn-secondary inline-flex items-center gap-1.5 whitespace-nowrap'
 
 const narrowDeleteButton =
-  'control-outline inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-danger inline-flex items-center gap-1 whitespace-nowrap disabled:cursor-not-allowed'
 
 const narrowRestoreButton =
-  'control-outline inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-secondary inline-flex items-center gap-1 whitespace-nowrap disabled:cursor-not-allowed'
 
-const cardClass = 'rounded-card border border-line bg-surface shadow-card'
+const cardClass = 'rounded-card bg-surface shadow-card'
 
 const noticeClasses: Record<Notice['tone'], string> = {
   ok: 'bg-ok-soft text-ok-ink',
@@ -753,7 +753,7 @@ export default function ApplicationEmails() {
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
           {counts === null
             ? [0, 1, 2].map((index) => (
-                <div key={index} className="rounded-card border border-line bg-surface px-4 py-3 shadow-card">
+                <div key={index} className="rounded-card bg-surface px-4 py-3 shadow-card">
                   <SkeletonBlock className="h-4 w-24" />
                   <SkeletonBlock className="mt-1.5 h-6 w-10" />
                 </div>
@@ -763,7 +763,7 @@ export default function ApplicationEmails() {
                 { label: 'Errors', value: counts.errors, icon: CircleAlert, tone: 'bg-err-soft text-err-ink' },
                 { label: 'Unlinked application emails', value: counts.unlinked, icon: Unlink, tone: 'bg-accent-soft text-accent-soft-ink' },
               ].map(({ label, value, icon: Icon, tone }) => (
-                <div key={label} className="min-w-0 rounded-card border border-line bg-surface px-4 py-3 shadow-card">
+                <div key={label} className="min-w-0 rounded-card bg-surface px-4 py-3 shadow-card">
                   <dt className="flex items-center gap-2 text-[13px] text-ink-muted">
                     <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${tone}`}>
                       <Icon size={16} aria-hidden="true" />
@@ -786,7 +786,7 @@ export default function ApplicationEmails() {
         <div className="mt-6 grid items-start gap-6 min-[1050px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <section
             aria-label="Email list"
-            className="min-w-0 rounded-card border border-line bg-surface shadow-card"
+            className="min-w-0 rounded-card bg-surface shadow-card"
           >
             {renderList()}
           </section>
@@ -828,7 +828,7 @@ export default function ApplicationEmails() {
           ) : (
             <section
               aria-label="Email list"
-              className="min-w-0 rounded-card border border-line bg-surface shadow-card"
+              className="min-w-0 rounded-card bg-surface shadow-card"
             >
               {renderList()}
             </section>

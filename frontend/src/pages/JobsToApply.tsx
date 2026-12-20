@@ -310,7 +310,7 @@ export default function JobsToApply() {
           </p>
         )}
         {errorMessage !== null ? (
-          <div className="rounded-card border border-line bg-surface shadow-card">
+          <div className="rounded-card bg-surface shadow-card">
             <ErrorState message={errorMessage} onRetry={handleRetry} />
           </div>
         ) : (

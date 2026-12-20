@@ -30,7 +30,7 @@ export default function ScoreResultPanel({ result }: ScoreResultPanelProps) {
   ]
 
   return (
-    <section className="mb-6 rounded-card border border-line bg-surface p-5 shadow-card">
+    <section className="mb-6 rounded-card bg-surface p-5 shadow-card">
       <h2 className="text-base text-ink">Score result</h2>
       <dl className="mt-4 grid grid-cols-2 gap-3 min-[1050px]:grid-cols-4">
         {stats.map((stat) => (

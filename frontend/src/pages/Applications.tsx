@@ -67,10 +67,10 @@ function toSummary(detail: ApplicationDetail): ApplicationOut {
   }
 }
 
-const cardClass = 'rounded-card border border-line bg-surface shadow-card'
+const cardClass = 'rounded-card bg-surface shadow-card'
 
 const narrowBackButton =
-  'control-outline inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium'
+  'btn-secondary inline-flex items-center gap-1.5 whitespace-nowrap'
 
 export default function Applications() {
   const [filters, setFilters] = useState<ApplicationFilters>(initialFilters)

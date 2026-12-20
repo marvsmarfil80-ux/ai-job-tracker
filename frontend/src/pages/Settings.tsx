@@ -91,7 +91,7 @@ function SettingsSkeleton() {
             <SkeletonBlock className="h-5 w-32" />
             <SkeletonBlock className="h-3 w-56 max-w-full" />
           </div>
-          <div className="rounded-card border border-line bg-surface px-5 shadow-card">
+          <div className="rounded-card bg-surface px-5 shadow-card">
             {[0, 1, 2].map((row) => (
               <div key={row} className="flex items-center justify-between gap-4 py-4">
                 <SkeletonBlock className="h-4 w-40" />
@@ -260,7 +260,7 @@ export default function Settings() {
   function renderBody() {
     if (!ready && listError !== null) {
       return (
-        <section className="rounded-card border border-line bg-surface shadow-card">
+        <section className="rounded-card bg-surface shadow-card">
           <ErrorState message={listError} onRetry={retryLoad} />
         </section>
       )

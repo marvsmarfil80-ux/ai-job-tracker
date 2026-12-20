@@ -16,19 +16,19 @@ import {
 } from '../lib/followUps'
 
 const inputClass =
-  'min-h-10 w-full rounded-lg border border-control bg-surface px-3 text-sm text-ink disabled:cursor-not-allowed disabled:opacity-50'
+  'min-h-10 w-full rounded-xl border border-control bg-surface px-3 text-sm text-ink disabled:cursor-not-allowed disabled:opacity-50'
 
 const primaryButton =
-  'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-primary inline-flex items-center gap-2 disabled:cursor-not-allowed'
 
 const secondaryButton =
-  'control-outline inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-secondary inline-flex items-center gap-2 disabled:cursor-not-allowed'
 
 const dangerButton =
-  'control-outline min-h-10 cursor-pointer rounded-lg px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-danger disabled:cursor-not-allowed'
 
 const iconButton =
-  'control-icon inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-10 w-10 items-center justify-center rounded-full bg-btn-fill text-ink transition-[background-color,transform] duration-150 enabled:hover:bg-btn-fill-hover motion-safe:enabled:hover:scale-110 motion-safe:enabled:active:scale-95 disabled:cursor-not-allowed disabled:opacity-50'
 
 const filterOptions: { value: FollowUpFilter; label: string }[] = [
   { value: 'pending', label: 'Pending' },
@@ -139,7 +139,7 @@ function EditRow({ item, saving, onSave, onCancel }: EditRowProps) {
 
 export function FollowUpListSkeleton() {
   return (
-    <section aria-hidden="true" className="overflow-hidden rounded-card border border-line bg-surface">
+    <section aria-hidden="true" className="overflow-hidden rounded-card bg-surface">
       <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-4 sm:px-6">
         <SkeletonBlock className="h-4 w-36" />
         <SkeletonBlock className="h-9 w-44" />
@@ -220,7 +220,7 @@ export default function FollowUpList({
     setConfirmId(id)
   }
 
-  const sectionClass = `overflow-hidden rounded-card border border-line bg-surface transition-opacity duration-150 ${
+  const sectionClass = `overflow-hidden rounded-card bg-surface transition-opacity duration-150 ${
     refreshing ? 'opacity-60' : ''
   }`
 

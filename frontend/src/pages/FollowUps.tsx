@@ -28,13 +28,13 @@ const GONE_TEXT = 'This follow-up no longer exists. The list was refreshed.'
 
 const APPLICATION_GONE_TEXT = 'This application no longer exists. Choose another one.'
 
-const cardClass = 'rounded-card border border-line bg-surface'
+const cardClass = 'rounded-card bg-surface'
 
 const primaryButton =
   'inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto'
 
 const secondaryButton =
-  'control-outline min-h-10 cursor-pointer rounded-lg px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-secondary disabled:cursor-not-allowed'
 
 type Loaded = {
   requestKey: string
@@ -339,7 +339,7 @@ export default function FollowUps() {
           { label: 'Completed', value: counts?.completed ?? null, hint: 'Marked done', icon: CircleCheck, tone: 'bg-ok-soft text-ok-ink' },
         ].map((item) => {
           return (
-            <div key={item.label} className="min-w-0 rounded-card border border-line bg-surface px-4 py-3 shadow-card">
+            <div key={item.label} className="min-w-0 rounded-card bg-surface px-4 py-3 shadow-card">
               <dt className="flex items-center gap-2 text-[13px] text-ink-muted">
                 <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${item.tone}`}>
                   <item.icon size={16} aria-hidden="true" />

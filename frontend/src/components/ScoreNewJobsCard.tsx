@@ -32,13 +32,13 @@ export default function ScoreNewJobsCard({ running, onScore }: ScoreNewJobsCardP
   }
 
   return (
-    <div className="inline-flex h-10 items-stretch">
+    <div className="inline-flex h-10 items-center gap-2">
       <button
         type="button"
         onClick={handleScore}
         disabled={running}
         title="Uses AI (Groq). Counts toward the daily limit."
-        className="control-outline inline-flex items-center gap-1.5 rounded-l-lg px-4 text-sm font-medium focus-visible:relative focus-visible:z-10"
+        className="btn-primary inline-flex items-center gap-1.5"
       >
         <Gauge size={16} aria-hidden="true" />
         {running ? 'Scoring...' : 'Score New Jobs'}
@@ -53,7 +53,7 @@ export default function ScoreNewJobsCard({ running, onScore }: ScoreNewJobsCardP
         onBlur={handleCountBlur}
         aria-label="Jobs to score"
         title="Jobs to score (1-20)"
-        className="-ml-px w-14 rounded-r-lg border border-control bg-sunken px-2 text-center text-sm tabular-nums text-ink focus-visible:relative focus-visible:z-10 focus-visible:border-focus"
+        className="h-10 w-14 rounded-full border border-control bg-sunken px-2 text-center text-sm tabular-nums text-ink focus-visible:border-focus"
       />
     </div>
   )

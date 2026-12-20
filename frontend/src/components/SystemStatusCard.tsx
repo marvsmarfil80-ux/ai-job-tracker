@@ -105,7 +105,7 @@ export default function SystemStatusCard({ status, error, refreshing, onRefresh 
       type="button"
       onClick={onRefresh}
       disabled={refreshing}
-      className="control-outline mt-3 inline-flex h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50"
+      className="btn-secondary mt-3 inline-flex items-center gap-2 disabled:cursor-not-allowed"
     >
       <RefreshCw size={14} aria-hidden="true" className={refreshing ? 'animate-spin' : ''} />
       {refreshing ? 'Checking...' : 'Refresh'}

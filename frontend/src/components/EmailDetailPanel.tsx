@@ -34,10 +34,10 @@ type EmailDetailPanelProps = {
 }
 
 const outlineButton =
-  'control-outline inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-secondary inline-flex items-center gap-1.5 whitespace-nowrap disabled:cursor-not-allowed'
 
 const menuTrigger =
-  'control-outline inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-secondary inline-flex items-center gap-1.5 whitespace-nowrap disabled:cursor-not-allowed'
 
 const sectionHeading = 'text-sm font-medium text-ink'
 
@@ -61,7 +61,7 @@ const valueClass = 'mt-0.5 text-sm font-medium text-ink'
 
 export function EmailDetailSkeleton() {
   return (
-    <section aria-hidden="true" className="rounded-card border border-line bg-surface p-6 shadow-card">
+    <section aria-hidden="true" className="rounded-card bg-surface p-6 shadow-card">
       <SkeletonBlock className="h-6 w-3/4" />
       <SkeletonBlock className="mt-3 h-4 w-1/2" />
       <SkeletonBlock className="mt-2 h-3 w-40" />
@@ -84,7 +84,7 @@ export default function EmailDetailPanel({
 }: EmailDetailPanelProps) {
   if (email === null) {
     return (
-      <section className="rounded-card border border-line bg-surface shadow-card">
+      <section className="rounded-card bg-surface shadow-card">
         <EmptyState title="No email selected." hint="Select an email to see its details." />
       </section>
     )
@@ -101,7 +101,7 @@ export default function EmailDetailPanel({
       ref={panelRef}
       tabIndex={-1}
       aria-label="Email detail"
-      className="rounded-card border border-line bg-surface p-6 shadow-card"
+      className="rounded-card bg-surface p-6 shadow-card"
     >
       <h2 className="text-lg leading-snug text-ink wrap-break-word">{email.subject ?? 'No subject'}</h2>
       <p className="mt-2 text-sm font-medium text-ink wrap-break-word">{sender.name}</p>

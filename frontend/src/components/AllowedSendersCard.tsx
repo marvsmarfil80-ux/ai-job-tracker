@@ -18,10 +18,10 @@ type AllowedSendersCardProps = {
 }
 
 const outlineButton =
-  'control-outline inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-secondary inline-flex items-center gap-1.5 whitespace-nowrap disabled:cursor-not-allowed'
 
 const primaryButton =
-  'inline-flex h-10 items-center whitespace-nowrap rounded-lg bg-accent-600 px-4 text-sm font-medium text-white enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-primary inline-flex items-center whitespace-nowrap disabled:cursor-not-allowed'
 
 export default function AllowedSendersCard({
   senders,
@@ -88,13 +88,13 @@ export default function AllowedSendersCard({
             autoComplete="off"
             placeholder="name@company.com"
             disabled={adding}
-            className="mt-2 h-10 w-full rounded-lg border border-control bg-sunken px-3 text-sm text-ink placeholder:text-ink-subtle focus:border-focus disabled:opacity-50"
+            className="mt-2 h-10 w-full rounded-xl border border-control bg-sunken px-3 text-sm text-ink placeholder:text-ink-subtle focus:border-focus disabled:opacity-50"
           />
           <p className="mt-4 text-sm font-medium text-ink">Kind</p>
           <div
             role="group"
             aria-label="Sender kind"
-            className="mt-2 inline-flex rounded-lg border border-control bg-sunken p-1"
+            className="mt-2 inline-flex rounded-full border border-control bg-sunken p-1"
           >
             {kindOptions.map((option) => (
               <button
@@ -103,8 +103,8 @@ export default function AllowedSendersCard({
                 aria-pressed={kind === option.value}
                 onClick={() => setKind(option.value)}
                 disabled={adding}
-                className={`h-9 rounded-md px-3 text-sm font-medium transition-colors duration-150 ${
-                  kind === option.value ? 'bg-accent-600 text-white' : 'text-ink-muted hover:text-ink'
+                className={`h-9 rounded-full px-3 text-sm font-medium transition-colors duration-150 ${
+                  kind === option.value ? 'bg-active text-active-ink font-semibold' : 'text-ink-muted hover:bg-btn-fill hover:text-ink'
                 }`}
               >
                 {option.label}

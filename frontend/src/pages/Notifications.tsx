@@ -20,7 +20,7 @@ const NETWORK_TEXT = 'Could not reach the server. Check that the backend is runn
 
 const GONE_TEXT = 'This notification no longer exists. The list was refreshed.'
 
-const cardClass = 'rounded-card border border-line bg-surface shadow-card'
+const cardClass = 'rounded-card bg-surface shadow-card'
 
 type Loaded = {
   requestKey: string

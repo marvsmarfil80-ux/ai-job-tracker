@@ -155,7 +155,7 @@ export default function JobHunter() {
     return (
       <div>
         <PageHeader {...headerProps} />
-        <div className="rounded-card border border-line bg-surface shadow-card">
+        <div className="rounded-card bg-surface shadow-card">
           <ErrorState message={loadError} onRetry={handleRetry} />
         </div>
       </div>
@@ -169,7 +169,7 @@ export default function JobHunter() {
 
         <div className="grid gap-6 min-[1050px]:grid-cols-[1.25fr_0.85fr]">
           {[0, 1].map((index) => (
-            <div key={index} className="rounded-card border border-line bg-surface p-5 shadow-card">
+            <div key={index} className="rounded-card bg-surface p-5 shadow-card">
               <SkeletonBlock className="h-4 w-24" />
               <SkeletonBlock className="mt-3 h-5 w-40" />
               <SkeletonBlock className="mt-4 h-16 w-full" />
@@ -178,7 +178,7 @@ export default function JobHunter() {
           ))}
         </div>
 
-        <div className="mt-6 rounded-card border border-line bg-surface p-5 shadow-card">
+        <div className="mt-6 rounded-card bg-surface p-5 shadow-card">
           <SkeletonBlock className="h-4 w-32" />
           <SkeletonBlock className="mt-4 h-14 w-full" />
           <SkeletonBlock className="mt-2 h-14 w-full" />

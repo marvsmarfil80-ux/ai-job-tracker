@@ -17,10 +17,10 @@ type EmailActionConfirmProps = {
 }
 
 const outlineButton =
-  'control-outline inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-secondary inline-flex items-center gap-1.5 whitespace-nowrap disabled:cursor-not-allowed'
 
 const primaryButton =
-  'inline-flex h-10 items-center whitespace-nowrap rounded-lg bg-accent-600 px-3 text-sm font-medium text-white enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-primary inline-flex items-center whitespace-nowrap disabled:cursor-not-allowed'
 
 export function EmailActionConfirm({ mode, busy, onConfirm, onCancel }: EmailActionConfirmProps) {
   const [limitText, setLimitText] = useState(String(PROCESS_LIMIT_DEFAULT))
@@ -54,7 +54,7 @@ export function EmailActionConfirm({ mode, busy, onConfirm, onCancel }: EmailAct
             value={limitText}
             onChange={(event) => setLimitText(event.target.value)}
             disabled={busy}
-            className="mt-1.5 block h-10 w-28 rounded-lg border border-control bg-surface px-3 text-sm text-ink focus:border-focus disabled:opacity-50"
+            className="mt-1.5 block h-10 w-28 rounded-xl border border-control bg-surface px-3 text-sm text-ink focus:border-focus disabled:opacity-50"
           />
           {!limitValid && (
             <p className="mt-1.5 text-sm">
@@ -100,14 +100,14 @@ export function ProcessResultCard({
   ]
 
   return (
-    <section aria-label="Process result" className="rounded-card border border-line bg-surface p-5 shadow-card">
+    <section aria-label="Process result" className="rounded-card bg-surface p-5 shadow-card">
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-base font-semibold text-ink">Last processing run</h2>
         <button
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss result"
-          className="control-icon inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors duration-150"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-btn-fill text-ink transition-[background-color,transform] duration-150 hover:bg-btn-fill-hover motion-safe:hover:scale-110 motion-safe:active:scale-95"
         >
           <X size={16} aria-hidden="true" />
         </button>
@@ -149,14 +149,14 @@ export function PreviewResultCard({
   ]
 
   return (
-    <section aria-label="Filter preview" className="rounded-card border border-line bg-surface p-5 shadow-card">
+    <section aria-label="Filter preview" className="rounded-card bg-surface p-5 shadow-card">
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-base font-semibold text-ink">Filter preview</h2>
         <button
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss filter preview"
-          className="control-icon inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors duration-150"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-btn-fill text-ink transition-[background-color,transform] duration-150 hover:bg-btn-fill-hover motion-safe:hover:scale-110 motion-safe:active:scale-95"
         >
           <X size={16} aria-hidden="true" />
         </button>

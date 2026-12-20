@@ -15,11 +15,11 @@ type EmailRowMenuProps = {
 }
 
 const itemBase =
-  'flex min-h-11 w-full items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-left text-sm transition-colors duration-150'
+  'flex min-h-11 w-full items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-left text-sm transition-colors duration-150'
 
-const itemClass = `${itemBase} text-ink hover:bg-control-green-hover focus-visible:bg-control-green-hover`
+const itemClass = `${itemBase} text-ink hover:bg-btn-fill focus-visible:bg-btn-fill`
 
-const deleteItemClass = `${itemBase} border border-control-crimson bg-control-bg text-control-crimson-text hover:bg-control-crimson-hover focus-visible:bg-control-crimson-hover`
+const deleteItemClass = `${itemBase} text-err-ink hover:bg-err-soft focus-visible:bg-err-soft`
 
 export default function EmailRowMenu({
   email,

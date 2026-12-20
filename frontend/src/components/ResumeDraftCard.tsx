@@ -86,7 +86,7 @@ export default function ResumeDraftCard({
       aside={draftBadge}
     >
       <div className="space-y-4 p-5">
-        <div className="rounded-lg border border-dashed border-control bg-sunken px-4 py-6 text-center">
+        <div className="rounded-2xl border border-dashed border-control bg-sunken px-4 py-6 text-center">
           <div className="flex flex-col items-center gap-1">
             <Upload size={20} className="text-accent-ink" aria-hidden="true" />
             <p className="text-sm font-medium text-accent-ink">Upload a resume PDF</p>
@@ -107,7 +107,7 @@ export default function ResumeDraftCard({
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={busy}
-              className="control-outline inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:text-ink-subtle"
+              className="btn-secondary inline-flex items-center justify-center gap-1.5 disabled:cursor-not-allowed"
             >
               <Upload size={16} aria-hidden="true" />
               Choose PDF

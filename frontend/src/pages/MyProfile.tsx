@@ -141,7 +141,7 @@ export default function MyProfile() {
     return (
       <div>
         <PageHeader {...headerProps} />
-        <div className="rounded-card border border-line bg-surface shadow-card">
+        <div className="rounded-card bg-surface shadow-card">
           <ErrorState message={loadError} onRetry={handleRetry} />
         </div>
       </div>
@@ -160,7 +160,7 @@ export default function MyProfile() {
                 <SkeletonBlock className="h-5 w-32" />
                 <SkeletonBlock className="h-3 w-56 max-w-full" />
               </div>
-              <div className="rounded-card border border-line bg-surface p-5 shadow-card">
+              <div className="rounded-card bg-surface p-5 shadow-card">
                 <SkeletonBlock className="h-40 w-full" />
               </div>
             </div>

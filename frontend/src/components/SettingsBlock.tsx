@@ -49,7 +49,7 @@ export default function SettingsBlock({ id, title, description, aside, children 
         <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">{description}</p>
         {aside}
       </div>
-      <div className="min-w-0 rounded-card border border-line bg-surface shadow-card">{children}</div>
+      <div className="min-w-0 rounded-card bg-surface shadow-card">{children}</div>
     </section>
   )
 }

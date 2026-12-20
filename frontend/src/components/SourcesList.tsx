@@ -11,7 +11,7 @@ type SourcesListProps = {
 
 export default function SourcesList({ sources }: SourcesListProps) {
   return (
-    <section className="rounded-card border border-line bg-surface p-6 shadow-card">
+    <section className="rounded-card bg-surface p-6 shadow-card">
       <p className="text-sm text-ink-muted">Connected sources</p>
       <h2 className="mt-1 flex items-center gap-2 text-lg text-ink">
         <Rss size={16} aria-hidden="true" className="shrink-0 text-ink-muted" />

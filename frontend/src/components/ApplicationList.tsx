@@ -24,7 +24,7 @@ type ApplicationListProps = {
 }
 
 const pagerButton =
-  'control-outline inline-flex h-10 items-center gap-1 rounded-lg px-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-secondary inline-flex items-center gap-1 disabled:cursor-not-allowed'
 
 const skeletonRows = [0, 1, 2, 3, 4]
 
@@ -32,7 +32,7 @@ export function ApplicationListSkeleton() {
   return (
     <section
       aria-hidden="true"
-      className="overflow-hidden rounded-card border border-line bg-surface shadow-card"
+      className="overflow-hidden rounded-card bg-surface shadow-card"
     >
       <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
         <SkeletonBlock className="h-4 w-28" />
@@ -102,7 +102,7 @@ export default function ApplicationList({
   }
 
   return (
-    <section className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
+    <section className="overflow-hidden rounded-card bg-surface shadow-card">
       <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
         <p className="text-sm font-semibold tabular-nums text-ink">
           {total} {total === 1 ? 'application' : 'applications'}

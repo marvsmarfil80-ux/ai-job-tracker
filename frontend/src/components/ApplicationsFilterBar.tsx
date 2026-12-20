@@ -20,7 +20,7 @@ export default function ApplicationsFilterBar({ filters, onChange, onClear }: Ap
   const isDirty = filters.search !== '' || filters.status !== ''
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 rounded-card border border-line bg-surface p-3 shadow-card">
+    <div className="flex flex-wrap items-center gap-1.5 rounded-card bg-surface p-3 shadow-card">
       <div className="relative min-w-[160px] flex-1">
         <Search
           size={15}

@@ -32,13 +32,13 @@ type JobRowProps = {
 }
 
 const outlineButton =
-  'control-outline inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-secondary inline-flex items-center gap-1.5 whitespace-nowrap disabled:cursor-not-allowed'
 
 const primaryButton =
-  'inline-flex h-10 items-center gap-1.5 rounded-lg bg-accent-600 px-3 text-sm font-medium text-white enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-primary inline-flex items-center gap-1.5 disabled:cursor-not-allowed'
 
 const detailsButton =
-  'inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent-600 px-3 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700'
+  'btn-secondary inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap'
 
 export default function JobRow({
   job,
@@ -334,7 +334,7 @@ export default function JobRow({
             aria-label={`More actions for ${job.title}`}
             aria-expanded={expanded}
             aria-controls={detailsId}
-            className="control-icon inline-flex h-9 w-9 items-center justify-center rounded-lg"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-btn-fill text-ink transition-[background-color,transform] duration-150 hover:bg-btn-fill-hover motion-safe:hover:scale-110 motion-safe:active:scale-95"
           >
             <MoreHorizontal size={18} aria-hidden="true" />
           </button>

@@ -31,10 +31,10 @@ const iconToneClasses: Record<NotificationTone, string> = {
 }
 
 const secondaryButton =
-  'control-outline min-h-10 cursor-pointer rounded-lg px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-secondary disabled:cursor-not-allowed'
 
 const readButton =
-  'inline-flex min-h-10 w-full cursor-pointer items-center justify-center rounded-lg bg-surface-solid px-3 text-sm font-medium shadow-control transition-colors duration-150 motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex min-h-10 w-full cursor-pointer items-center justify-center rounded-full bg-surface-solid px-3 text-sm font-medium shadow-control transition-colors duration-150 motion-safe:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
 
 const markReadTone = 'text-accent-ink hover:bg-accent-soft hover:text-accent-soft-ink'
 
@@ -82,7 +82,7 @@ function RowContent({ item }: { item: NotificationOut }) {
 
 export function NotificationListSkeleton() {
   return (
-    <section aria-hidden="true" className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
+    <section aria-hidden="true" className="overflow-hidden rounded-card bg-surface shadow-card">
       <ul>
         {[0, 1, 2, 3].map((key) => (
           <li key={key} className="flex items-center gap-4 border-b border-line px-4 py-4 last:border-b-0 sm:px-6">
@@ -119,7 +119,7 @@ export default function NotificationList({
       <section
         aria-label="Notifications list"
         aria-busy={refreshing}
-        className={`rounded-card border border-line bg-surface shadow-card transition-opacity duration-150 ${
+        className={`rounded-card bg-surface shadow-card transition-opacity duration-150 ${
           refreshing ? 'opacity-60' : ''
         }`}
       >
@@ -150,7 +150,7 @@ export default function NotificationList({
     <section
       aria-label="Notifications list"
       aria-busy={refreshing}
-      className={`overflow-hidden rounded-card border border-line bg-surface shadow-card transition-opacity duration-150 ${
+      className={`overflow-hidden rounded-card bg-surface shadow-card transition-opacity duration-150 ${
         refreshing ? 'opacity-60' : ''
       }`}
     >

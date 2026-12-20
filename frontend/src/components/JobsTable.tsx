@@ -37,7 +37,7 @@ type JobsTableProps = {
 }
 
 const pagerButton =
-  'control-outline inline-flex h-10 items-center gap-1 rounded-lg px-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-secondary inline-flex items-center gap-1 disabled:cursor-not-allowed'
 
 const tabBase = 'inline-flex h-10 items-center gap-2 border-b-2 px-1 text-sm font-medium'
 
@@ -141,7 +141,7 @@ export default function JobsTable({
   }
 
   return (
-    <section className="rounded-card border border-line bg-surface p-3 shadow-card md:p-6">
+    <section className="rounded-card bg-surface p-3 shadow-card md:p-6">
       <p role="status" className="sr-only">
         {status === 'ready' ? '' : 'Loading jobs.'}
       </p>

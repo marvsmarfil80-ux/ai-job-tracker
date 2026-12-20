@@ -20,7 +20,7 @@ type StatCardProps = {
 
 export default function StatCard({ label, value, icon: Icon, tone = 'accent', compact = false }: StatCardProps) {
   return (
-    <div className={`min-w-0 rounded-card border border-line bg-surface shadow-card ${compact ? 'px-4 py-3' : 'p-5'}`}>
+    <div className={`min-w-0 rounded-card bg-surface shadow-card ${compact ? 'px-4 py-3' : 'p-5'}`}>
       <p className="flex items-center gap-2 text-sm text-ink-muted">
         <span
           aria-hidden="true"

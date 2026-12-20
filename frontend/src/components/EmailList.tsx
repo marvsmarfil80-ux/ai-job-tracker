@@ -46,20 +46,20 @@ type EmailListProps = {
 }
 
 const pagerButton =
-  'control-outline inline-flex h-10 items-center gap-1 rounded-lg px-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-secondary inline-flex items-center gap-1 disabled:cursor-not-allowed'
 
 const idleButton =
-  'control-outline inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-secondary inline-flex items-center gap-1 whitespace-nowrap disabled:cursor-not-allowed'
 
 const deleteButton =
-  'control-outline inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-danger inline-flex items-center gap-1 whitespace-nowrap disabled:cursor-not-allowed'
 
 const segmentButton =
-  'inline-flex h-10 items-center px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-9 items-center rounded-full px-4 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
 
-const segmentOn = 'bg-control-green text-white'
+const segmentOn = 'bg-active text-active-ink'
 
-const segmentOff = 'border border-line bg-control-bg text-ink enabled:hover:bg-control-green-hover'
+const segmentOff = 'text-ink-muted enabled:hover:bg-btn-fill enabled:hover:text-ink'
 
 const chipClasses: Record<Tone, string> = {
   ok: 'bg-ok-soft text-ok-ink',
@@ -215,12 +215,12 @@ export default function EmailList({
     }
     return (
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div role="group" aria-label="Mailbox" className="inline-flex shrink-0">
+        <div role="group" aria-label="Mailbox" className="inline-flex gap-1 rounded-full bg-sunken p-1">
           <button
             type="button"
             aria-pressed={!trash}
             onClick={() => onViewChange(false)}
-            className={`${segmentButton} rounded-l-lg ${!trash ? segmentOn : segmentOff}`}
+            className={`${segmentButton} ${!trash ? segmentOn : segmentOff}`}
           >
             Inbox
           </button>
@@ -228,7 +228,7 @@ export default function EmailList({
             type="button"
             aria-pressed={trash}
             onClick={() => onViewChange(true)}
-            className={`${segmentButton} rounded-r-lg ${trash ? segmentOn : segmentOff}`}
+            className={`${segmentButton} ${trash ? segmentOn : segmentOff}`}
           >
             Trash
           </button>

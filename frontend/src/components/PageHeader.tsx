@@ -9,7 +9,7 @@ type PageHeaderProps = {
 
 export default function PageHeader({ title, description, actions }: PageHeaderProps) {
   return (
-    <header className="mb-8 flex flex-col gap-4 sm:mb-10 md:flex-row md:items-end md:justify-between">
+    <header className="mb-6 flex flex-col gap-4 sm:mb-8 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
         <h1 className="wrap-break-word text-3xl text-ink sm:text-4xl">{title}</h1>
         {description && (

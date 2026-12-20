@@ -12,8 +12,12 @@ import type { DashboardSummary, JobList } from '../types'
 
 type Status = 'loading' | 'ready' | 'error'
 
-const stripClass =
-  'grid grid-cols-2 gap-3 sm:gap-4 min-[1050px]:grid-cols-4'
+const dateFormat: Intl.DateTimeFormatOptions = {
+  weekday: 'long',
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+}
 
 export default function Dashboard() {
   const [status, setStatus] = useState<Status>('loading')
@@ -64,11 +68,16 @@ export default function Dashboard() {
     setReloadKey((key) => key + 1)
   }
 
+  const today = new Date().toLocaleDateString('en-US', dateFormat)
+
   const header = (
-    <PageHeader
-      title="Dashboard"
-      description="A summary of your applications, follow-ups and discovered jobs."
-    />
+    <>
+      <p className="mb-1 text-sm text-ink-muted">{today}</p>
+      <PageHeader
+        title="Dashboard"
+        description="A summary of your applications, follow-ups and discovered jobs."
+      />
+    </>
   )
 
   if (status === 'loading') {
@@ -76,42 +85,44 @@ export default function Dashboard() {
       <div aria-busy="true">
         {header}
 
-        <div className={stripClass}>
-          {[0, 1, 2, 3].map((index) => (
-            <div key={index} className="rounded-card border border-line bg-surface px-4 py-3 shadow-card">
-              <SkeletonBlock className="h-4 w-28" />
-              <SkeletonBlock className="mt-2 h-8 w-14" />
+        <div className="grid gap-4 lg:grid-cols-3">
+          <div className="min-w-0 rounded-card bg-surface p-5 shadow-card sm:p-6 lg:col-span-2">
+            <SkeletonBlock className="h-4 w-36" />
+            <SkeletonBlock className="mt-4 h-14 w-24" />
+            <div className="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-5">
+              <SkeletonBlock className="h-12 w-full" />
+              <SkeletonBlock className="h-12 w-full" />
             </div>
-          ))}
+          </div>
+          <div className="min-w-0 rounded-card bg-surface p-5 shadow-card sm:p-6">
+            <SkeletonBlock className="h-10 w-10" />
+            <SkeletonBlock className="mt-4 h-4 w-32" />
+            <SkeletonBlock className="mt-4 h-12 w-20" />
+          </div>
         </div>
 
-        <div className="mt-6 rounded-card border border-line bg-surface p-5 shadow-card">
+        <div className="mt-4 rounded-card bg-surface p-5 shadow-card sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                <h2 className="text-lg text-ink">AI Recommended Jobs</h2>
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h2 className="text-xl text-ink">AI Recommended Jobs</h2>
                 <SkeletonBlock className="h-4 w-14" />
               </div>
               <p className="mt-1 text-sm text-ink-muted">Top matches waiting for your decision.</p>
             </div>
-            <Link
-              to="/jobs"
-              className="shrink-0 text-sm font-medium text-accent-ink underline-offset-4 hover:underline"
-            >
-              View all
-            </Link>
+            <SkeletonBlock className="h-10 w-24 shrink-0" />
           </div>
 
           <div className="mt-2 divide-y divide-line">
             {[0, 1, 2, 3, 4].map((index) => (
-              <div key={index} className="flex items-start gap-4 py-4">
-                <SkeletonBlock className="h-5 w-6 shrink-0" />
+              <div key={index} className="flex items-start gap-4 py-3">
+                <SkeletonBlock className="h-10 w-10 shrink-0" />
                 <div className="min-w-0 flex-1">
                   <SkeletonBlock className="h-6 w-full max-w-64" />
                   <SkeletonBlock className="mt-1 h-5 w-full max-w-48" />
                   <SkeletonBlock className="mt-2 h-10 w-full" />
                 </div>
-                <SkeletonBlock className="h-7 w-10" />
+                <SkeletonBlock className="h-8 w-12" />
               </div>
             ))}
           </div>
@@ -124,7 +135,7 @@ export default function Dashboard() {
     return (
       <div>
         {header}
-        <div className="rounded-card border border-line bg-surface shadow-card">
+        <div className="rounded-card bg-surface shadow-card">
           <ErrorState
             message={errorText || 'Could not load the dashboard.'}
             onRetry={handleRetry}
@@ -134,50 +145,81 @@ export default function Dashboard() {
     )
   }
 
-  const stats: { label: string; value: number; icon: typeof FileText; tone: string }[] = [
-    { label: 'Total Applications', value: summary.total_applications, icon: FileText, tone: 'bg-accent-soft text-accent-soft-ink' },
-    { label: 'Pending Follow-ups', value: summary.pending_follow_ups, icon: Clock, tone: 'bg-warn-soft text-warn-ink' },
-    { label: 'Interviews', value: summary.interviews, icon: CalendarCheck, tone: 'bg-info-soft text-info-ink' },
-    { label: 'Jobs Discovered', value: summary.jobs_discovered, icon: Search, tone: 'bg-ok-soft text-ok-ink' },
+  const heroStats: { label: string; value: number; icon: typeof FileText }[] = [
+    { label: 'Interviews', value: summary.interviews, icon: CalendarCheck },
+    { label: 'Pending Follow-ups', value: summary.pending_follow_ups, icon: Clock },
   ]
 
   return (
     <div className="lg:flex lg:flex-1 lg:flex-col">
       {header}
 
-      <dl className={stripClass}>
-        {stats.map(({ label, value, icon: Icon, tone }) => (
-          <div key={label} className="min-w-0 rounded-card border border-line bg-surface px-4 py-3 shadow-card">
-            <dt className="flex items-center gap-2 text-[13px] text-ink-muted">
-              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${tone}`}>
-                <Icon size={16} aria-hidden="true" />
-              </span>
-              <span className="min-w-0 wrap-break-word">{label}</span>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="min-w-0 rounded-card bg-hero p-5 text-hero-ink sm:p-6 lg:col-span-2 lg:flex lg:items-center lg:justify-between lg:gap-8">
+          <dl>
+            <dt className="flex items-center gap-2 text-sm text-hero-muted">
+              <FileText size={16} aria-hidden="true" />
+              Total Applications
             </dt>
             <dd
-              className={`mt-1 font-display text-2xl tabular-nums ${
-                value === 0 ? 'text-ink-subtle' : 'text-ink'
+              className={`mt-2 font-display text-5xl tabular-nums ${
+                summary.total_applications === 0 ? 'text-hero-muted' : 'text-hero-ink'
               }`}
             >
-              {value}
+              {summary.total_applications}
             </dd>
-          </div>
-        ))}
-      </dl>
+          </dl>
+          <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-hero-muted/30 pt-4 lg:mt-0 lg:min-w-80 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+            {heroStats.map(({ label, value, icon: Icon }) => (
+              <div key={label} className="min-w-0">
+                <dt className="flex items-center gap-2 text-sm text-hero-muted">
+                  <Icon size={16} aria-hidden="true" className="shrink-0" />
+                  <span className="min-w-0 wrap-break-word">{label}</span>
+                </dt>
+                <dd
+                  className={`mt-1 font-display text-2xl tabular-nums ${
+                    value === 0 ? 'text-hero-muted' : 'text-hero-ink'
+                  }`}
+                >
+                  {value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
 
-      <div className="mt-6 rounded-card border border-line bg-surface p-5 shadow-card lg:flex lg:flex-1 lg:flex-col">
-        <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0 rounded-card bg-surface p-5 shadow-card sm:p-6">
+          <dl>
+            <dt className="flex items-center gap-3 text-sm text-ink-muted">
+              <span
+                aria-hidden="true"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sunken text-ink"
+              >
+                <Search size={18} />
+              </span>
+              Jobs Discovered
+            </dt>
+            <dd
+              className={`mt-2 font-display text-4xl tabular-nums ${
+                summary.jobs_discovered === 0 ? 'text-ink-subtle' : 'text-ink'
+              }`}
+            >
+              {summary.jobs_discovered}
+            </dd>
+          </dl>
+        </div>
+      </div>
+
+      <div className="mt-4 rounded-card bg-surface p-5 shadow-card sm:p-6 lg:flex lg:flex-1 lg:flex-col">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-              <h2 className="text-lg text-ink">AI Recommended Jobs</h2>
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h2 className="text-xl text-ink">AI Recommended Jobs</h2>
               <span className="text-sm text-ink-muted">{summary.recommended_jobs} total</span>
             </div>
             <p className="mt-1 text-sm text-ink-muted">Top matches waiting for your decision.</p>
           </div>
-          <Link
-            to="/jobs"
-            className="shrink-0 text-sm font-medium text-accent-ink underline-offset-4 hover:underline"
-          >
+          <Link to="/jobs" className="btn-secondary shrink-0">
             View all
           </Link>
         </div>
@@ -187,8 +229,6 @@ export default function Dashboard() {
             <EmptyState
               title="No recommended jobs yet"
               hint="Score new jobs from Job Hunter to see recommendations here."
-              bareIcon
-              iconClassName="text-control-crimson-text"
             />
           </div>
         ) : (

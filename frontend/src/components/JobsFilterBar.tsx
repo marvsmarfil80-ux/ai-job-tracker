@@ -52,10 +52,10 @@ const sortOptions: Option[] = [
 ]
 
 const menuTriggerClass =
-  'inline-flex h-10 w-full items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex w-full items-center gap-1.5 whitespace-nowrap text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed'
 
 const greenTriggerClass =
-  'inline-flex h-10 items-center gap-1.5 rounded-lg bg-accent-600 px-3 text-white transition-colors duration-150 hover:bg-accent-700'
+  'btn-active flex items-center gap-1.5'
 
 export function FilterChip({ label, ariaLabel, value, options, onChange, green = false }: FilterChipProps & { green?: boolean }) {
   const selected = options.find((option) => option.value === value) ?? options[0]
@@ -67,7 +67,7 @@ export function FilterChip({ label, ariaLabel, value, options, onChange, green =
       menuLabel={ariaLabel}
       triggerLabel={`${ariaLabel}: ${selected.label}`}
       align="left"
-      triggerClassName={green ? greenTriggerClass : 'control-outline flex h-10 items-center gap-1.5 rounded-lg px-3'}
+      triggerClassName={green ? greenTriggerClass : 'btn-secondary flex items-center gap-1.5'}
       triggerContent={(open) => (
         <>
           <span className="whitespace-nowrap text-[13px]">{label}</span>
@@ -102,7 +102,7 @@ function NarrowFilterMenu({ name, value, options, onChange, green = false }: Nar
       value={value}
       menuLabel={`${name} filter`}
       triggerLabel={`${name}: ${current}`}
-      triggerClassName={`${menuTriggerClass} ${green ? 'bg-accent-600 text-white hover:bg-accent-700' : value !== '' ? 'bg-control-green text-white' : 'control-outline'}`}
+      triggerClassName={`${menuTriggerClass} ${green || value !== '' ? 'btn-active' : 'btn-secondary'}`}
       triggerContent={() => (
         <>
           <span>{name}:</span>
@@ -161,7 +161,7 @@ export default function JobsFilterBar({ filters, onChange, onClear }: JobsFilter
     return (
       <div
         ref={rootRef}
-        className={`relative rounded-card border border-line bg-surface p-3 shadow-card ${open ? 'z-30' : ''}`}
+        className={`relative rounded-card bg-surface p-3 shadow-card ${open ? 'z-30' : ''}`}
       >
         <div className="flex items-center gap-2">
           <div className="relative min-w-0 flex-1">
@@ -185,7 +185,7 @@ export default function JobsFilterBar({ filters, onChange, onClear }: JobsFilter
             onClick={() => setOpen((current) => !current)}
             aria-haspopup="dialog"
             aria-expanded={open}
-            className="control-outline inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium"
+            className={`${activeCount > 0 ? 'btn-active' : 'btn-secondary'} inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap`}
           >
             <SlidersHorizontal size={14} aria-hidden="true" />
             Filters{activeCount > 0 ? ` (${activeCount})` : ''}
@@ -198,7 +198,7 @@ export default function JobsFilterBar({ filters, onChange, onClear }: JobsFilter
             role="dialog"
             aria-label="Job filters"
             onKeyDown={handleKeyDown}
-            className="absolute right-3 top-full z-30 mt-1.5 w-72 max-w-[calc(100vw-2rem)] rounded-card border border-line bg-surface-solid p-3 shadow-card"
+            className="absolute right-3 top-full z-30 mt-1.5 w-72 max-w-[calc(100vw-2rem)] rounded-card bg-surface-solid p-3 shadow-card"
           >
             <div className="space-y-2">
               <NarrowFilterMenu
@@ -248,7 +248,7 @@ export default function JobsFilterBar({ filters, onChange, onClear }: JobsFilter
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 rounded-card border border-line bg-surface p-3 shadow-card min-[1280px]:flex-nowrap">
+    <div className="flex flex-wrap items-center gap-1.5 rounded-card bg-surface p-3 shadow-card min-[1280px]:flex-nowrap">
       <div className="relative min-w-[120px] flex-1">
         <Search
           size={15}

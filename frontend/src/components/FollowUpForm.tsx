@@ -6,13 +6,13 @@ import type { ChoiceOption } from './ChoiceMenu'
 import { TITLE_MAX, type FollowUpDraft } from '../lib/followUps'
 
 const inputClass =
-  'min-h-10 w-full rounded-lg border border-control bg-surface px-3 text-sm text-ink placeholder:text-ink-subtle transition-colors duration-150 hover:border-ink-muted disabled:cursor-not-allowed disabled:opacity-50'
+  'min-h-10 w-full rounded-xl border border-control bg-surface px-3 text-sm text-ink placeholder:text-ink-subtle transition-colors duration-150 hover:border-ink-muted disabled:cursor-not-allowed disabled:opacity-50'
 
 const primaryButton =
-  'inline-flex min-h-10 cursor-pointer items-center rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-primary inline-flex items-center disabled:cursor-not-allowed'
 
 const secondaryButton =
-  'control-outline min-h-10 cursor-pointer rounded-lg px-4 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-secondary disabled:cursor-not-allowed'
 
 type FollowUpFormProps = {
   applications: ChoiceOption[]
@@ -42,7 +42,7 @@ export default function FollowUpForm({ applications, saving, error, onSave, onCa
   }
 
   return (
-    <section aria-label="New follow-up" className="mb-6 rounded-card border border-line bg-surface p-4 shadow-card sm:p-6">
+    <section aria-label="New follow-up" className="mb-6 rounded-card bg-surface p-4 shadow-card sm:p-6">
       <div className="flex items-center gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-ink">
           <CalendarPlus size={18} aria-hidden="true" />
@@ -64,7 +64,7 @@ export default function FollowUpForm({ applications, saving, error, onSave, onCa
               disabled={saving}
               menuLabel="Applications"
               triggerLabel={selected ? `Application: ${selected.label}` : 'Choose an application'}
-              triggerClassName="flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-lg border border-control bg-surface px-3 text-left text-sm transition-colors duration-150 hover:border-ink-muted disabled:cursor-not-allowed disabled:opacity-50"
+              triggerClassName="flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-xl border border-control bg-surface px-3 text-left text-sm transition-colors duration-150 hover:border-ink-muted disabled:cursor-not-allowed disabled:opacity-50"
               triggerContent={(open) => (
                 <>
                   <BriefcaseBusiness size={16} aria-hidden="true" className="shrink-0 text-ink-muted" />

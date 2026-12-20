@@ -50,7 +50,7 @@ export default function ProfileEditor({
           aria-label="Profile text"
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="min-h-60 w-full resize-y rounded-lg border border-control bg-sunken px-3 py-2.5 text-sm leading-relaxed text-ink focus:border-focus"
+          className="min-h-60 w-full resize-y rounded-xl border border-control bg-sunken px-3 py-2.5 text-sm leading-relaxed text-ink focus:border-focus"
         />
         {message && <p className="mt-2 text-sm text-err-ink">{message}</p>}
       </div>

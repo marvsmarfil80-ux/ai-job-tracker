@@ -43,19 +43,19 @@ type DetailBodyProps = Omit<ApplicationDetailPanelProps, 'detail'> & {
 }
 
 const outlineButton =
-  'control-outline inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-secondary inline-flex items-center gap-1.5 whitespace-nowrap disabled:cursor-not-allowed'
 
 const primaryButton =
-  'inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent-600 px-3 text-sm font-medium text-white enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-primary inline-flex items-center gap-1.5 whitespace-nowrap disabled:cursor-not-allowed'
 
 const greenButton =
-  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent-600 px-3 text-sm font-medium text-white enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-primary inline-flex items-center gap-1.5 whitespace-nowrap disabled:cursor-not-allowed'
 
 const dangerButton =
-  'control-outline inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-danger inline-flex items-center gap-1.5 whitespace-nowrap disabled:cursor-not-allowed'
 
 const confirmButton =
-  'control-outline inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-danger inline-flex items-center gap-1.5 whitespace-nowrap disabled:cursor-not-allowed'
 
 const sectionLabel = 'text-sm font-medium text-ink'
 
@@ -102,7 +102,7 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }:
   }
 
   return (
-    <section className="rounded-card border border-line bg-surface p-6 shadow-card">
+    <section className="rounded-card bg-surface p-6 shadow-card">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <p className={`${sectionLabel} flex items-center gap-2`}>
@@ -280,7 +280,7 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }:
               onChange={(event) => setDraftNotes(event.target.value)}
               disabled={disabled}
               placeholder="Add notes about this application"
-              className="mt-2 w-full resize-y rounded-lg border border-control bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-subtle disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-2 w-full resize-y rounded-xl border border-control bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-subtle disabled:cursor-not-allowed disabled:opacity-50"
             />
             <div className="mt-3 flex items-center gap-2">
               <button
@@ -369,7 +369,7 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }:
 export default function ApplicationDetailPanel(props: ApplicationDetailPanelProps) {
   if (props.detail === null) {
     return (
-      <section className="rounded-card border border-line bg-surface shadow-card">
+      <section className="rounded-card bg-surface shadow-card">
         <EmptyState
           title="No application selected."
           hint="Select an application to see its details."
@@ -382,7 +382,7 @@ export default function ApplicationDetailPanel(props: ApplicationDetailPanelProp
 
 export function ApplicationDetailSkeleton() {
   return (
-    <section aria-hidden="true" className="rounded-card border border-line bg-surface p-6 shadow-card">
+    <section aria-hidden="true" className="rounded-card bg-surface p-6 shadow-card">
       <SkeletonBlock className="h-3 w-32" />
       <SkeletonBlock className="mt-3 h-6 w-2/3" />
       <SkeletonBlock className="mt-2 h-4 w-1/2" />

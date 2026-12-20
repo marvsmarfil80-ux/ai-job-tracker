@@ -13,7 +13,7 @@ type HuntHistoryProps = {
 }
 
 const pagerButton =
-  'control-outline inline-flex items-center gap-1 rounded-lg h-10 px-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-secondary inline-flex items-center gap-1 disabled:cursor-not-allowed'
 
 export default function HuntHistory({
   huntList,
@@ -27,7 +27,7 @@ export default function HuntHistory({
   const isEmpty = huntList.total === 0 && huntList.items.length === 0
 
   return (
-    <section className="rounded-card border border-line bg-surface p-6 shadow-card">
+    <section className="rounded-card bg-surface p-6 shadow-card">
       <p className="text-sm text-ink-muted">Recent activity</p>
       <h2 className="mt-1 flex items-center gap-2 text-lg text-ink">
         <History size={16} aria-hidden="true" className="shrink-0 text-ink-muted" />

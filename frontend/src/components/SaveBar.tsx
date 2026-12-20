@@ -11,7 +11,7 @@ type SaveBarProps = {
 export default function SaveBar({ dirty, saving, disabled, onSave, onDiscard }: SaveBarProps) {
   const blocked = !dirty || saving || disabled
   return (
-    <div className="sticky bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 mt-6 flex flex-col gap-3 rounded-card border border-line bg-surface-solid px-4 py-3 shadow-card sm:flex-row sm:items-center sm:justify-between">
+    <div className="sticky bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 mt-6 flex flex-col gap-3 rounded-card bg-surface-solid px-4 py-3 shadow-card sm:flex-row sm:items-center sm:justify-between">
       <p role="status" className="flex items-center gap-2 text-sm text-ink-muted">
         <span
           aria-hidden="true"

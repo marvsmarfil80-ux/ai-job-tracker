@@ -222,35 +222,6 @@
     z-index: 30;
   }
 
-  .control-outline {
-    border: 0;
-    background-color: var(--t-btn-fill);
-    color: var(--t-ink);
-  }
-
-  .control-outline:not(:disabled):hover {
-    background-color: var(--t-btn-fill-hover);
-  }
-
-  .control-outline:disabled {
-    background-color: var(--t-sunken);
-    color: var(--t-ink-subtle);
-    opacity: 1 !important;
-    cursor: not-allowed;
-  }
-
-  .control-outline:disabled svg {
-    color: var(--t-ink-subtle);
-  }
-
-  .control-icon {
-    color: var(--t-control-crimson-text);
-  }
-
-  .control-icon:not(:disabled):hover {
-    background-color: var(--t-control-crimson-hover);
-  }
-
   .btn-primary,
   .btn-secondary,
   .btn-active,
@@ -327,8 +298,7 @@
     .btn-primary,
     .btn-secondary,
     .btn-active,
-    .btn-danger,
-    .control-outline:not(.rounded-l-lg) {
+    .btn-danger {
       transition:
         background-color 150ms ease,
         transform 150ms ease,
@@ -338,8 +308,7 @@
     .btn-primary:not(:disabled):hover,
     .btn-secondary:not(:disabled):hover,
     .btn-active:not(:disabled):hover,
-    .btn-danger:not(:disabled):hover,
-    .control-outline:not(.rounded-l-lg):not(:disabled):hover {
+    .btn-danger:not(:disabled):hover {
       transform: translateY(-2px) scale(1.02);
       box-shadow: var(--t-lift-shadow);
     }
@@ -347,8 +316,7 @@
     .btn-primary:not(:disabled):active,
     .btn-secondary:not(:disabled):active,
     .btn-active:not(:disabled):active,
-    .btn-danger:not(:disabled):active,
-    .control-outline:not(.rounded-l-lg):not(:disabled):active {
+    .btn-danger:not(:disabled):active {
       transform: translateY(0) scale(0.98);
       box-shadow: none;
     }

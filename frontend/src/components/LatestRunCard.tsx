@@ -22,7 +22,7 @@ export default function LatestRunCard({ run }: LatestRunCardProps) {
   ]
 
   return (
-    <section className="rounded-card border border-line bg-surface p-6 shadow-card">
+    <section className="rounded-card bg-surface p-6 shadow-card">
       <p className="text-sm text-ink-muted">Latest run</p>
       <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-lg text-ink">
