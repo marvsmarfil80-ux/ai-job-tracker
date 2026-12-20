@@ -82,7 +82,7 @@ export default function HeaderSearch() {
         <Search
           size={16}
           aria-hidden="true"
-          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted"
+          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted"
         />
         <input
           ref={inputRef}
@@ -103,11 +103,11 @@ export default function HeaderSearch() {
           }}
           onFocus={() => setOpen(true)}
           onKeyDown={handleKeyDown}
-          className="h-9 w-56 rounded-lg bg-sunken pl-9 pr-16 text-sm text-ink placeholder:text-ink-muted lg:w-64"
+          className="h-10 w-44 rounded-full border border-control bg-surface pl-10 pr-4 text-sm text-ink placeholder:text-ink-muted 2xl:w-64 2xl:pr-16"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-ink-subtle"
+          className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md bg-sunken px-1.5 py-0.5 text-[12px] font-medium text-ink-subtle 2xl:block"
         >
           Ctrl K
         </span>
@@ -117,7 +117,7 @@ export default function HeaderSearch() {
           id={listId}
           role="listbox"
           aria-label="Pages"
-          className="absolute right-0 top-full z-30 mt-1.5 w-72 rounded-lg border border-line bg-surface-solid p-1.5 shadow-card"
+          className="absolute right-0 top-full z-30 mt-1.5 w-72 rounded-2xl border border-line bg-surface-solid p-1.5 shadow-card"
         >
           {results.map(({ to, label, icon: Icon }, index) => (
             <li
@@ -128,8 +128,8 @@ export default function HeaderSearch() {
               onPointerDown={(event) => event.preventDefault()}
               onClick={() => go(to)}
               onMouseEnter={() => setActive(index)}
-              className={`flex min-h-10 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-sm ${
-                index === active ? 'bg-sunken text-ink' : 'text-ink-muted'
+              className={`flex min-h-10 cursor-pointer items-center gap-2.5 rounded-xl px-2.5 text-sm ${
+                index === active ? 'bg-active text-active-ink' : 'text-ink-muted'
               }`}
             >
               <Icon size={16} aria-hidden="true" />
@@ -141,7 +141,7 @@ export default function HeaderSearch() {
       {open && results.length === 0 && (
         <div
           role="status"
-          className="absolute right-0 top-full z-30 mt-1.5 w-72 rounded-lg border border-line bg-surface-solid px-3 py-2.5 text-sm text-ink-muted shadow-card"
+          className="absolute right-0 top-full z-30 mt-1.5 w-72 rounded-2xl border border-line bg-surface-solid px-3 py-2.5 text-sm text-ink-muted shadow-card"
         >
           No pages found
         </div>

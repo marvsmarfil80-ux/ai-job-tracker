@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Moon, Sun } from 'lucide-react'
+import HoverTip from './HoverTip'
 
 function readStored(): 'light' | 'dark' | null {
   try {
@@ -53,10 +54,10 @@ export default function ThemeToggle() {
       onClick={toggle}
       aria-pressed={dark}
       aria-label="Dark mode"
-      title="Dark mode"
-      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 hover:bg-sunken hover:text-ink"
+      className="group relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-btn-fill text-ink transition-[background-color,transform] duration-150 hover:bg-btn-fill-hover motion-safe:hover:scale-110 motion-safe:active:scale-95 min-[1340px]:bg-transparent min-[1340px]:hover:bg-btn-fill"
     >
       {dark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+      <HoverTip label="Dark mode" />
     </button>
   )
 }

@@ -1,34 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { Calendar, Menu, X } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import Sidebar from './Sidebar'
+import TopNav, { AccountLinks } from './TopNav'
 import { navItems } from '../lib/nav'
 import HeaderSearch from './HeaderSearch'
 import { useUnreadCount } from '../lib/useUnreadCount'
 import ThemeToggle from './ThemeToggle'
-
-const weekdayLabel = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'Asia/Manila',
-  weekday: 'long',
-})
-const monthDayLabel = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'Asia/Manila',
-  month: 'long',
-  day: 'numeric',
-})
-const dayValue = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'Asia/Manila',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-})
-
-function toDayValue(date: Date) {
-  const parts = Object.fromEntries(
-    dayValue.formatToParts(date).map((part) => [part.type, part.value]),
-  )
-  return `${parts.year}-${parts.month}-${parts.day}`
-}
 
 export default function Shell() {
   const { pathname } = useLocation()
@@ -37,16 +15,10 @@ export default function Shell() {
     (item) => pathname === item.to || pathname.startsWith(`${item.to}/`),
   )
   const [openAt, setOpenAt] = useState<string | null>(null)
-  const [today, setToday] = useState(() => new Date())
   const open = openAt === pathname
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const drawerRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const id = window.setInterval(() => setToday(new Date()), 60_000)
-    return () => window.clearInterval(id)
-  }, [])
 
   function closeMenu() {
     setOpenAt(null)
@@ -88,11 +60,11 @@ export default function Shell() {
   }, [open])
 
   return (
-    <div className="flex h-full bg-page-glass text-ink">
-      <div className="hidden lg:flex">
-        <Sidebar unread={unread} />
-      </div>
-      <div id="mobile-menu" className={open ? 'fixed inset-0 z-40 flex lg:hidden' : 'hidden'}>
+    <div className="flex h-full flex-col bg-page-glass text-ink">
+      <div
+        id="mobile-menu"
+        className={open ? 'fixed inset-0 z-40 flex min-[1340px]:hidden' : 'hidden'}
+      >
         <div aria-hidden="true" className="absolute inset-0 bg-[rgb(0_0_0/0.55)]" onClick={closeMenu} />
         <div
           ref={drawerRef}
@@ -107,61 +79,53 @@ export default function Shell() {
             type="button"
             aria-label="Close menu"
             onClick={closeMenu}
-            className="absolute right-2 top-2 inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 hover:bg-sunken hover:text-ink"
+            className="absolute right-2 top-2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-btn-fill text-ink transition-[background-color,transform] duration-150 hover:bg-btn-fill-hover motion-safe:hover:scale-110 motion-safe:active:scale-95"
           >
             <X size={20} aria-hidden="true" />
           </button>
         </div>
       </div>
-      <div className="flex min-w-0 flex-1 flex-col lg:m-2 lg:rounded-[12px] lg:border lg:border-line lg:bg-chrome">
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-chrome px-4 sm:px-6 lg:h-16 lg:rounded-t-[12px] lg:px-8">
-          <button
-            ref={menuButtonRef}
-            type="button"
-            aria-label="Open menu"
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            onClick={() => setOpenAt(pathname)}
-            className="-ml-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 hover:bg-sunken hover:text-ink lg:hidden"
-          >
-            <Menu size={20} aria-hidden="true" />
-          </button>
-          <nav aria-label="Breadcrumb" className="min-w-0 lg:hidden">
-            <ol className="flex min-w-0 items-center gap-2 text-sm">
-              <li className="hidden text-ink-muted sm:block">Workspace</li>
-              {current && (
-                <>
-                  <li aria-hidden="true" className="hidden text-ink-subtle sm:block">
-                    /
-                  </li>
-                  <li aria-current="page" className="truncate font-semibold text-ink">
-                    {current.label}
-                  </li>
-                </>
-              )}
-            </ol>
-          </nav>
-          <time
-            dateTime={toDayValue(today)}
-            className="hidden items-center gap-2 font-display text-base lg:flex"
-          >
-            <Calendar size={16} aria-hidden="true" className="shrink-0 text-accent-ink" />
-            <span>
-              <span className="font-semibold text-ink">{weekdayLabel.format(today)}</span>
-              <span className="font-normal text-ink-muted">, {monthDayLabel.format(today)}</span>
-            </span>
-          </time>
-          <div className="ml-auto flex shrink-0 items-center gap-2">
-            <HeaderSearch />
+      <header className="relative z-30 flex h-14 shrink-0 items-center gap-2 border-b border-line bg-chrome px-4 sm:px-6 min-[1340px]:h-[72px] min-[1340px]:gap-4 min-[1340px]:border-b-0 min-[1340px]:px-8">
+        <button
+          ref={menuButtonRef}
+          type="button"
+          aria-label="Open menu"
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          onClick={() => setOpenAt(pathname)}
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-btn-fill text-ink transition-[background-color,transform] duration-150 hover:bg-btn-fill-hover motion-safe:hover:scale-110 motion-safe:active:scale-95 min-[1340px]:hidden"
+        >
+          <Menu size={20} aria-hidden="true" />
+        </button>
+        <nav aria-label="Breadcrumb" className="min-w-0 min-[1340px]:hidden">
+          <ol className="flex min-w-0 items-center gap-2 text-sm">
+            <li className="hidden text-ink-muted sm:block">Workspace</li>
+            {current && (
+              <>
+                <li aria-hidden="true" className="hidden text-ink-subtle sm:block">
+                  /
+                </li>
+                <li aria-current="page" className="truncate font-semibold text-ink">
+                  {current.label}
+                </li>
+              </>
+            )}
+          </ol>
+        </nav>
+        <TopNav unread={unread} />
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <HeaderSearch />
+          <div className="flex items-center gap-0.5 min-[1340px]:rounded-full min-[1340px]:bg-surface min-[1340px]:p-1 min-[1340px]:shadow-card">
             <ThemeToggle />
+            <AccountLinks />
           </div>
-        </header>
-        <main className="min-w-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-[1500px] px-4 pb-12 pt-6 sm:px-6 lg:flex lg:min-h-full lg:flex-col lg:px-8 lg:pt-8">
-            <Outlet />
-          </div>
-        </main>
-      </div>
+        </div>
+      </header>
+      <main className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+        <div className="mx-auto w-full max-w-[1400px] px-4 pb-12 pt-6 sm:px-6 lg:flex lg:min-h-full lg:flex-col lg:px-8 lg:pt-8">
+          <Outlet />
+        </div>
+      </main>
     </div>
   )
 }

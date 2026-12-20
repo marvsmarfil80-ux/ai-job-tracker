@@ -19,10 +19,10 @@ export default function Sidebar({ onNavigate, unread = 0, solid = false }: Sideb
         to={to}
         onClick={onNavigate}
         className={({ isActive }) =>
-          `relative flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-[15px] font-medium transition-colors duration-150 ${
+          `relative flex min-h-11 items-center gap-2.5 rounded-xl px-3 text-[15px] font-medium transition-colors duration-150 ${
             isActive
-              ? 'bg-sunken font-semibold text-ink before:absolute before:bottom-2 before:left-0 before:top-2 before:w-1 before:rounded-full before:bg-accent-600'
-              : 'text-ink-muted hover:bg-skeleton hover:text-ink'
+              ? 'bg-active font-semibold text-active-ink'
+              : 'text-ink-muted hover:bg-btn-fill hover:text-ink'
           }`
         }
       >

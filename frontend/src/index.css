@@ -69,6 +69,7 @@
   --t-hero-accent: #3daa7c;
   --t-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 28px rgb(15 23 42 / 0.06);
   --control-shadow: 0 1px 2px rgb(15 23 42 / 0.10), 0 0 0 1px rgb(15 23 42 / 0.08);
+  --t-lift-shadow: 0 6px 16px rgb(15 23 42 / 0.14);
 }
 
 .dark {
@@ -120,6 +121,7 @@
   --t-hero-accent: #3daa7c;
   --t-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
   --control-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 0 0 1px rgb(255 255 255 / 0.10);
+  --t-lift-shadow: 0 6px 16px rgb(0 0 0 / 0.5);
 }
 
 @theme inline {
@@ -206,6 +208,12 @@
     outline: 2px solid var(--t-focus);
     outline-offset: 2px;
   }
+
+  button:not(:disabled),
+  [role="button"],
+  summary {
+    cursor: pointer;
+  }
 }
 
 @layer components {
@@ -215,18 +223,16 @@
   }
 
   .control-outline {
-    border: 1px solid var(--t-control-crimson);
-    background-color: var(--t-control-crimson);
-    color: #ffffff;
+    border: 0;
+    background-color: var(--t-btn-fill);
+    color: var(--t-ink);
   }
 
   .control-outline:not(:disabled):hover {
-    border-color: var(--t-control-crimson-solid-hover);
-    background-color: var(--t-control-crimson-solid-hover);
+    background-color: var(--t-btn-fill-hover);
   }
 
   .control-outline:disabled {
-    border-color: var(--t-sunken);
     background-color: var(--t-sunken);
     color: var(--t-ink-subtle);
     opacity: 1 !important;
@@ -315,6 +321,37 @@
   .btn-active:disabled svg,
   .btn-danger:disabled svg {
     color: var(--t-ink-subtle);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .btn-primary,
+    .btn-secondary,
+    .btn-active,
+    .btn-danger,
+    .control-outline:not(.rounded-l-lg) {
+      transition:
+        background-color 150ms ease,
+        transform 150ms ease,
+        box-shadow 150ms ease;
+    }
+
+    .btn-primary:not(:disabled):hover,
+    .btn-secondary:not(:disabled):hover,
+    .btn-active:not(:disabled):hover,
+    .btn-danger:not(:disabled):hover,
+    .control-outline:not(.rounded-l-lg):not(:disabled):hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: var(--t-lift-shadow);
+    }
+
+    .btn-primary:not(:disabled):active,
+    .btn-secondary:not(:disabled):active,
+    .btn-active:not(:disabled):active,
+    .btn-danger:not(:disabled):active,
+    .control-outline:not(.rounded-l-lg):not(:disabled):active {
+      transform: translateY(0) scale(0.98);
+      box-shadow: none;
+    }
   }
 
   .animate-menu-fade {
