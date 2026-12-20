@@ -79,13 +79,13 @@ export default function Shell() {
             type="button"
             aria-label="Close menu"
             onClick={closeMenu}
-            className="absolute right-2 top-2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-btn-fill text-ink transition-[background-color,transform] duration-150 hover:bg-btn-fill-hover motion-safe:hover:scale-110 motion-safe:active:scale-95"
+            className="absolute right-5 top-5 inline-flex h-10 w-10 items-center justify-center rounded-full bg-btn-fill text-ink transition-[background-color,transform] duration-150 hover:bg-btn-fill-hover motion-safe:hover:scale-110 motion-safe:active:scale-95"
           >
             <X size={20} aria-hidden="true" />
           </button>
         </div>
       </div>
-      <header className="relative z-30 flex h-14 shrink-0 items-center gap-2 border-b border-line bg-chrome px-4 sm:px-6 min-[1340px]:h-[72px] min-[1340px]:gap-4 min-[1340px]:border-b-0 min-[1340px]:px-8">
+      <header className="relative z-30 flex h-16 shrink-0 items-center gap-3 bg-chrome px-4 sm:px-6 min-[1340px]:h-[72px] min-[1340px]:gap-4 min-[1340px]:px-8">
         <button
           ref={menuButtonRef}
           type="button"
@@ -93,29 +93,23 @@ export default function Shell() {
           aria-expanded={open}
           aria-controls="mobile-menu"
           onClick={() => setOpenAt(pathname)}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-btn-fill text-ink transition-[background-color,transform] duration-150 hover:bg-btn-fill-hover motion-safe:hover:scale-110 motion-safe:active:scale-95 min-[1340px]:hidden"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface text-ink shadow-card transition-[background-color,transform] duration-150 hover:bg-btn-fill motion-safe:hover:scale-110 motion-safe:active:scale-95 min-[1340px]:hidden"
         >
           <Menu size={20} aria-hidden="true" />
         </button>
         <nav aria-label="Breadcrumb" className="min-w-0 min-[1340px]:hidden">
           <ol className="flex min-w-0 items-center gap-2 text-sm">
-            <li className="hidden text-ink-muted sm:block">Workspace</li>
             {current && (
-              <>
-                <li aria-hidden="true" className="hidden text-ink-subtle sm:block">
-                  /
-                </li>
-                <li aria-current="page" className="truncate font-semibold text-ink">
-                  {current.label}
-                </li>
-              </>
+              <li aria-current="page" className="truncate font-display text-lg font-semibold text-ink">
+                {current.label}
+              </li>
             )}
           </ol>
         </nav>
         <TopNav unread={unread} />
         <div className="ml-auto flex shrink-0 items-center gap-2">
           <HeaderSearch />
-          <div className="flex items-center gap-0.5 min-[1340px]:rounded-full min-[1340px]:bg-surface min-[1340px]:p-1 min-[1340px]:shadow-card">
+          <div className="flex items-center gap-0.5 rounded-full bg-surface p-1 shadow-card">
             <ThemeToggle />
             <AccountLinks />
           </div>

@@ -19,7 +19,7 @@ export default function Sidebar({ onNavigate, unread = 0, solid = false }: Sideb
         to={to}
         onClick={onNavigate}
         className={({ isActive }) =>
-          `relative flex min-h-11 items-center gap-2.5 rounded-xl px-3 text-[15px] font-medium transition-colors duration-150 ${
+          `relative flex min-h-11 items-center gap-2.5 rounded-full px-4 text-[15px] font-medium transition-colors duration-150 ${
             isActive
               ? 'bg-active font-semibold text-active-ink'
               : 'text-ink-muted hover:bg-btn-fill hover:text-ink'
@@ -43,12 +43,12 @@ export default function Sidebar({ onNavigate, unread = 0, solid = false }: Sideb
   }
 
   return (
-    <aside className={`flex w-[248px] shrink-0 flex-col overflow-y-auto overscroll-contain border-r border-line ${solid ? 'bg-surface-solid' : 'bg-sidebar'} px-3 pb-4 pt-5`}>
+    <aside className={`m-2 flex w-[272px] max-w-[calc(100vw-1rem)] shrink-0 flex-col overflow-y-auto overscroll-contain rounded-3xl shadow-card ${solid ? 'bg-surface-solid' : 'bg-sidebar'} px-3 pb-4 pt-5`}>
       <div className="flex items-center gap-2.5 px-2 pb-4">
         <img
           src={aiLogo}
           alt=""
-          className="h-9 w-9 shrink-0 rounded-[10px] shadow-card ring-1 ring-line"
+          className="h-10 w-10 shrink-0 rounded-xl shadow-card"
         />
         <p className="min-w-0 font-display text-base font-semibold leading-tight text-ink">AI Job Tracker</p>
       </div>

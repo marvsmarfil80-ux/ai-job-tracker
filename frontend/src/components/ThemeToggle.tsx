@@ -54,7 +54,7 @@ export default function ThemeToggle() {
       onClick={toggle}
       aria-pressed={dark}
       aria-label="Dark mode"
-      className="group relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-btn-fill text-ink transition-[background-color,transform] duration-150 hover:bg-btn-fill-hover motion-safe:hover:scale-110 motion-safe:active:scale-95 min-[1340px]:bg-transparent min-[1340px]:hover:bg-btn-fill"
+      className="group relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink transition-[background-color,transform] duration-150 hover:bg-btn-fill motion-safe:hover:scale-110 motion-safe:active:scale-95"
     >
       {dark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
       <HoverTip label="Dark mode" />
