@@ -14,6 +14,7 @@ import type { SettingEntry, SettingsOut } from '../lib/settings'
 import { settingSections } from '../lib/settings'
 import { resumeDraftSample } from '../data/profileSample'
 import { delay, demoState, nextId, nowIso } from './state'
+import { workRoutes } from './handlerWork'
 
 type DemoOptions = {
   query?: Record<string, string | number | boolean | null | undefined>
@@ -373,7 +374,7 @@ export async function handleDemoRequest<T>(
 
   await delay(250)
 
-  for (const entry of coreRoutes) {
+  for (const entry of [...coreRoutes, ...workRoutes]) {
     if (entry.method !== method) continue
     const match = entry.pattern.exec(pathname)
     if (match === null) continue

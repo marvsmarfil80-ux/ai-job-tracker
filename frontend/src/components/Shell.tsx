@@ -115,6 +115,11 @@ export default function Shell() {
           </div>
         </div>
       </header>
+      {import.meta.env.VITE_DEMO === 'true' && (
+        <p className="shrink-0 bg-chrome px-4 py-1.5 text-center text-sm text-ink-muted sm:px-6">
+          Demo with sample data. Nothing is saved or sent anywhere.
+        </p>
+      )}
       <main className="min-h-0 min-w-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-[1400px] px-4 pb-12 pt-6 sm:px-6 lg:flex lg:min-h-full lg:flex-col lg:px-8 lg:pt-8">
           <Outlet />

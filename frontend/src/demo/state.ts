@@ -12,6 +12,7 @@ import { sampleApplications } from '../data/applicationsSample'
 import { sampleFollowUps } from '../data/followUpsSample'
 import { sampleNotifications } from '../data/notificationsSample'
 import { sampleAllowedSenders, sampleEmails } from '../data/emailsSample'
+import { extraApplication, extraEmails, extraFollowUp } from './extra'
 
 export function nowIso(): string {
   return new Date().toISOString()
@@ -182,9 +183,9 @@ export const demoState: {
   settings: structuredClone(sampleSettings),
   systemStatus: structuredClone(sampleSystemStatus),
   scoreCapUsed: 0,
-  applications: structuredClone(sampleApplications),
-  followUps: structuredClone(sampleFollowUps),
+  applications: [...structuredClone(sampleApplications), structuredClone(extraApplication)],
+  followUps: [...structuredClone(sampleFollowUps), structuredClone(extraFollowUp)],
   notifications: structuredClone(sampleNotifications),
-  emails: structuredClone(sampleEmails),
+  emails: [...structuredClone(sampleEmails), ...structuredClone(extraEmails)],
   allowedSenders: structuredClone(sampleAllowedSenders),
 }
