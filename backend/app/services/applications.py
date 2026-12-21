@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import delete, exists, select
+from sqlalchemy import delete, exists, func, select, update
 from sqlalchemy.orm import Session
 
 from app.models import Application, ApplicationEvent, Email, FollowUp, Job
@@ -20,6 +20,7 @@ def build_out(application: Application, job: Job) -> ApplicationOut:
         status=application.status,
         applied_at=application.applied_at,
         notes=application.notes,
+        archived_at=application.archived_at,
         job=JobSummary.model_validate(job),
     )
 
@@ -91,7 +92,8 @@ def update_application(db: Session, application: Application, changes: dict) -> 
         change_status(db, application, new_status)
     db.commit()
 
-HISTORY_MESSAGE = "This application has history. Set its status to withdrawn instead."
+HISTORY_MESSAGE = "This application has history. Archive it instead, or set its status to withdrawn."
+ARCHIVED_MESSAGE = "This application is archived. Restore it first."
 
 
 def application_has_history(db: Session, application: Application) -> bool:
@@ -110,6 +112,26 @@ def application_has_history(db: Session, application: Application) -> bool:
         return True
     linked_email = db.scalar(select(exists().where(Email.application_id == application.id)))
     return bool(linked_email)
+
+
+def set_applications_archived(db: Session, ids: list[int], archived: bool) -> dict:
+    wanted = list(dict.fromkeys(ids))
+    found = set(db.scalars(select(Application.id).where(Application.id.in_(wanted))).all())
+    if found:
+        value = (
+            func.coalesce(Application.archived_at, func.now()) if archived else None
+        )
+        db.execute(
+            update(Application)
+            .where(Application.id.in_(found))
+            .values(archived_at=value)
+            .execution_options(synchronize_session=False)
+        )
+        db.commit()
+    return {
+        "updated": [item for item in wanted if item in found],
+        "not_found": [item for item in wanted if item not in found],
+    }
 
 
 def delete_application(db: Session, application: Application) -> None:

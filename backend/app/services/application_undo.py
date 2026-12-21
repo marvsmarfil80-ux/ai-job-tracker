@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Application, ApplicationEvent, Job
 from app.schemas.applications import ApplicationDetail
-from app.services.applications import build_detail, change_status
+from app.services.applications import ARCHIVED_MESSAGE, build_detail, change_status
 
 
 def undo_email_event(db: Session, event_id: int) -> ApplicationDetail:
@@ -18,6 +18,8 @@ def undo_email_event(db: Session, event_id: int) -> ApplicationDetail:
     application = db.get(Application, event.application_id, with_for_update=True)
     if application is None:
         raise HTTPException(status_code=404, detail="Application not found")
+    if application.archived_at is not None:
+        raise HTTPException(status_code=409, detail=ARCHIVED_MESSAGE)
     if event.email_id is not None:
         undone = db.scalar(
             select(ApplicationEvent.id)

@@ -18,6 +18,7 @@ from app.schemas.emails import (
     EmailUpdate,
 )
 from app.security import require_api_key
+from app.services.applications import ARCHIVED_MESSAGE
 from app.services.email_preview import run_preview
 from app.services.email_processing import run_email_processing
 from app.services.email_sync import finish_sync, start_sync
@@ -93,8 +94,11 @@ def change_email(
             status_code=422, detail="Only application emails can be linked"
         )
     if payload.application_id is not None:
-        if db.get(Application, payload.application_id) is None:
+        application = db.get(Application, payload.application_id)
+        if application is None:
             raise HTTPException(status_code=404, detail="Application not found")
+        if application.archived_at is not None:
+            raise HTTPException(status_code=409, detail=ARCHIVED_MESSAGE)
     email.application_id = payload.application_id
     db.commit()
     return get_email_item(db, email_id)

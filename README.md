@@ -181,7 +181,7 @@ All endpoints need `X-API-Key`, except `GET /health` (returns `{"status": "ok"}`
 | Notifications | `GET /notifications`, `PATCH /notifications/{id}` |
 | Profile | `GET /profile`, `PUT /profile` |
 | Resume draft | `POST /profile/resume/draft` (API only, does not save) |
-| Applications | `POST /applications`, `GET /applications`, `GET /applications/{id}`, `PATCH /applications/{id}`, `DELETE /applications/{id}` |
+| Applications | `POST /applications`, `GET /applications`, `POST /applications/archive`, `GET /applications/{id}`, `PATCH /applications/{id}`, `DELETE /applications/{id}` |
 | Application events | `POST /application-events/{id}/undo` |
 | Follow-ups | `POST /follow-ups`, `GET /follow-ups`, `GET /follow-ups/{id}`, `PATCH /follow-ups/{id}`, `DELETE /follow-ups/{id}` |
 | Emails | `POST /emails/process`, `POST /emails/sync`, `POST /emails/archive`, `GET /emails`, `GET /emails/{id}`, `PATCH /emails/{id}` |
@@ -213,6 +213,8 @@ The latest score row is the one with the highest `scored_at`, with the highest `
 | `pending_follow_ups` | Follow-ups whose status is `pending`. |
 | `jobs_discovered` | Jobs that are not dismissed and whose pipeline status is not `filtered_out`. |
 | `recommended_jobs` | Not dismissed jobs without an application whose latest verdict is `apply`. It equals `total` of `GET /jobs?verdict=apply&dismissed=false&has_application=false`. |
+
+Archived applications are not included in `total_applications`, `interviews` or `pending_follow_ups`.
 
 The "AI Recommended Jobs" list is `GET /jobs?verdict=apply&dismissed=false&has_application=false&sort=score_desc&limit=5`.
 
@@ -353,15 +355,18 @@ Applications are created only by you. The app never submits an application and n
 
 Endpoints:
 
-- `POST /applications` with body `{"job_id": 1, "applied_at": "<ISO 8601 with timezone>", "notes": "<text>"}`. Only `job_id` is required. The status is set to `applied` and the first history event is written. `applied_at` defaults to now and cannot be more than 1 day in the future. `notes` can have up to 2000 characters. A job in any pipeline status is accepted, except a dismissed job. A second application for the same job returns 409 with `existing_id`.
-- `GET /applications` supports `status`, `job_id`, `q` (searches job title and company), `limit` (default 50, maximum 200) and `offset`. The newest `applied_at` comes first. Each item includes a summary of its job.
-- `GET /applications/{id}` returns the application with its `events` (status history, oldest first). Each event includes `source` (`manual`, `email` or `undo`) and `email_id` (the linked email, or null).
-- `PATCH /applications/{id}` changes only `status` and `notes`. Any of the seven statuses can be set, because there are no transition rules yet. A status change writes a history event in the same transaction as the update. Setting the same status writes no event.
+- `POST /applications` with body `{"job_id": 1, "applied_at": "<ISO 8601 with timezone>", "notes": "<text>"}`. Only `job_id` is required. The status is set to `applied` and the first history event is written. `applied_at` defaults to now and cannot be more than 1 day in the future. `notes` can have up to 2000 characters. A job in any pipeline status is accepted, except a dismissed job. A second application for the same job returns 409 with `existing_id`. If the existing application is archived, the detail is `This job has an archived application. Restore it instead.`
+- `GET /applications` supports `status`, `job_id`, `q` (searches job title and company), `archived` (default `false`), `limit` (default 50, maximum 200) and `offset`. By default archived applications are hidden. `archived=true` lists only archived applications, newest archived first (`archived_at` descending, then id descending). Active applications keep the newest `applied_at` first. `total` follows the filters. Each item includes `archived_at` and a summary of its job.
+- `POST /applications/archive` with body `{"ids": [1, 2], "archived": true}` archives applications, and `"archived": false` restores them. It accepts 1 to 100 ids and is safe to repeat. The response lists `updated` and `not_found`. Archiving sets `archived_at` once (repeating keeps the first time); restoring clears it.
+- `GET /applications/{id}` returns the application with its `events` (status history, oldest first), including when it is archived. Each event includes `source` (`manual`, `email` or `undo`) and `email_id` (the linked email, or null).
+- `PATCH /applications/{id}` changes only `status` and `notes`. Any of the seven statuses can be set, because there are no transition rules yet. A status change writes a history event in the same transaction as the update. Setting the same status writes no event. An archived application is read-only: it returns `409` with `This application is archived. Restore it first.` Undo of an email status change on an archived application returns the same `409`.
 - `DELETE /applications/{id}` is described below.
 
 Statuses: `applied`, `under_review`, `assessment`, `interview`, `offer`, `rejected`, `withdrawn`.
 
-Deleting: `DELETE /applications/{id}` removes an application only if it has no history. That means its status is `applied`, it has exactly one history event (the first one, written when you created it) and no email is linked to it. It deletes the application, that event and its follow-ups in one transaction and returns `204`. Otherwise it returns `409` with `This application has history. Set its status to withdrawn instead.`, and `404` if the application does not exist. Notifications that point to it are kept. After a delete, the job appears again in `awaiting_apply=true` if it was opened and is not dismissed.
+Deleting: `DELETE /applications/{id}` removes an application if it is archived (even with history) or if it has no history. No history means its status is `applied`, it has exactly one history event (the first one, written when you created it) and no email is linked to it. It deletes the application, its history events and its follow-ups in one transaction, unlinks emails (their `application_id` becomes null) and returns `204`. Otherwise it returns `409` with `This application has history. Archive it instead, or set its status to withdrawn.`, and `404` if the application does not exist. Notifications that point to it are kept. After a delete, the job appears again in `awaiting_apply=true` if it was opened and is not dismissed.
+
+Archived applications are excluded from dashboard counts, follow-up lists, overdue reminders and automatic email matching. Email processing does not change their status and creates no notification for them.
 
 `POST /applications` for a dismissed job returns `409` with `This job is dismissed. Restore it first.`
 
@@ -385,15 +390,15 @@ curl -s -X POST -H "X-API-Key: <API_KEY>" -H "Content-Type: application/json" -d
 
 A follow-up is a simple to-do item attached to one application. It has a title, an optional due date and a status (`pending` or `completed`). The server sets `completed_at` when a follow-up becomes `completed` and clears it when it goes back to `pending`.
 
-- `POST /follow-ups` creates a follow-up (`application_id`, `title`, optional `due_date` as `YYYY-MM-DD`).
-- `GET /follow-ups` lists follow-ups. Filters: `status`, `application_id`, `overdue`, `limit`, `offset`.
-- `GET /follow-ups/{id}` returns one follow-up with a short summary of its application.
+- `POST /follow-ups` creates a follow-up (`application_id`, `title`, optional `due_date` as `YYYY-MM-DD`). Creating a follow-up for an archived application returns `409` with `This application is archived. Restore it first.`
+- `GET /follow-ups` lists follow-ups. Filters: `status`, `application_id`, `overdue`, `limit`, `offset`. Follow-ups of archived applications are hidden, and `total` excludes them.
+- `GET /follow-ups/{id}` returns one follow-up with a short summary of its application. It still works for a follow-up of an archived application.
 - `PATCH /follow-ups/{id}` changes `title`, `due_date` (null clears it) or `status`.
 - `DELETE /follow-ups/{id}` deletes a follow-up. Follow-ups are also deleted together with their application when that application is deleted.
 
 A follow-up is overdue when it is pending and its due date is before today in the Asia/Manila time zone. A due date of today is not overdue. `is_overdue` is calculated on every response and is not stored.
 
-Reminders: the scheduler checks for overdue follow-ups on its first tick after startup and then at most once per hour. Each overdue follow-up gets one in-app notification of type `follow_up_overdue` with the link `/follow-ups/{id}`. A follow-up is not notified again unless its due date is moved later and passes again. Completed follow-ups and follow-ups without a due date never notify. Follow-ups on rejected or withdrawn applications do not create new reminders. Notifications that already exist are kept.
+Reminders: the scheduler checks for overdue follow-ups on its first tick after startup and then at most once per hour. Each overdue follow-up gets one in-app notification of type `follow_up_overdue` with the link `/follow-ups/{id}`. A follow-up is not notified again unless its due date is moved later and passes again. Completed follow-ups and follow-ups without a due date never notify. Follow-ups on rejected, withdrawn or archived applications do not create new reminders. Notifications that already exist are kept.
 
 The setting `followup_reminders_enabled` (default `true`) turns reminders on or off.
 
@@ -421,7 +426,7 @@ Job alerts (`job_alert`): the HTML is read with the Python standard library only
 
 Application emails (`application`): only the sender, the subject and a snippet are sent to Groq, each cut to 200 characters. The email body is never sent. Groq must answer with JSON containing only `class` (`confirmation`, `interview`, `assessment`, `info_request`, `rejection`, `offer` or `unknown`) and an integer `confidence` from 0 to 100. Anything else is invalid. Two invalid answers in a row mark the email as `error`. An `unknown` email is marked processed with no class, no notification and no change to any application.
 
-Linking: an email is linked to an application when the job company appears as a whole word in the subject or snippet. Withdrawn applications and company names shorter than 3 characters are ignored. If there is not exactly one match, nothing is linked and an `email_needs_review` notification is created. You can link or unlink by hand with `PATCH /emails/{id}` and body `{"application_id": 1}` or `{"application_id": null}`. This never changes the application status.
+Linking: an email is linked to an application when the job company appears as a whole word in the subject or snippet. Withdrawn and archived applications and company names shorter than 3 characters are ignored. If there is not exactly one match, nothing is linked and an `email_needs_review` notification is created. You can link or unlink by hand with `PATCH /emails/{id}` and body `{"application_id": 1}` or `{"application_id": null}`. Linking to an archived application returns `409` with `This application is archived. Restore it first.` This never changes the application status. Automatic status changes also do nothing for an archived application: no status change, no history event and no notification.
 
 Automatic status change: the status changes only when all of these are true:
 

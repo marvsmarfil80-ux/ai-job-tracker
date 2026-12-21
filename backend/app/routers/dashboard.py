@@ -18,14 +18,27 @@ def get_summary(db: Session = Depends(get_db)):
     apply_threshold, _ = get_thresholds(db)
     latest = latest_scores()
 
-    total_applications = db.scalar(select(func.count()).select_from(Application))
+    total_applications = db.scalar(
+        select(func.count())
+        .select_from(Application)
+        .where(Application.archived_at.is_(None))
+    )
     interviews = db.scalar(
         select(func.count())
         .select_from(Application)
-        .where(Application.status == "interview")
+        .where(
+            Application.status == "interview",
+            Application.archived_at.is_(None),
+        )
     )
     pending_follow_ups = db.scalar(
-        select(func.count()).select_from(FollowUp).where(FollowUp.status == "pending")
+        select(func.count())
+        .select_from(FollowUp)
+        .join(Application, Application.id == FollowUp.application_id)
+        .where(
+            FollowUp.status == "pending",
+            Application.archived_at.is_(None),
+        )
     )
     jobs_discovered = db.scalar(
         select(func.count())

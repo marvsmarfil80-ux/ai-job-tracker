@@ -264,6 +264,8 @@ def apply_to_application(
     if application is None:
         notify_review(db, email["id"], REASON_NO_MATCH)
         return Counter(needs_review=1)
+    if application.archived_at is not None:
+        return Counter()
     allowed = sender_is_allowed(db, email["sender"], "application")
     decision = decide(
         label, confidence, application.status, cfg.auto_enabled, cfg.min_confidence, allowed

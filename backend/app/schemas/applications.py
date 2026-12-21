@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta, timezone
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -78,6 +78,7 @@ class ApplicationOut(BaseModel):
     status: str
     applied_at: datetime | None
     notes: str | None
+    archived_at: datetime | None
     job: JobSummary
 
 
@@ -90,6 +91,20 @@ class ApplicationList(BaseModel):
     total: int
     limit: int
     offset: int
+
+
+class ApplicationArchiveRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    ids: list[Annotated[int, Field(strict=True, ge=1, le=MAX_ID)]] = Field(
+        min_length=1, max_length=100
+    )
+    archived: bool = Field(strict=True)
+
+
+class ApplicationArchiveResponse(BaseModel):
+    updated: list[int]
+    not_found: list[int]
 
 
 

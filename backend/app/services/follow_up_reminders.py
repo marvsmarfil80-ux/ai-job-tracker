@@ -18,6 +18,7 @@ SELECT_NEEDING_REMINDER = text(
     "join jobs j on j.id = a.job_id "
     "where f.status = 'pending' and f.due_date is not null and f.due_date < :today "
     "and a.status not in ('rejected', 'withdrawn') "
+    "and a.archived_at is null "
     "and not exists ("
     "select 1 from notifications n "
     "where n.type = 'follow_up_overdue' "

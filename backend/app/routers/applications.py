@@ -8,6 +8,8 @@ from app.db import get_db
 from app.models import Application, Job
 from app.schemas.applications import (
     MAX_ID,
+    ApplicationArchiveRequest,
+    ApplicationArchiveResponse,
     ApplicationCreate,
     ApplicationDetail,
     ApplicationList,
@@ -18,14 +20,18 @@ from app.schemas.applications import (
 
 from app.security import require_api_key
 from app.services.applications import (
+    ARCHIVED_MESSAGE,
     HISTORY_MESSAGE,
     application_has_history,
     build_detail,
     build_out,
     create_application,
     delete_application,
+    set_applications_archived,
     update_application,
 )
+
+ARCHIVED_DUPLICATE_MESSAGE = "This job has an archived application. Restore it instead."
 
 router = APIRouter(
     prefix="/applications", tags=["applications"], dependencies=[Depends(require_api_key)]
@@ -34,13 +40,15 @@ router = APIRouter(
 ApplicationId = Path(ge=1, le=MAX_ID)
 
 
-def duplicate_response(existing_id: int) -> JSONResponse:
+def duplicate_response(existing: Application) -> JSONResponse:
+    detail = (
+        ARCHIVED_DUPLICATE_MESSAGE
+        if existing.archived_at is not None
+        else "Application already exists for this job"
+    )
     return JSONResponse(
         status_code=409,
-        content={
-            "detail": "Application already exists for this job",
-            "existing_id": existing_id,
-        },
+        content={"detail": detail, "existing_id": existing.id},
     )
 
 
@@ -58,18 +66,25 @@ def create(payload: ApplicationCreate, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Job not found")
     if job.dismissed_at is not None:
         raise HTTPException(status_code=409, detail="This job is dismissed. Restore it first.")
-    existing_id = db.scalar(select(Application.id).where(Application.job_id == payload.job_id))
-    if existing_id is not None:
-        return duplicate_response(existing_id)
+    existing = db.scalar(select(Application).where(Application.job_id == payload.job_id))
+    if existing is not None:
+        return duplicate_response(existing)
     try:
         application = create_application(db, payload)
     except IntegrityError:
         db.rollback()
-        existing_id = db.scalar(select(Application.id).where(Application.job_id == payload.job_id))
-        if existing_id is not None:
-            return duplicate_response(existing_id)
+        existing = db.scalar(select(Application).where(Application.job_id == payload.job_id))
+        if existing is not None:
+            return duplicate_response(existing)
         raise
     return build_out(application, job)
+
+
+@router.post("/archive", response_model=ApplicationArchiveResponse)
+def archive_applications(
+    payload: ApplicationArchiveRequest, db: Session = Depends(get_db)
+):
+    return set_applications_archived(db, payload.ids, payload.archived)
 
 
 @router.get("", response_model=ApplicationList)
@@ -77,11 +92,16 @@ def list_applications(
     status: ApplicationStatus | None = None,
     job_id: int | None = Query(default=None, ge=1, le=MAX_ID),
     q: str | None = Query(default=None, min_length=1, max_length=200),
+    archived: bool = False,
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0, le=1000000),
     db: Session = Depends(get_db),
 ):
-    conditions = []
+    conditions = [
+        Application.archived_at.is_not(None)
+        if archived
+        else Application.archived_at.is_(None)
+    ]
     if status is not None:
         conditions.append(Application.status == status)
     if job_id is not None:
@@ -99,11 +119,15 @@ def list_applications(
         .join(Job, Job.id == Application.job_id)
         .where(*conditions)
     )
+    if archived:
+        ordering = (Application.archived_at.desc(), Application.id.desc())
+    else:
+        ordering = (Application.applied_at.desc().nulls_last(), Application.id.desc())
     rows = db.execute(
         select(Application, Job)
         .join(Job, Job.id == Application.job_id)
         .where(*conditions)
-        .order_by(Application.applied_at.desc().nulls_last(), Application.id.desc())
+        .order_by(*ordering)
         .limit(limit)
         .offset(offset)
     ).all()
@@ -125,6 +149,8 @@ def change_application(
     db: Session = Depends(get_db),
 ):
     application = get_application_or_404(db, application_id)
+    if application.archived_at is not None:
+        raise HTTPException(status_code=409, detail=ARCHIVED_MESSAGE)
     update_application(db, application, payload.model_dump(exclude_unset=True))
     job = db.get(Job, application.job_id)
     return build_detail(db, application, job)
@@ -132,7 +158,7 @@ def change_application(
 @router.delete("/{application_id}", status_code=204)
 def remove_application(application_id: int = ApplicationId, db: Session = Depends(get_db)):
     application = get_application_or_404(db, application_id)
-    if application_has_history(db, application):
+    if application.archived_at is None and application_has_history(db, application):
         raise HTTPException(status_code=409, detail=HISTORY_MESSAGE)
     delete_application(db, application)
 

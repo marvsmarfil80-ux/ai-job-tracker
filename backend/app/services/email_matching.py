@@ -11,7 +11,7 @@ NON_WORD = re.compile(r"[\W_]+")
 SELECT_CANDIDATES = text(
     "select a.id, a.status, j.title, j.company "
     "from applications a join jobs j on j.id = a.job_id "
-    "where a.status <> 'withdrawn' and j.company is not null "
+    "where a.status <> 'withdrawn' and a.archived_at is null and j.company is not null "
     "order by a.id"
 )
 SELECT_ALLOWED = text(

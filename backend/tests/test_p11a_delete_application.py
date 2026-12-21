@@ -9,7 +9,7 @@ from app.db import engine
 from app.main import app
 
 BASE = "https://example.com/p11a-delete"
-HISTORY_MESSAGE = "This application has history. Set its status to withdrawn instead."
+HISTORY_MESSAGE = "This application has history. Archive it instead, or set its status to withdrawn."
 
 counter = itertools.count(1)
 

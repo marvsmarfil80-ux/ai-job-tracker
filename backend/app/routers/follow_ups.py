@@ -16,6 +16,7 @@ from app.schemas.follow_ups import (
     FollowUpUpdate,
 )
 from app.security import require_api_key
+from app.services.applications import ARCHIVED_MESSAGE
 from app.services.clock import get_now, manila_today
 from app.services.follow_ups import (
     build_detail,
@@ -54,8 +55,11 @@ def create(
     db: Session = Depends(get_db),
     now: datetime = Depends(get_now),
 ):
-    if db.get(Application, payload.application_id) is None:
+    application = db.get(Application, payload.application_id)
+    if application is None:
         raise HTTPException(status_code=404, detail="Application not found")
+    if application.archived_at is not None:
+        raise HTTPException(status_code=409, detail=ARCHIVED_MESSAGE)
     follow_up = create_follow_up(db, payload)
     return build_out(follow_up, manila_today(now))
 
@@ -71,7 +75,7 @@ def list_follow_ups(
     now: datetime = Depends(get_now),
 ):
     today = manila_today(now)
-    conditions = []
+    conditions = [Application.archived_at.is_(None)]
     if status is not None:
         conditions.append(FollowUp.status == status)
     if application_id is not None:
@@ -81,7 +85,12 @@ def list_follow_ups(
     if overdue is False:
         conditions.append(not_(overdue_condition(today)))
 
-    total = db.scalar(select(func.count()).select_from(FollowUp).where(*conditions))
+    total = db.scalar(
+        select(func.count())
+        .select_from(FollowUp)
+        .join(Application, Application.id == FollowUp.application_id)
+        .where(*conditions)
+    )
     rows = db.execute(
         joined_select()
         .where(*conditions)
