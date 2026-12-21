@@ -24,6 +24,10 @@ async function request<T>(
   path: string,
   options: { query?: Query; body?: unknown; raw?: { data: Blob; contentType: string } } = {},
 ): Promise<T> {
+  if (import.meta.env.VITE_DEMO === 'true') {
+    const { handleDemoRequest } = await import('../demo/handler')
+    return handleDemoRequest<T>(method, path, options)
+  }
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
 
