@@ -118,7 +118,7 @@ export default function ResumeDraftCard({
                 if (selectedFile) onCreate(selectedFile)
               }}
               disabled={!selectedFile || busy}
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-subtle"
+              className="btn-primary inline-flex items-center justify-center gap-1.5"
             >
               <FileText size={16} aria-hidden="true" />
               Create draft

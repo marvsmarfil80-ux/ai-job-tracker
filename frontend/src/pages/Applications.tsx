@@ -441,7 +441,7 @@ export default function Applications() {
             onClick={() => setShowFilters((value) => !value)}
             aria-expanded={showFilters}
             aria-controls="application-filters"
-            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-accent-600 px-3.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700"
+            className="btn-primary inline-flex items-center gap-2 whitespace-nowrap"
           >
             <ListFilter size={16} aria-hidden="true" />
             Filter applications

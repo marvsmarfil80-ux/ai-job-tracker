@@ -41,7 +41,7 @@ export default function MarkAppliedForm({
           onClick={() => onConfirm(notes)}
           disabled={disabled}
           aria-label={saving ? `Saving application for ${jobTitle}` : `Mark as applied: ${jobTitle}`}
-          className="inline-flex h-10 items-center rounded-lg bg-accent-600 px-3 text-sm font-medium text-white enabled:hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn-primary inline-flex items-center"
         >
           {saving ? 'Saving...' : 'Mark as applied'}
         </button>

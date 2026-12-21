@@ -31,7 +31,7 @@ const APPLICATION_GONE_TEXT = 'This application no longer exists. Choose another
 const cardClass = 'rounded-card bg-surface'
 
 const primaryButton =
-  'inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto'
+  'btn-primary inline-flex w-full items-center justify-center gap-2 sm:w-auto'
 
 const secondaryButton =
   'btn-secondary disabled:cursor-not-allowed'

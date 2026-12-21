@@ -228,7 +228,7 @@ export default function Notifications() {
             type="button"
             onClick={handleMarkAll}
             disabled={unreadCount === 0 || busyActive || loaded === null}
-            className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+            className="btn-primary inline-flex w-full items-center justify-center gap-1.5 sm:w-auto"
           >
             <CheckCheck size={16} aria-hidden="true" />
             {busy === 'all' ? 'Marking...' : 'Mark all read'}
