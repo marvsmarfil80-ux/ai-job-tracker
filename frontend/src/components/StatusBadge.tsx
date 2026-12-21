@@ -1,24 +1,22 @@
 import type { ReactNode } from 'react'
 
-const tones = {
-  ok: 'bg-ok-soft text-ok-ink',
-  info: 'bg-info-soft text-info-ink',
-  idle: 'bg-idle-soft text-idle-ink',
-  warn: 'bg-warn-soft text-warn-ink',
-  err: 'bg-err-soft text-err-ink',
+const dots = {
+  ok: 'bg-ok-ink',
+  info: 'bg-info-ink',
+  idle: 'bg-idle-ink',
+  warn: 'bg-warn-ink',
+  err: 'bg-err-ink',
 } as const
 
 type StatusBadgeProps = {
-  tone: keyof typeof tones
+  tone: keyof typeof dots
   children: ReactNode
 }
 
 export default function StatusBadge({ tone, children }: StatusBadgeProps) {
   return (
-    <span
-      className={`inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[13px] font-medium ${tones[tone]}`}
-    >
-      <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
+    <span className="inline-flex w-fit min-w-28 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-idle-soft px-2.5 py-0.5 text-[13px] font-medium text-ink">
+      <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${dots[tone]}`} />
       {children}
     </span>
   )

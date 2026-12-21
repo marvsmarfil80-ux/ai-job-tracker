@@ -297,7 +297,7 @@ export default function FollowUpList({
                       ) : (
                         <>
                           <span
-                            className={`text-[13px] ${item.is_overdue ? 'font-medium text-warn-ink' : 'text-ink-muted'}`}
+                            className={`text-[13px] ${item.is_overdue ? 'font-medium text-ink' : 'text-ink-muted'}`}
                           >
                             {formatDueDate(item.due_date)}
                           </span>
