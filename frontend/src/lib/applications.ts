@@ -1,3 +1,4 @@
+import { api } from './api'
 import type { Tone } from './hunt'
 
 export type ApplicationStatus =
@@ -23,6 +24,7 @@ export type ApplicationOut = {
   status: ApplicationStatus
   applied_at: string | null
   notes: string | null
+  archived_at?: string | null
   job: ApplicationJob
 }
 
@@ -55,7 +57,8 @@ export const APPLICATION_PAGE_SIZE = 25
 
 export const NOTES_MAX = 2000
 
-export const HISTORY_TEXT = 'This application has history. Set its status to withdrawn instead.'
+export const HISTORY_TEXT =
+  'This application has history. Archive it instead, or set its status to withdrawn.'
 
 export const statusOptions: { value: ApplicationStatus; label: string }[] = [
   { value: 'applied', label: 'Applied' },
@@ -85,8 +88,19 @@ export function applicationStatusTone(status: string): Tone {
   return tones[status as ApplicationStatus] ?? 'idle'
 }
 
+export function isArchived(item: { archived_at?: string | null }): boolean {
+  return (item.archived_at ?? null) !== null
+}
+
 export function canDelete(detail: ApplicationDetail): boolean {
-  return detail.status === 'applied' && detail.events.length === 1
+  return isArchived(detail) || (detail.status === 'applied' && detail.events.length === 1)
+}
+
+export function setApplicationsArchived(
+  ids: number[],
+  archived: boolean,
+): Promise<{ updated: number[]; not_found: number[] }> {
+  return api.post<{ updated: number[]; not_found: number[] }>('/applications/archive', { ids, archived })
 }
 
 export function undoableEventId(detail: ApplicationDetail): number | null {

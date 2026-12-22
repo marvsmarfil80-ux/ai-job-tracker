@@ -160,6 +160,15 @@ function buildJobs(): JobOut[] {
   return [...base, ...structuredClone(extraApplyJobs)]
 }
 
+const demoApplications: ApplicationDetail[] = [
+  ...structuredClone(sampleApplications),
+  structuredClone(extraApplication),
+]
+for (const app of demoApplications) {
+  if (app.id === 416) app.archived_at = '2026-11-27T03:00:00Z'
+  if (app.id === 417) app.archived_at = '2026-11-26T09:00:00Z'
+}
+
 export const demoState: {
   jobs: JobOut[]
   hiddenNextHunt: JobOut[]
@@ -183,7 +192,7 @@ export const demoState: {
   settings: structuredClone(sampleSettings),
   systemStatus: structuredClone(sampleSystemStatus),
   scoreCapUsed: 0,
-  applications: [...structuredClone(sampleApplications), structuredClone(extraApplication)],
+  applications: demoApplications,
   followUps: [...structuredClone(sampleFollowUps), structuredClone(extraFollowUp)],
   notifications: structuredClone(sampleNotifications),
   emails: [...structuredClone(sampleEmails), ...structuredClone(extraEmails)],

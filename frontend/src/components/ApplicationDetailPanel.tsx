@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import {
+  Archive,
+  ArchiveRestore,
   Check,
   CircleAlert,
   ClipboardList,
@@ -17,6 +19,7 @@ import {
   applicationStatusLabel,
   applicationStatusTone,
   canDelete,
+  isArchived,
   undoableEventId,
 } from '../lib/applications'
 import { sourceLabel } from '../lib/sources'
@@ -26,7 +29,7 @@ import EmptyState from './EmptyState'
 import StatusMenu from './StatusMenu'
 import SkeletonBlock from './SkeletonBlock'
 
-export type DetailBusy = 'status' | 'notes' | 'delete' | 'undo'
+export type DetailBusy = 'status' | 'notes' | 'delete' | 'undo' | 'archive' | 'restore'
 
 type ApplicationDetailPanelProps = {
   detail: ApplicationDetail | null
@@ -36,6 +39,8 @@ type ApplicationDetailPanelProps = {
   onSave: (changes: ApplicationChanges) => Promise<boolean>
   onDelete: () => Promise<boolean>
   onUndo: (eventId: number) => Promise<boolean>
+  onArchive: () => Promise<boolean>
+  onRestore: () => Promise<boolean>
 }
 
 type DetailBodyProps = Omit<ApplicationDetailPanelProps, 'detail'> & {
@@ -59,13 +64,14 @@ const confirmButton =
 
 const sectionLabel = 'text-sm font-medium text-ink'
 
-function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }: DetailBodyProps) {
+function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo, onArchive, onRestore }: DetailBodyProps) {
   const [draftStatus, setDraftStatus] = useState<ApplicationStatus>(detail.status)
   const [editingNotes, setEditingNotes] = useState(false)
   const [draftNotes, setDraftNotes] = useState(detail.notes ?? '')
   const [confirming, setConfirming] = useState(false)
   const [confirmingUndo, setConfirmingUndo] = useState(false)
 
+  const archived = isArchived(detail)
   const statusChanged = draftStatus !== detail.status
   const trimmedNotes = draftNotes.trim()
   const notesChanged = trimmedNotes !== (detail.notes ?? '')
@@ -103,6 +109,12 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }:
 
   return (
     <section className="rounded-card bg-surface p-6 shadow-card">
+      {archived && (
+        <div className="mb-5 flex items-start gap-2 rounded-lg bg-info-soft px-4 py-3 text-sm text-info-ink">
+          <Archive size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+          Archived. Restore it to make changes.
+        </div>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <p className={`${sectionLabel} flex items-center gap-2`}>
@@ -126,7 +138,7 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }:
             Open listing
             <ExternalLink size={14} aria-hidden="true" />
           </a>
-          {!editingNotes && (
+          {!editingNotes && !archived && (
             <button
               type="button"
               onClick={() => setEditingNotes(true)}
@@ -147,11 +159,13 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }:
             <StatusBadge tone={applicationStatusTone(detail.status)}>
               {applicationStatusLabel(detail.status)}
             </StatusBadge>
-            <StatusMenu value={draftStatus} disabled={disabled || editingNotes} onSelect={setDraftStatus} />
+            {!archived && (
+              <StatusMenu value={draftStatus} disabled={disabled || editingNotes} onSelect={setDraftStatus} />
+            )}
           </div>
         </div>
 
-        {statusChanged && (
+        {!archived && statusChanged && (
           <div className="mt-3 rounded-lg bg-sunken px-4 py-3">
             <div className="flex flex-wrap items-center gap-3">
               <p className="text-sm text-ink">
@@ -179,12 +193,12 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }:
             </div>
             {deletable && (
               <p className="mt-2 text-[13px] text-ink-muted">
-                This adds a history entry, so this application can no longer be deleted.
+                This adds a history entry, so this application can no longer be deleted. You can still archive it.
               </p>
             )}
           </div>
         )}
-        {undoEventId !== null && !statusChanged && (
+        {!archived && undoEventId !== null && !statusChanged && (
           <div className="mt-3 rounded-lg bg-info-soft px-4 py-3">
             {confirmingUndo ? (
               <div className="flex flex-wrap items-center gap-3">
@@ -320,11 +334,70 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }:
       )}
 
       <div className="mt-6 border-t border-line pt-5">
-        {!deletable ? (
-          <p className="flex items-start gap-2 rounded-lg bg-warn-soft px-4 py-3 text-sm text-warn-ink">
-            <CircleAlert size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-            {HISTORY_TEXT}
-          </p>
+        {archived ? (
+          confirming ? (
+            <div className="rounded-lg bg-sunken p-4">
+              <p className="text-sm text-ink">
+                Delete permanently? Its status history and follow-ups are deleted too. Emails stay but are unlinked. This cannot be undone.
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  disabled={disabled}
+                  className={confirmButton}
+                >
+                  <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
+                  {busy === 'delete' ? 'Deleting...' : 'Delete permanently'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirming(false)}
+                  disabled={disabled}
+                  className={outlineButton}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void onRestore()}
+                disabled={disabled}
+                className={primaryButton}
+              >
+                <ArchiveRestore size={16} strokeWidth={1.75} aria-hidden="true" />
+                {busy === 'restore' ? 'Restoring...' : 'Restore'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirming(true)}
+                disabled={disabled}
+                className={dangerButton}
+              >
+                <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
+                Delete permanently
+              </button>
+            </div>
+          )
+        ) : !deletable ? (
+          <div className="space-y-3">
+            <p className="flex items-start gap-2 rounded-lg bg-warn-soft px-4 py-3 text-sm text-warn-ink">
+              <CircleAlert size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+              {HISTORY_TEXT}
+            </p>
+            <button
+              type="button"
+              onClick={() => void onArchive()}
+              disabled={disabled || statusChanged || editingNotes}
+              className={outlineButton}
+            >
+              <Archive size={16} strokeWidth={1.75} aria-hidden="true" />
+              Archive
+            </button>
+          </div>
         ) : confirming ? (
           <div className="rounded-lg bg-sunken p-4">
             <p className="text-sm text-ink">
@@ -351,15 +424,26 @@ function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo }:
             </div>
           </div>
         ) : (
-          <button
-            type="button"
-            onClick={() => setConfirming(true)}
-            disabled={disabled || statusChanged || editingNotes}
-            className={dangerButton}
-          >
-            <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
-            Delete application
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void onArchive()}
+              disabled={disabled || statusChanged || editingNotes}
+              className={outlineButton}
+            >
+              <Archive size={16} strokeWidth={1.75} aria-hidden="true" />
+              Archive
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirming(true)}
+              disabled={disabled || statusChanged || editingNotes}
+              className={dangerButton}
+            >
+              <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
+              Delete application
+            </button>
+          </div>
         )}
       </div>
     </section>

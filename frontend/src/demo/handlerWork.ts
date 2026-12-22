@@ -81,14 +81,25 @@ function toApplicationOut(app: ApplicationDetail): ApplicationOut {
     status: app.status,
     applied_at: app.applied_at,
     notes: app.notes,
+    archived_at: app.archived_at ?? null,
     job: { ...app.job },
   }
 }
 
 function listApplications(query: Record<string, string>): ApplicationList {
+  const archived = queryBool(query, 'archived')
   const status = query.status ?? ''
   const search = (query.q ?? '').trim().toLowerCase()
-  const filtered = demoState.applications.filter((app) => {
+  const matching = demoState.applications.filter((app) =>
+    archived ? app.archived_at != null : app.archived_at == null,
+  )
+  const ordered = archived
+    ? [...matching].sort(
+        (a, b) =>
+          Date.parse(b.archived_at ?? '') - Date.parse(a.archived_at ?? '') || b.id - a.id,
+      )
+    : matching
+  const filtered = ordered.filter((app) => {
     if (status !== '' && app.status !== status) return false
     if (search !== '') {
       const title = app.job.title.toLowerCase()
@@ -128,6 +139,15 @@ function createApplication(body: unknown): ApplicationDetail {
   }
   const job = demoState.jobs.find((item) => item.id === body.job_id)
   if (job === undefined) throw new ApiError(404, 'Not found.')
+  const existing = demoState.applications.find((item) => item.job_id === job.id)
+  if (existing !== undefined) {
+    throw new ApiError(
+      409,
+      existing.archived_at != null
+        ? 'This job has an archived application. Restore it instead.'
+        : 'Application already exists for this job',
+    )
+  }
   const status: ApplicationStatus =
     body.status === undefined
       ? 'applied'
@@ -149,6 +169,7 @@ function createApplication(body: unknown): ApplicationDetail {
     status,
     applied_at: now,
     notes,
+    archived_at: null,
     job: {
       id: job.id,
       title: job.title,
@@ -174,6 +195,9 @@ function createApplication(body: unknown): ApplicationDetail {
 
 function patchApplication(idText: string, body: unknown): ApplicationDetail {
   const app = findApplication(idText)
+  if (app.archived_at != null) {
+    throw new ApiError(409, 'This application is archived. Restore it first.')
+  }
   if (!isRecord(body)) throw new ApiError(422, 'Some fields are invalid.')
   if ('status' in body && !isApplicationStatus(body.status)) {
     throw new ApiError(422, 'Some fields are invalid.')
@@ -201,13 +225,51 @@ function patchApplication(idText: string, body: unknown): ApplicationDetail {
   return app
 }
 
+function archiveApplications(body: unknown): ArchiveResult {
+  if (
+    !isRecord(body) ||
+    !Array.isArray(body.ids) ||
+    !body.ids.every((id) => typeof id === 'number') ||
+    typeof body.archived !== 'boolean'
+  ) {
+    throw new ApiError(422, 'Some fields are invalid.')
+  }
+  const updated: number[] = []
+  const notFound: number[] = []
+  const seen = new Set<number>()
+  for (const id of body.ids as number[]) {
+    if (seen.has(id)) continue
+    seen.add(id)
+    const app = demoState.applications.find((item) => item.id === id)
+    if (app === undefined) {
+      notFound.push(id)
+    } else {
+      app.archived_at = body.archived ? nowIso() : null
+      updated.push(id)
+    }
+  }
+  return { updated, not_found: notFound }
+}
+
 function deleteApplication(idText: string): undefined {
   const app = findApplication(idText)
-  if (app.events.length !== 1 || app.events[0].source !== 'manual') {
-    throw new ApiError(409, 'This application has history. Set its status to withdrawn instead.')
+  if (
+    app.archived_at == null &&
+    (app.events.length !== 1 || app.events[0].source !== 'manual')
+  ) {
+    throw new ApiError(
+      409,
+      'This application has history. Archive it instead, or set its status to withdrawn.',
+    )
   }
   const index = demoState.applications.findIndex((item) => item.id === app.id)
   demoState.applications.splice(index, 1)
+  for (let i = demoState.followUps.length - 1; i >= 0; i -= 1) {
+    if (demoState.followUps[i].application_id === app.id) demoState.followUps.splice(i, 1)
+  }
+  for (const email of demoState.emails) {
+    if (email.application !== null && email.application.id === app.id) email.application = null
+  }
   const job = demoState.jobs.find((item) => item.id === app.job_id)
   if (job !== undefined) job.application_id = null
   return undefined
@@ -219,6 +281,9 @@ function undoEvent(eventIdText: string): ApplicationDetail {
     item.events.some((event) => event.id === eventId),
   )
   if (app === undefined) throw new ApiError(404, 'Not found.')
+  if (app.archived_at != null) {
+    throw new ApiError(409, 'This application is archived. Restore it first.')
+  }
   const event = app.events.find((item) => item.id === eventId)
   if (event === undefined) throw new ApiError(404, 'Not found.')
   let latest = app.events[0]
@@ -269,7 +334,11 @@ function followUpDetail(item: FollowUpDetail): FollowUpDetail {
 function listFollowUps(query: Record<string, string>): FollowUpList {
   const status = query.status ?? ''
   const overdue = queryBool(query, 'overdue')
+  const archivedIds = new Set(
+    demoState.applications.filter((app) => app.archived_at != null).map((app) => app.id),
+  )
   const filtered = demoState.followUps.map(followUpDetail).filter((item) => {
+    if (archivedIds.has(item.application_id)) return false
     if (status !== '' && item.status !== status) return false
     if (overdue && !item.is_overdue) return false
     return true
@@ -304,6 +373,9 @@ function createFollowUp(body: unknown): FollowUpDetail {
   }
   const app = demoState.applications.find((entry) => entry.id === body.application_id)
   if (app === undefined) throw new ApiError(404, 'Not found.')
+  if (app.archived_at != null) {
+    throw new ApiError(409, 'This application is archived. Restore it first.')
+  }
   const dueDate = typeof body.due_date === 'string' ? body.due_date : null
   const detail: FollowUpDetail = {
     id: nextId(demoState.followUps),
@@ -462,6 +534,9 @@ function linkEmail(idText: string, body: unknown): EmailOut {
   }
   const app = demoState.applications.find((entry) => entry.id === body.application_id)
   if (app === undefined) throw new ApiError(404, 'Not found.')
+  if (app.archived_at != null) {
+    throw new ApiError(409, 'This application is archived. Restore it first.')
+  }
   const linked: LinkedApplication = {
     id: app.id,
     status: app.status,
@@ -561,6 +636,7 @@ function patchAllowedSender(idText: string, body: unknown): AllowedSender {
 
 export const workRoutes: WorkRoute[] = [
   route('GET', '/applications', ({ query }) => listApplications(query)),
+  route('POST', '/applications/archive', ({ body }) => archiveApplications(body)),
   route('POST', '/applications', ({ body }) => createApplication(body)),
   route('GET', '/applications/:id', ({ params }) => findApplication(params.id)),
   route('PATCH', '/applications/:id', ({ params, body }) => patchApplication(params.id, body)),

@@ -17,6 +17,7 @@ type ApplicationListProps = {
   disabled: boolean
   refreshing: boolean
   filtersActive: boolean
+  view: 'active' | 'archived'
   onSelect: (id: number) => void
   onPrevious: () => void
   onNext: () => void
@@ -63,6 +64,7 @@ export default function ApplicationList({
   disabled,
   refreshing,
   filtersActive,
+  view,
   onSelect,
   onPrevious,
   onNext,
@@ -82,6 +84,14 @@ export default function ApplicationList({
               Clear filters
             </button>
           }
+        />
+      )
+    }
+    if (view === 'archived') {
+      return (
+        <EmptyState
+          title="Nothing archived yet."
+          hint="Archived applications appear here. You can restore or delete them."
         />
       )
     }
@@ -107,7 +117,9 @@ export default function ApplicationList({
         <p className="text-sm font-semibold tabular-nums text-ink">
           {total} {total === 1 ? 'application' : 'applications'}
         </p>
-        <p className="text-[13px] text-ink-subtle">Newest first</p>
+        <p className="text-[13px] text-ink-subtle">
+          {view === 'archived' ? 'Recently archived' : 'Newest first'}
+        </p>
       </div>
 
       {items.length === 0 ? (

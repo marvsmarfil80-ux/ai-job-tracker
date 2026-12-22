@@ -2,7 +2,7 @@
 
 A personal web app that automatically searches for remote jobs (as far as each site allows), tracks job applications, and monitors job-related Gmail messages. It is built for personal use and as a portfolio project.
 
-> **Status:** The backend is complete through phase P11c. The frontend is postponed. There is no UI yet: use `curl`, `psql` and `pytest`.
+> **Status:** The backend and the web frontend are built. A live demo with invented sample data is available at https://ai-job-tracker-demo.vercel.app.
 
 ## Hard rules
 
@@ -13,6 +13,10 @@ A personal web app that automatically searches for remote jobs (as far as each s
 - **In-app notifications only.** Follow-ups are a simple to-do list.
 - **No secrets in the repository.** Credentials live in git-ignored env files.
 - **Zero-cost tooling.** Only free tools and services are used.
+
+## Live demo
+
+The demo runs at https://ai-job-tracker-demo.vercel.app on invented sample data. Nothing is saved or sent anywhere: there is no backend, no Gmail and no AI calls, and changes reset when the page reloads.
 
 ## Architecture
 

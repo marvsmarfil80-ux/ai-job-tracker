@@ -62,11 +62,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function summary(): DashboardSummary {
-  const apps = demoState.applications
+  const apps = demoState.applications.filter((app) => app.archived_at == null)
+  const appIds = new Set(apps.map((app) => app.id))
   return {
     total_applications: apps.length,
     interviews: apps.filter((app) => app.status === 'interview').length,
-    pending_follow_ups: demoState.followUps.filter((item) => item.status === 'pending').length,
+    pending_follow_ups: demoState.followUps.filter(
+      (item) => item.status === 'pending' && appIds.has(item.application_id),
+    ).length,
     jobs_discovered: demoState.jobs.filter((job) => job.dismissed_at === null).length,
     recommended_jobs: demoState.jobs.filter(
       (job) =>

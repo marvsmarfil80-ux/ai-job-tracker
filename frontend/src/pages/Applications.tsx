@@ -9,13 +9,14 @@ import type { ApplicationFilters } from '../components/ApplicationsFilterBar'
 import ApplicationList, { ApplicationListSkeleton } from '../components/ApplicationList'
 import ApplicationDetailPanel, { ApplicationDetailSkeleton } from '../components/ApplicationDetailPanel'
 import type { DetailBusy } from '../components/ApplicationDetailPanel'
+import ApplicationsViewToggle from '../components/ApplicationsViewToggle'
 import type {
   ApplicationChanges,
   ApplicationDetail,
   ApplicationList as ApplicationListResponse,
   ApplicationOut,
 } from '../lib/applications'
-import { APPLICATION_PAGE_SIZE } from '../lib/applications'
+import { APPLICATION_PAGE_SIZE, setApplicationsArchived } from '../lib/applications'
 import { useMediaQuery } from '../lib/useMediaQuery'
 
 const initialFilters: ApplicationFilters = { search: '', status: '' }
@@ -45,6 +46,7 @@ type LoadedDetail = {
 type Notice = {
   message: string
   tone: 'ok' | 'warn'
+  action?: { label: string; run: () => void }
 }
 
 function errorText(error: unknown, fallback: string): string {
@@ -63,6 +65,7 @@ function toSummary(detail: ApplicationDetail): ApplicationOut {
     status: detail.status,
     applied_at: detail.applied_at,
     notes: detail.notes,
+    archived_at: detail.archived_at,
     job: detail.job,
   }
 }
@@ -76,6 +79,8 @@ export default function Applications() {
   const [filters, setFilters] = useState<ApplicationFilters>(initialFilters)
   const [showFilters, setShowFilters] = useState(false)
   const [search, setSearch] = useState('')
+  const [view, setView] = useState<'active' | 'archived'>('active')
+  const [archivedCount, setArchivedCount] = useState(0)
   const [offset, setOffset] = useState(0)
   const [reloadKey, setReloadKey] = useState(0)
   const [loaded, setLoaded] = useState<Loaded | null>(null)
@@ -95,7 +100,7 @@ export default function Applications() {
   const isWide = useMediaQuery('(min-width: 1024px)')
 
   const status = filters.status
-  const viewKey = JSON.stringify([status, search])
+  const viewKey = JSON.stringify([status, search, view])
   const requestKey = `${viewKey}|${offset}|${reloadKey}`
   const detailKey = `${selectedId ?? 'none'}|${detailReloadKey}`
 
@@ -118,6 +123,7 @@ export default function Applications() {
           offset,
           status,
           q: search,
+          archived: view === 'archived' ? true : undefined,
         })
         if (cancelled) return
         if (list.items.length === 0 && offset > 0 && list.total > 0) {
@@ -137,7 +143,26 @@ export default function Applications() {
     return () => {
       cancelled = true
     }
-  }, [status, search, offset, requestKey, viewKey])
+  }, [status, search, view, offset, requestKey, viewKey])
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadArchivedCount() {
+      try {
+        const list = await api.get<ApplicationListResponse>('/applications', { archived: true, limit: 1 })
+        if (!cancelled) setArchivedCount(list.total)
+      } catch {
+        if (!cancelled) setArchivedCount(0)
+      }
+    }
+
+    loadArchivedCount()
+
+    return () => {
+      cancelled = true
+    }
+  }, [reloadKey])
 
   useEffect(() => {
     if (selectedId === null) return
@@ -227,6 +252,17 @@ export default function Applications() {
     setNotice(null)
   }
 
+  function handleViewChange(next: 'active' | 'archived') {
+    if (next === view) return
+    setView(next)
+    setOffset(0)
+    setNotice(null)
+    setActionError(null)
+    setSelectedId(null)
+    setNarrowOpen(false)
+    narrowReturnRef.current = null
+  }
+
   function handleSelect(id: number) {
     setSelectedId(id)
     setActionError(null)
@@ -289,6 +325,78 @@ export default function Applications() {
         return false
       }
       setActionError(errorText(error, 'Could not save the changes.'))
+      return false
+    } finally {
+      busyRef.current = false
+      setBusy(null)
+    }
+  }
+
+  async function handleArchive(): Promise<boolean> {
+    if (selectedId === null || busyRef.current) return false
+    const id = selectedId
+    busyRef.current = true
+    setBusy('archive')
+    setActionError(null)
+    setNotice(null)
+    try {
+      const result = await setApplicationsArchived([id], true)
+      if (!result.updated.includes(id)) {
+        if (result.not_found.includes(id)) {
+          handleGone()
+          return false
+        }
+      }
+      setSelectedId(null)
+      setNarrowOpen(false)
+      narrowReturnRef.current = null
+      setNotice({
+        message: 'Application archived.',
+        tone: 'ok',
+        action: { label: 'Undo', run: () => void handleRestore(id) },
+      })
+      setReloadKey((value) => value + 1)
+      return true
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
+        handleGone()
+        return false
+      }
+      setActionError(errorText(error, 'Could not archive this application.'))
+      return false
+    } finally {
+      busyRef.current = false
+      setBusy(null)
+    }
+  }
+
+  async function handleRestore(targetId?: number): Promise<boolean> {
+    const id = targetId ?? selectedId
+    if (id === null || busyRef.current) return false
+    busyRef.current = true
+    setBusy('restore')
+    setActionError(null)
+    setNotice(null)
+    try {
+      const result = await setApplicationsArchived([id], false)
+      if (!result.updated.includes(id)) {
+        if (result.not_found.includes(id)) {
+          handleGone()
+          return false
+        }
+      }
+      setSelectedId(null)
+      setNarrowOpen(false)
+      narrowReturnRef.current = null
+      setNotice({ message: 'Application restored.', tone: 'ok' })
+      setReloadKey((value) => value + 1)
+      return true
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
+        handleGone()
+        return false
+      }
+      setActionError(errorText(error, 'Could not restore this application.'))
       return false
     } finally {
       busyRef.current = false
@@ -380,6 +488,7 @@ export default function Applications() {
         disabled={busyActive || listStatus !== 'ready'}
         refreshing={listStatus === 'refreshing'}
         filtersActive={filtersActive}
+        view={view}
         onSelect={handleSelect}
         onPrevious={handlePrevious}
         onNext={handleNext}
@@ -399,6 +508,8 @@ export default function Applications() {
           onSave={handleSave}
           onDelete={handleDelete}
           onUndo={handleUndo}
+          onArchive={handleArchive}
+          onRestore={handleRestore}
         />
       )
     }
@@ -425,6 +536,8 @@ export default function Applications() {
         onSave={handleSave}
         onDelete={handleDelete}
         onUndo={handleUndo}
+        onArchive={handleArchive}
+        onRestore={handleRestore}
       />
     )
   }
@@ -454,6 +567,10 @@ export default function Applications() {
         }
       />
 
+      <div className="mb-6 flex flex-wrap items-center gap-2">
+        <ApplicationsViewToggle view={view} archivedCount={archivedCount} onChange={handleViewChange} />
+      </div>
+
       {showFilters && (
         <div id="application-filters" className="mb-6">
           <ApplicationsFilterBar filters={filters} onChange={handleFiltersChange} onClear={handleClear} />
@@ -465,14 +582,24 @@ export default function Applications() {
       </p>
 
       {notice !== null && (
-        <p
+        <div
           role="status"
-          className={`mb-4 rounded-lg px-4 py-3 text-sm ${
+          className={`mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg px-4 py-3 text-sm ${
             notice.tone === 'ok' ? 'bg-ok-soft text-ok-ink' : 'bg-warn-soft text-warn-ink'
           }`}
         >
-          {notice.message}
-        </p>
+          <span>{notice.message}</span>
+          {notice.action !== undefined && (
+            <button
+              type="button"
+              onClick={notice.action.run}
+              disabled={busyActive}
+              className="btn-secondary shrink-0"
+            >
+              {notice.action.label}
+            </button>
+          )}
+        </div>
       )}
 
       {isWide ? (
