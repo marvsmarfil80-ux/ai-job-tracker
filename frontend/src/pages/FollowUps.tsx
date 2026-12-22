@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { CircleAlert, CircleCheck, Clock, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { ApiError } from '../types'
 import PageHeader from '../components/PageHeader'
 import ErrorState from '../components/ErrorState'
 import FollowUpForm from '../components/FollowUpForm'
 import FollowUpList, { FollowUpListSkeleton } from '../components/FollowUpList'
+import FollowUpsSummary from '../components/FollowUpsSummary'
 import type { ChoiceOption } from '../components/ChoiceMenu'
 import {
   FOLLOW_UP_PAGE_SIZE,
@@ -329,35 +330,7 @@ export default function FollowUps() {
           </button>
         }
       />
-      <dl
-        aria-label="Follow-up summary"
-        className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4"
-      >
-        {[
-          { label: 'Open', value: counts?.open ?? null, hint: 'Pending follow-ups', icon: Clock, tone: 'bg-accent-soft text-accent-soft-ink' },
-          { label: 'Overdue', value: counts?.overdue ?? null, hint: 'Due date has passed', icon: CircleAlert, tone: 'bg-warn-soft text-warn-ink' },
-          { label: 'Completed', value: counts?.completed ?? null, hint: 'Marked done', icon: CircleCheck, tone: 'bg-ok-soft text-ok-ink' },
-        ].map((item) => {
-          return (
-            <div key={item.label} className="min-w-0 rounded-card bg-surface px-4 py-3 shadow-card">
-              <dt className="flex items-center gap-2 text-[13px] text-ink-muted">
-                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${item.tone}`}>
-                  <item.icon size={16} aria-hidden="true" />
-                </span>
-                <span className="min-w-0 wrap-break-word">{item.label}</span>
-              </dt>
-              <dd
-                className={`mt-1 font-display text-2xl tabular-nums ${
-                  item.value === 0 ? 'text-ink-subtle' : 'text-ink'
-                }`}
-              >
-                {item.value ?? '-'}
-              </dd>
-              <p className="mt-0.5 text-[13px] text-ink-subtle">{item.hint}</p>
-            </div>
-          )
-        })}
-      </dl>
+      <FollowUpsSummary counts={counts} />
       <p role="status" className="sr-only">
         {loadingText}
       </p>
