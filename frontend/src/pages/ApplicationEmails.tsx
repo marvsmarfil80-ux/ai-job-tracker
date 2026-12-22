@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft,
-  CircleAlert,
   ListFilter,
-  Mail,
   MailCheck,
+  MailQuestion,
+  MailWarning,
   RefreshCw,
   RotateCcw,
   Trash2,
@@ -17,6 +17,7 @@ import EmailList, { EmailListSkeleton } from '../components/EmailList'
 import EmailDetailPanel, { EmailDetailSkeleton } from '../components/EmailDetailPanel'
 import AllowedSendersCard from '../components/AllowedSendersCard'
 import SettingsBlock from '../components/SettingsBlock'
+import SummaryStrip from '../components/SummaryStrip'
 import { EmailActionConfirm, PreviewResultCard, ProcessResultCard } from '../components/EmailActionsPanel'
 import type { ChoiceOption } from '../components/ChoiceMenu'
 import { ApiError } from '../types'
@@ -749,37 +750,46 @@ export default function ApplicationEmails() {
             Retry
           </button>
         </div>
-      ) : (
+      ) : counts === null ? (
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-          {counts === null
-            ? [0, 1, 2].map((index) => (
-                <div key={index} className="rounded-card bg-surface px-4 py-3 shadow-card">
-                  <SkeletonBlock className="h-4 w-24" />
-                  <SkeletonBlock className="mt-1.5 h-6 w-10" />
-                </div>
-              ))
-            : [
-                { label: 'Unprocessed', value: counts.unprocessed, icon: Mail, tone: 'bg-warn-soft text-warn-ink' },
-                { label: 'Errors', value: counts.errors, icon: CircleAlert, tone: 'bg-err-soft text-err-ink' },
-                { label: 'Unlinked application emails', value: counts.unlinked, icon: Unlink, tone: 'bg-accent-soft text-accent-soft-ink' },
-              ].map(({ label, value, icon: Icon, tone }) => (
-                <div key={label} className="min-w-0 rounded-card bg-surface px-4 py-3 shadow-card">
-                  <dt className="flex items-center gap-2 text-[13px] text-ink-muted">
-                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${tone}`}>
-                      <Icon size={16} aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0 wrap-break-word">{label}</span>
-                  </dt>
-                  <dd
-                    className={`mt-1 font-display text-2xl tabular-nums ${
-                      value === 0 ? 'text-ink-subtle' : 'text-ink'
-                    }`}
-                  >
-                    {value}
-                  </dd>
-                </div>
-              ))}
+          {[0, 1, 2].map((index) => (
+            <div key={index} className="rounded-card bg-surface px-4 py-3 shadow-card">
+              <SkeletonBlock className="h-4 w-24" />
+              <SkeletonBlock className="mt-1.5 h-6 w-10" />
+            </div>
+          ))}
         </dl>
+      ) : (
+        <SummaryStrip
+          ariaLabel="Email summary"
+          items={[
+            {
+              key: 'unprocessed',
+              label: 'Unprocessed',
+              value: counts.unprocessed,
+              caption: 'Waiting to be processed',
+              icon: MailQuestion,
+              tone: 'warn',
+            },
+            {
+              key: 'errors',
+              label: 'Errors',
+              value: counts.errors,
+              caption: 'Could not be classified',
+              icon: MailWarning,
+              tone: 'err',
+              attention: counts.errors > 0,
+            },
+            {
+              key: 'unlinked',
+              label: 'Unlinked application emails',
+              value: counts.unlinked,
+              caption: 'No application linked',
+              icon: Unlink,
+              tone: 'info',
+            },
+          ]}
+        />
       )}
 
       {isWide ? (
