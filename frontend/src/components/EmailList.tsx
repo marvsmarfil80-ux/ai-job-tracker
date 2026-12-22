@@ -8,6 +8,7 @@ import {
   emailStatusText,
   emailStatusTone,
   parseSender,
+  senderInitial,
 } from '../lib/emails'
 import { shortDateTime } from '../lib/emailDate'
 import type { Tone } from '../lib/hunt'
@@ -16,7 +17,6 @@ import EmailRowMenu from './EmailRowMenu'
 import EmailsFilterBar from './EmailsFilterBar'
 import EmptyState from './EmptyState'
 import SkeletonBlock from './SkeletonBlock'
-import StatusBadge from './StatusBadge'
 
 type EmailListProps = {
   items: EmailOut[]
@@ -69,7 +69,15 @@ const chipClasses: Record<Tone, string> = {
   idle: 'bg-idle-soft text-idle-ink',
 }
 
-const chipBase = 'inline-flex items-center rounded-md px-2 py-0.5 text-[13px] font-medium'
+const chipDots: Record<Tone, string> = {
+  ok: 'bg-ok-ink',
+  warn: 'bg-warn-ink',
+  err: 'bg-err-ink',
+  info: 'bg-info-ink',
+  idle: 'bg-idle-ink',
+}
+
+const pillBase = 'inline-flex max-w-full items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium'
 
 const skeletonRows = [0, 1, 2, 3, 4]
 
@@ -277,8 +285,18 @@ export default function EmailList({
             const selected = item.id === selectedId
             const checked = checkedIds.includes(item.id)
             const sender = parseSender(item.sender)
-            const classText = emailClassText(item)
-            const needsAttention = item.status !== 'processed'
+            const classText = item.class === null ? null : emailClassText(item)
+            const pills: { label: string; tone: Tone }[] = []
+            if (classText !== null) {
+              pills.push({ label: classText, tone: emailClassTone(item.class) })
+            }
+            if (item.status === 'unprocessed' || item.status === 'error') {
+              pills.push({ label: emailStatusText(item.status), tone: emailStatusTone(item.status) })
+            }
+            if (item.kind === 'job_alert') {
+              pills.push({ label: emailKindLabel(item.kind), tone: 'idle' })
+            }
+            const hasMeta = pills.length > 0 || item.application !== null
             const menuOpen = !selectionMode && !narrow && openMenu?.id === item.id
             return (
               <li
@@ -321,33 +339,53 @@ export default function EmailList({
                   aria-expanded={selectionMode || narrow ? undefined : menuOpen}
                   className="min-w-0 flex-1 px-5 py-4 text-left transition-colors duration-150 hover:bg-sunken disabled:cursor-not-allowed"
                 >
-                  <span className="flex items-start justify-between gap-4">
+                  <span className="flex items-start gap-3">
                     <span
-                      className={`line-clamp-2 min-w-0 text-[15px] leading-snug text-ink wrap-break-word ${
-                        needsAttention ? 'font-semibold' : 'font-medium'
-                      }`}
+                      aria-hidden="true"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sunken text-sm font-semibold text-ink-muted"
                     >
-                      {item.subject ?? 'No subject'}
+                      {senderInitial(sender.name)}
                     </span>
-                    <span className="shrink-0 pt-0.5 text-[13px] tabular-nums text-ink-subtle">
-                      {shortDateTime(item.received_at)}
-                    </span>
-                  </span>
-                  <span className="mt-1 block truncate text-[13px] text-ink-muted">{sender.name}</span>
-                  <span className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                    <span className={`${chipBase} ${chipClasses.idle}`}>{emailKindLabel(item.kind)}</span>
-                    {needsAttention && (
-                      <StatusBadge tone={emailStatusTone(item.status)}>{emailStatusText(item.status)}</StatusBadge>
-                    )}
-                    {classText !== null && (
-                      <span className={`${chipBase} ${chipClasses[emailClassTone(item.class)]}`}>{classText}</span>
-                    )}
-                    {item.application !== null && (
-                      <span className="inline-flex items-center gap-1 text-[13px] text-ink-muted">
-                        <Link2 size={13} aria-hidden="true" />
-                        Linked
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-baseline justify-between gap-4">
+                        <span className="min-w-0 truncate text-[15px] font-semibold text-ink">
+                          {sender.name}
+                        </span>
+                        <span className="shrink-0 pt-0.5 text-[13px] tabular-nums text-ink-subtle">
+                          {shortDateTime(item.received_at)}
+                        </span>
                       </span>
-                    )}
+                      <span className="mt-0.5 block truncate text-[15px] font-medium text-ink">
+                        {item.subject ?? 'No subject'}
+                      </span>
+                      {item.snippet !== null && item.snippet !== '' && (
+                        <span className="mt-0.5 block truncate text-[13px] text-ink-muted">
+                          {item.snippet}
+                        </span>
+                      )}
+                      {hasMeta && (
+                        <span className="mt-2 flex flex-wrap items-center gap-1.5">
+                          {pills.map((pill) => (
+                            <span
+                              key={`${pill.label}-${pill.tone}`}
+                              className={`${pillBase} ${chipClasses[pill.tone]}`}
+                            >
+                              <span
+                                aria-hidden="true"
+                                className={`h-1.5 w-1.5 shrink-0 rounded-full ${chipDots[pill.tone]}`}
+                              />
+                              <span className="truncate">{pill.label}</span>
+                            </span>
+                          ))}
+                          {item.application !== null && (
+                            <span className="inline-flex items-center gap-1 text-[13px] text-ink-muted">
+                              <Link2 size={14} aria-hidden="true" />
+                              Linked
+                            </span>
+                          )}
+                        </span>
+                      )}
+                    </span>
                   </span>
                 </button>
                 {menuOpen && openMenu !== null && (
