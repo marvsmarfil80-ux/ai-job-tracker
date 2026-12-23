@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { Menu, X } from 'lucide-react'
+import { Info, Menu, X } from 'lucide-react'
 import Sidebar from './Sidebar'
 import TopNav, { AccountLinks } from './TopNav'
 import { navItems } from '../lib/nav'
 import HeaderSearch from './HeaderSearch'
 import { useUnreadCount } from '../lib/useUnreadCount'
 import ThemeToggle from './ThemeToggle'
+import HoverTip from './HoverTip'
+import WelcomeDialog from './WelcomeDialog'
+import { hasSeenWelcome, markWelcomeSeen } from '../lib/welcome'
+
+const isDemo = import.meta.env.VITE_DEMO === 'true'
 
 export default function Shell() {
   const { pathname } = useLocation()
@@ -19,6 +24,12 @@ export default function Shell() {
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const drawerRef = useRef<HTMLDivElement>(null)
+  const [welcomeOpen, setWelcomeOpen] = useState(() => !hasSeenWelcome())
+
+  function closeWelcome() {
+    markWelcomeSeen()
+    setWelcomeOpen(false)
+  }
 
   function closeMenu() {
     setOpenAt(null)
@@ -111,20 +122,43 @@ export default function Shell() {
           <HeaderSearch />
           <div className="flex items-center gap-0.5 rounded-full bg-surface p-1 shadow-card">
             <ThemeToggle />
+            {!isDemo && (
+              <button
+                type="button"
+                aria-label="About this app"
+                onClick={() => setWelcomeOpen(true)}
+                className="group relative inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition-[background-color,transform] duration-150 hover:bg-btn-fill motion-safe:hover:scale-110 motion-safe:active:scale-95"
+              >
+                <Info size={18} aria-hidden="true" />
+                <HoverTip label="About this app" />
+              </button>
+            )}
             <AccountLinks />
           </div>
         </div>
       </header>
-      {import.meta.env.VITE_DEMO === 'true' && (
-        <p className="shrink-0 bg-chrome px-4 py-1.5 text-center text-sm text-ink-muted sm:px-6">
-          Demo with sample data. Nothing is saved or sent anywhere.
-        </p>
+      {isDemo && (
+        <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-2 gap-y-1 bg-chrome px-4 py-1.5 text-sm text-ink-muted sm:px-6">
+          <span className="inline-flex items-center gap-1 rounded-full bg-active px-2.5 py-0.5 text-xs font-semibold text-active-ink">
+            <Info size={12} aria-hidden="true" />
+            Demo
+          </span>
+          <p>All data here is made up. Changes reset when you reload.</p>
+          <button
+            type="button"
+            onClick={() => setWelcomeOpen(true)}
+            className="inline-flex min-h-10 items-center font-semibold text-ink underline underline-offset-4 sm:min-h-6"
+          >
+            What is this?
+          </button>
+        </div>
       )}
       <main className="min-h-0 min-w-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-[1400px] px-4 pb-12 pt-6 sm:px-6 lg:flex lg:min-h-full lg:flex-col lg:px-8 lg:pt-8">
           <Outlet />
         </div>
       </main>
+      {welcomeOpen && <WelcomeDialog demo={isDemo} onClose={closeWelcome} />}
     </div>
   )
 }
