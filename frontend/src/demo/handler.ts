@@ -8,6 +8,7 @@ import type {
   JobOut,
   ProfileOut,
   ScoreRunResult,
+  SourceInfo,
   SourceList,
 } from '../types'
 import type { SettingEntry, SettingsOut } from '../lib/settings'
@@ -182,21 +183,30 @@ function listHunts(query: Record<string, string>): HuntList {
 async function createHunt(): Promise<HuntRun> {
   await delay(1250)
   const now = nowIso()
-  const revealed = demoState.hiddenNextHunt.splice(0, demoState.hiddenNextHunt.length)
-  demoState.jobs.push(...revealed)
-  const names = ['weworkremotely', 'remoteok', 'remotive']
-  const steps: HuntStep[] = names.map((name) => {
-    const fresh = revealed.filter((job) => job.source === name).length
-    return {
-      source: name,
-      status: 'done',
-      found: fresh + 3,
-      new: fresh,
-      message: null,
-    }
+  const enabledNames = new Set(
+    demoState.sources.filter((source) => source.enabled).map((source) => source.name),
+  )
+  const revealed: JobOut[] = []
+  demoState.hiddenNextHunt = demoState.hiddenNextHunt.filter((job) => {
+    if (!enabledNames.has(job.source)) return true
+    revealed.push(job)
+    return false
   })
+  demoState.jobs.push(...revealed)
+  const steps: HuntStep[] = demoState.sources
+    .filter((source) => source.enabled)
+    .map((source) => {
+      const fresh = revealed.filter((job) => job.source === source.name).length
+      return {
+        source: source.name,
+        status: 'done',
+        found: fresh + 3,
+        new: fresh,
+        message: null,
+      }
+    })
   for (const source of demoState.sources) {
-    source.runs_today += 1
+    if (source.enabled) source.runs_today += 1
   }
   const hunt: HuntRun = {
     id: nextId(demoState.hunts),
@@ -216,6 +226,17 @@ function listSources(): SourceList {
     items: demoState.sources,
     total: demoState.sources.length,
   }
+}
+
+function patchSource(idText: string, body: unknown): SourceInfo {
+  const id = Number(idText)
+  const source = demoState.sources.find((item) => item.id === id)
+  if (source === undefined) throw new ApiError(404, 'Source not found')
+  if (!isRecord(body) || typeof body.enabled !== 'boolean') {
+    throw new ApiError(422, 'Some fields are invalid.')
+  }
+  source.enabled = body.enabled
+  return source
 }
 
 const scoreReasons = [
@@ -345,6 +366,7 @@ export const coreRoutes: DemoRoute[] = [
   route('GET', '/hunts', ({ query }) => listHunts(query)),
   route('POST', '/hunts', () => createHunt()),
   route('GET', '/sources', () => listSources()),
+  route('PATCH', '/sources/:id', ({ params, body }) => patchSource(params.id, body)),
   route('POST', '/score/run', ({ query }) => runScore(query)),
   route('GET', '/profile', () => demoState.profile),
   route('PUT', '/profile', ({ body }) => updateProfile(body)),

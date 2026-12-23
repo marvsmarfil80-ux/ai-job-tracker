@@ -22,6 +22,8 @@ import type {
 export default function JobHunter() {
   const [huntList, setHuntList] = useState<HuntList | null>(null)
   const [sources, setSources] = useState<SourceInfo[]>([])
+  const [savingSourceIds, setSavingSourceIds] = useState<number[]>([])
+  const [sourceError, setSourceError] = useState<string | null>(null)
   const [offset, setOffset] = useState(0)
   const [reloadKey, setReloadKey] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -129,6 +131,24 @@ export default function JobHunter() {
     }
   }
 
+  async function handleToggleSource(source: SourceInfo, enabled: boolean) {
+    if (savingSourceIds.includes(source.id)) return
+    setSourceError(null)
+    setSavingSourceIds((ids) => [...ids, source.id])
+    try {
+      const updated = await api.patch<SourceInfo>(`/sources/${source.id}`, { enabled })
+      setSources((items) => items.map((item) => (item.id === updated.id ? updated : item)))
+    } catch (error) {
+      setSourceError(
+        error instanceof ApiError && typeof error.detail === 'string' && error.detail !== ''
+          ? error.detail
+          : 'Could not update the source.',
+      )
+    } finally {
+      setSavingSourceIds((ids) => ids.filter((id) => id !== source.id))
+    }
+  }
+
   async function handleScore(limit: number) {
     setScoreRunning(true)
     setScoreError(null)
@@ -194,7 +214,13 @@ export default function JobHunter() {
         actions={
           <div className="flex flex-wrap items-center gap-3">
             <ScoreNewJobsCard running={scoreRunning} onScore={handleScore} />
-            <RunHuntCard busy={newestBusy} running={runRunning} onRun={handleRun} />
+            <RunHuntCard
+              busy={newestBusy}
+              running={runRunning}
+              noneEnabled={!sources.some((source) => source.enabled)}
+              savingSources={savingSourceIds.length > 0}
+              onRun={handleRun}
+            />
           </div>
         }
       />
@@ -231,7 +257,12 @@ export default function JobHunter() {
       </div>
 
       <div className="mt-6">
-        <SourcesList sources={sources} />
+        <SourcesList
+          sources={sources}
+          savingIds={savingSourceIds}
+          error={sourceError}
+          onToggle={handleToggleSource}
+        />
       </div>
     </div>
   )
