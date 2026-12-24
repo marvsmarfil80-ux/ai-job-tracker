@@ -76,6 +76,8 @@ def truncate_at_word(value: str, limit: int) -> str:
 
 
 def priority_for_source(source: str) -> int:
+    if source.startswith("rss_"):
+        return 0
     return PRIORITY_BY_SOURCE[source]
 
 

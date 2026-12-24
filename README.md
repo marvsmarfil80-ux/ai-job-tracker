@@ -61,6 +61,7 @@ Feeds in the code:
 - `weworkremotely`: three category RSS feeds (customer support, programming, all other), fetched in one step per hunt. See "Source terms".
 - `remoteok`: the RemoteOK API.
 - `remotive`: the Remotive API. See "Source terms".
+- Added RSS sources (`rss_<name>`): public RSS feeds over https that you add yourself. `POST /sources/test` takes `{"feed_url"}` and returns `{"count", "titles"}` (up to 5 titles) without saving. `POST /sources` takes `{"name", "feed_url"}`, checks the feed again, and returns the new source with status 201; `badge` is the display name. Errors: 400 with a reason for a bad name or feed, 409 for a duplicate name. There is no delete endpoint. Not every site can be read, so check the site's terms before adding it.
 
 ## Repository layout
 
@@ -179,7 +180,7 @@ All endpoints need `X-API-Key`, except `GET /health` (returns `{"status": "ok"}`
 | --- | --- |
 | Jobs | `POST /jobs`, `POST /jobs/extract`, `GET /jobs`, `GET /jobs/{id}`, `PATCH /jobs/{id}`, `POST /jobs/{id}/open`, `POST /jobs/{id}/dismiss`, `POST /jobs/{id}/restore` |
 | Hunts | `POST /hunts`, `GET /hunts`, `GET /hunts/{id}` |
-| Sources | `GET /sources`, `PATCH /sources/{id}` |
+| Sources | `GET /sources`, `POST /sources/test`, `POST /sources`, `PATCH /sources/{id}` |
 | Scoring | `POST /score/run` |
 | Settings | `GET /settings`, `PATCH /settings` |
 | Notifications | `GET /notifications`, `PATCH /notifications/{id}` |
@@ -683,6 +684,7 @@ Read each site's full terms before any public demo. This project is not a public
 - Tests show one old httpx deprecation warning.
 - Remotive terms are not yet read.
 - The `sources` table has no rows for `linkedin_email`, `extension` and `manual`, so a "via <source>" badge for those jobs needs a mapping in the frontend or a seed in a later phase.
+- Added RSS sources: the feed URL is checked before every request, but DNS can change between the check and the fetch.
 
 ## Privacy
 

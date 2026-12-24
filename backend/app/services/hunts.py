@@ -17,6 +17,7 @@ from app.services.feeds import (
     fetch_feed,
 )
 from app.services.jobs import priority_for_source
+from app.services.rss import parse_rss, validate_feed_url
 from app.services.notifications import notify_hunt_done
 
 LOCK_KEY = 5150002
@@ -142,11 +143,17 @@ def fail_step(db: Session, run_id: int, step_id: int, source: str, reason: str) 
     return "error", 0
 
 
-def run_source(db: Session, client: httpx.Client, run_id: int, source: str) -> tuple[str, int]:
+def run_source(
+    db: Session,
+    client: httpx.Client,
+    run_id: int,
+    source: str,
+    feed_url: str | None = None,
+) -> tuple[str, int]:
     step_id = add_step(db, run_id, source, "running")
     db.execute(text("update sources set last_run_at = now() where name = :name"), {"name": source})
     db.commit()
-    urls = SOURCE_URLS[source]
+    urls = SOURCE_URLS[source] if source in PARSERS else (feed_url,)
     seen: set[str] = set()
     found = 0
     new = 0
@@ -158,8 +165,13 @@ def run_source(db: Session, client: httpx.Client, run_id: int, source: str) -> t
             if index > 0:
                 time.sleep(PAUSE_BETWEEN_URLS_SECONDS)
             try:
-                raw = fetch_feed(client, source, url)
-                parsed = PARSERS[source](raw)
+                if source in PARSERS:
+                    raw = fetch_feed(client, source, url)
+                    parsed = PARSERS[source](raw)
+                else:
+                    validate_feed_url(url)
+                    raw = fetch_feed(client, source, url)
+                    parsed = parse_rss(raw, source)
             except FeedError as exc:
                 reasons.append(str(exc))
                 parts.append(f"{feed_label(url)} failed")
@@ -199,7 +211,11 @@ def run_source(db: Session, client: httpx.Client, run_id: int, source: str) -> t
 def build_plan(rows, requested: list[str] | None):
     by_name = {row["name"]: row for row in rows}
     if requested is None:
-        return [(row["name"], row) for row in rows if row["enabled"] and row["name"] in PARSERS]
+        return [
+            (row["name"], row)
+            for row in rows
+            if row["enabled"] and (row["name"] in PARSERS or row["feed_url"])
+        ]
     return [(name, by_name.get(name)) for name in requested]
 
 
@@ -231,7 +247,7 @@ def execute_hunt(
     trigger: str = TRIGGER_MANUAL,
 ) -> int:
     rows = db.execute(
-        text("select name, enabled, max_runs_per_day from sources order by id")
+        text("select name, enabled, max_runs_per_day, feed_url from sources order by id")
     ).mappings().all()
     plan = build_plan(rows, requested)
     run_id = db.execute(
@@ -250,7 +266,7 @@ def execute_hunt(
                 db.commit()
                 statuses.append("skipped")
                 continue
-            status, new = run_source(db, client, run_id, name)
+            status, new = run_source(db, client, run_id, name, row["feed_url"])
             statuses.append(status)
             total_new += new
     except Exception:

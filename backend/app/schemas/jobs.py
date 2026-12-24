@@ -1,10 +1,13 @@
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
-Source = Literal["weworkremotely", "remoteok", "remotive", "linkedin_email", "extension", "manual"]
+Source = (
+    Literal["weworkremotely", "remoteok", "remotive", "linkedin_email", "extension", "manual"]
+    | Annotated[str, StringConstraints(pattern=r"^rss_[a-z0-9_]+$")]
+)
 CreatableSource = Literal["manual", "extension"]
 WorkMode = Literal["remote", "hybrid", "on_site"]
 PipelineStatus = Literal["new", "filtered_out", "scored", "error"]

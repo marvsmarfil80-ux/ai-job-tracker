@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Annotated
 
 from pydantic import (
     BaseModel,
@@ -6,6 +7,7 @@ from pydantic import (
     Field,
     StrictBool,
     StrictInt,
+    StringConstraints,
     field_validator,
     model_validator,
 )
@@ -62,3 +64,24 @@ class SourceUpdate(BaseModel):
             if getattr(self, name) is None:
                 raise ValueError(f"{name} cannot be null")
         return self
+
+class SourceTest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    feed_url: str = Field(min_length=1, max_length=2000)
+
+
+class SourceCreate(SourceTest):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
+
+    @field_validator("name")
+    @classmethod
+    def check_name(cls, value):
+        if not value.isprintable():
+            raise ValueError("Name contains unsupported characters")
+        return value
+
+
+class SourcePreview(BaseModel):
+    count: int
+    titles: list[str]

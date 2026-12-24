@@ -31,6 +31,7 @@ class Source(Base):
 
     max_runs_per_day: Mapped[int | None] = mapped_column(Integer)
     last_run_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    feed_url: Mapped[str | None] = mapped_column(Text)
 
 
 class SearchRun(Base):

@@ -26,7 +26,8 @@ class Job(Base):
     __table_args__ = (
         CheckConstraint(
             "source IN ('weworkremotely', 'remoteok', 'remotive', "
-            "'linkedin_email', 'extension', 'manual')",
+            "'linkedin_email', 'extension', 'manual') "
+            "OR source ~ '^rss_[a-z0-9_]+$'",
             name="source_valid",
         ),
         CheckConstraint(
