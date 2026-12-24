@@ -70,6 +70,8 @@
   --t-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 28px rgb(15 23 42 / 0.06);
   --control-shadow: 0 1px 2px rgb(15 23 42 / 0.10), 0 0 0 1px rgb(15 23 42 / 0.08);
   --t-lift-shadow: 0 6px 16px rgb(15 23 42 / 0.14);
+  --t-scroll-thumb: #7c7c86;
+  --t-scroll-thumb-hover: #5f5f69;
 }
 
 .dark {
@@ -122,6 +124,8 @@
   --t-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
   --control-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 0 0 1px rgb(255 255 255 / 0.10);
   --t-lift-shadow: 0 6px 16px rgb(0 0 0 / 0.5);
+  --t-scroll-thumb: #8b8b95;
+  --t-scroll-thumb-hover: #a1a1aa;
 }
 
 @theme inline {
@@ -345,4 +349,58 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--t-scroll-thumb) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--t-scroll-thumb);
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--t-scroll-thumb-hover);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+main {
+  scrollbar-gutter: stable;
+  overflow-x: hidden;
+}
+
+:where([class*="overflow-y-auto"], [class*="overflow-auto"], dialog) {
+  scrollbar-gutter: stable;
+}
+
+:where(
+  [class*="overflow-y-auto"],
+  [class*="overflow-auto"],
+  [class*="overflow-x-auto"],
+  dialog,
+  [role="menu"],
+  [role="dialog"]
+) {
+  overscroll-behavior: contain;
+}
+
+body:has([aria-modal="true"]:not(#mobile-menu *)) main,
+body:has(dialog[open]) main {
+  overflow: hidden;
 }

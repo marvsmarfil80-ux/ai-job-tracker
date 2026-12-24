@@ -10,6 +10,7 @@ import PageHeader from '../components/PageHeader'
 import SkeletonBlock from '../components/SkeletonBlock'
 import ErrorState from '../components/ErrorState'
 import { api } from '../lib/api'
+import { setSourceLabels } from '../lib/sources'
 import { ApiError } from '../types'
 import type {
   HuntList,
@@ -51,6 +52,7 @@ export default function JobHunter() {
         ])
         if (cancelled) return
         setHuntList(huntsData)
+        setSourceLabels(sourcesData.items)
         setSources(sourcesData.items)
         const newest = newestData.items[0]
         setNewestBusy(
@@ -146,6 +148,21 @@ export default function JobHunter() {
       )
     } finally {
       setSavingSourceIds((ids) => ids.filter((id) => id !== source.id))
+    }
+  }
+
+  async function handleSourceAdded() {
+    try {
+      const data = await api.get<SourceList>('/sources')
+      setSourceLabels(data.items)
+      setSources(data.items)
+      setSourceError(null)
+    } catch (error) {
+      setSourceError(
+        error instanceof ApiError && typeof error.detail === 'string' && error.detail !== ''
+          ? error.detail
+          : 'Could not reload the sources.',
+      )
     }
   }
 
@@ -262,6 +279,7 @@ export default function JobHunter() {
           savingIds={savingSourceIds}
           error={sourceError}
           onToggle={handleToggleSource}
+          onAdded={() => void handleSourceAdded()}
         />
       </div>
     </div>

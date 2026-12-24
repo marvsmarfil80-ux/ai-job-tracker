@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import type { JobOut } from '../types'
 import type { Tone } from '../lib/hunt'
 import { statusText } from '../lib/hunt'
-import { sourceLabel } from '../lib/sources'
+import { useSourceLabel } from '../lib/sources'
 import { jobGridColumns, pipelineLabel, verdictTone, workModeLabel } from '../lib/jobs'
 import { formatDate, formatDateTime } from '../lib/time'
 import StatusBadge from './StatusBadge'
@@ -53,6 +53,7 @@ export default function JobRow({
   onRestore,
   onApply,
 }: JobRowProps) {
+  const sourceLabel = useSourceLabel()
   const [showForm, setShowForm] = useState(false)
   const detailsId = `job-details-${job.id}`
 

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import type { ApplicationOut } from '../lib/applications'
 import { applicationStatusLabel, applicationStatusTone } from '../lib/applications'
 import { rangeText } from '../lib/jobs'
-import { sourceLabel } from '../lib/sources'
+import { useSourceLabel } from '../lib/sources'
 import { formatDate } from '../lib/time'
 import StatusBadge from './StatusBadge'
 import EmptyState from './EmptyState'
@@ -70,6 +70,7 @@ export default function ApplicationList({
   onNext,
   onClearFilters,
 }: ApplicationListProps) {
+  const sourceLabel = useSourceLabel()
   const showPager = total > 0
 
   function renderEmpty() {

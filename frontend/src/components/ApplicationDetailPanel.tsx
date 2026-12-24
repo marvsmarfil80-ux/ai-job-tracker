@@ -22,7 +22,7 @@ import {
   isArchived,
   undoableEventId,
 } from '../lib/applications'
-import { sourceLabel } from '../lib/sources'
+import { useSourceLabel } from '../lib/sources'
 import { formatDateTime } from '../lib/time'
 import StatusBadge from './StatusBadge'
 import EmptyState from './EmptyState'
@@ -65,6 +65,7 @@ const confirmButton =
 const sectionLabel = 'text-sm font-medium text-ink'
 
 function DetailBody({ detail, busy, disabled, error, onSave, onDelete, onUndo, onArchive, onRestore }: DetailBodyProps) {
+  const sourceLabel = useSourceLabel()
   const [draftStatus, setDraftStatus] = useState<ApplicationStatus>(detail.status)
   const [editingNotes, setEditingNotes] = useState(false)
   const [draftNotes, setDraftNotes] = useState(detail.notes ?? '')

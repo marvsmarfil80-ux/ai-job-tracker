@@ -228,6 +228,91 @@ function listSources(): SourceList {
   }
 }
 
+function demoName(raw: unknown): string {
+  if (typeof raw !== 'string') throw new ApiError(422, 'Some fields are invalid.')
+  const name = raw.trim()
+  if (name.length < 1 || name.length > 40) {
+    throw new ApiError(422, 'Some fields are invalid.')
+  }
+  if ([...name].some((char) => char !== ' ' && /[\s\p{C}\p{Z}]/u.test(char))) {
+    throw new ApiError(422, 'Name contains unsupported characters')
+  }
+  return name
+}
+
+function demoSourceName(displayName: string): string {
+  let slug = displayName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '')
+  slug = slug.slice(0, 40).replace(/^_+|_+$/g, '')
+  if (slug === '') throw new ApiError(400, 'Name must contain letters or numbers')
+  return `rss_${slug}`
+}
+
+function demoFeedUrl(raw: unknown): string {
+  if (typeof raw !== 'string' || raw.length < 1 || raw.length > 2000) {
+    throw new ApiError(422, 'Some fields are invalid.')
+  }
+  const cleaned = raw.trim()
+  if ([...cleaned].some((char) => /[\s\p{C}]/u.test(char)) || cleaned.length > 2000) {
+    throw new ApiError(400, 'Feed URL is not valid')
+  }
+  let url: URL
+  try {
+    url = new URL(cleaned)
+  } catch {
+    throw new ApiError(400, 'Feed URL must start with https://')
+  }
+  if (url.protocol !== 'https:' || url.hostname === '') {
+    throw new ApiError(400, 'Feed URL must start with https://')
+  }
+  if (url.username !== '' || url.password !== '' || (url.port !== '' && url.port !== '443')) {
+    throw new ApiError(400, 'Feed URL must not contain a login or a custom port')
+  }
+  if (url.hostname !== 'example.com' && !url.hostname.endsWith('.example.com')) {
+    throw new ApiError(400, 'Demo mode only supports feeds on example.com')
+  }
+  return cleaned
+}
+
+function testSourceFeed(body: unknown) {
+  if (!isRecord(body)) throw new ApiError(422, 'Some fields are invalid.')
+  const feedUrl = demoFeedUrl(body.feed_url)
+  const titles = [
+    'Frontend Developer (React)',
+    'TypeScript Engineer',
+    'UI Engineer',
+    'Full Stack Developer',
+    'Web Developer',
+  ]
+  return {
+    count: feedUrl.endsWith('/') ? 7 : 6,
+    titles,
+  }
+}
+
+function createSource(body: unknown): SourceInfo {
+  if (!isRecord(body)) throw new ApiError(422, 'Some fields are invalid.')
+  const name = demoName(body.name)
+  const sourceName = demoSourceName(name)
+  const duplicate = demoState.sources.some(
+    (source) => source.name === sourceName || source.badge.toLowerCase() === name.toLowerCase(),
+  )
+  if (duplicate) throw new ApiError(409, 'A source with this name already exists')
+  demoFeedUrl(body.feed_url)
+  const source: SourceInfo = {
+    id: nextId(demoState.sources),
+    name: sourceName,
+    badge: name,
+    enabled: true,
+    keywords: [],
+    max_runs_per_day: null,
+    last_run_at: null,
+    effective_max_runs_per_day: 4,
+    runs_today: 0,
+  }
+  demoState.sources.push(source)
+  return source
+}
+
 function patchSource(idText: string, body: unknown): SourceInfo {
   const id = Number(idText)
   const source = demoState.sources.find((item) => item.id === id)
@@ -366,6 +451,8 @@ export const coreRoutes: DemoRoute[] = [
   route('GET', '/hunts', ({ query }) => listHunts(query)),
   route('POST', '/hunts', () => createHunt()),
   route('GET', '/sources', () => listSources()),
+  route('POST', '/sources/test', ({ body }) => testSourceFeed(body)),
+  route('POST', '/sources', ({ body }) => createSource(body)),
   route('PATCH', '/sources/:id', ({ params, body }) => patchSource(params.id, body)),
   route('POST', '/score/run', ({ query }) => runScore(query)),
   route('GET', '/profile', () => demoState.profile),

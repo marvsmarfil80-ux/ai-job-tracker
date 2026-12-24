@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, History } from 'lucide-react'
 import { formatDateTime } from '../lib/time'
-import { runTones, statusText, stepLabel } from '../lib/hunt'
+import { runTones, statusText } from '../lib/hunt'
+import { useSourceLabel } from '../lib/sources'
 import EmptyState from './EmptyState'
 import StatusBadge from './StatusBadge'
 import type { HuntList } from '../types'
@@ -21,6 +22,7 @@ export default function HuntHistory({
   onNext,
   loading,
 }: HuntHistoryProps) {
+  const label = useSourceLabel()
   const start = huntList.items.length === 0 ? huntList.offset : huntList.offset + 1
   const end = huntList.offset + huntList.items.length
   const nextDisabled = huntList.offset + huntList.items.length >= huntList.total
@@ -59,7 +61,9 @@ export default function HuntHistory({
                           key={`${run.id}-${step.source}-${index}`}
                           className="text-[13px] text-ink-muted"
                         >
-                          <span className="font-medium text-ink">{stepLabel(step.source)}</span>
+                          <span className="font-medium text-ink">
+                            {step.source === 'email' ? 'Email sync' : label(step.source)}
+                          </span>
                           {': '}
                           {step.status === 'skipped'
                             ? `Skipped: ${step.message}`

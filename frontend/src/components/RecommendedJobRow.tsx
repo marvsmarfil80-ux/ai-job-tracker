@@ -1,8 +1,9 @@
 import { ArrowRight } from 'lucide-react'
 import type { JobOut } from '../types'
-import { sourceLabel } from '../lib/sources'
+import { useSourceLabel } from '../lib/sources'
 
 export default function RecommendedJobRow({ job, rank }: { job: JobOut; rank: number }) {
+  const sourceLabel = useSourceLabel()
   return (
     <div className="flex items-start gap-3 py-3 sm:gap-4">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sunken font-display text-sm tabular-nums text-ink">

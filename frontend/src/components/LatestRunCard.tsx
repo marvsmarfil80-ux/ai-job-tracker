@@ -1,7 +1,8 @@
 import { Clock, Mail, Rss } from 'lucide-react'
 import StatusBadge from './StatusBadge'
 import { formatDateTime } from '../lib/time'
-import { formatDuration, runTones, statusText, stepLabel, stepTones } from '../lib/hunt'
+import { formatDuration, runTones, statusText, stepTones } from '../lib/hunt'
+import { useSourceLabel } from '../lib/sources'
 import type { HuntRun } from '../types'
 
 type LatestRunCardProps = {
@@ -9,6 +10,7 @@ type LatestRunCardProps = {
 }
 
 export default function LatestRunCard({ run }: LatestRunCardProps) {
+  const label = useSourceLabel()
   const found = run.steps.reduce(
     (sum, step) => (step.status === 'skipped' ? sum : sum + step.found),
     0,
@@ -51,7 +53,9 @@ export default function LatestRunCard({ run }: LatestRunCardProps) {
               {step.source === 'email' ? <Mail size={18} /> : <Rss size={18} />}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-ink">{stepLabel(step.source)}</p>
+              <p className="text-sm font-medium text-ink">
+                {step.source === 'email' ? 'Email sync' : label(step.source)}
+              </p>
               <p className="text-[13px] text-ink-muted">
                 {step.status === 'skipped'
                   ? `Skipped: ${step.message}`

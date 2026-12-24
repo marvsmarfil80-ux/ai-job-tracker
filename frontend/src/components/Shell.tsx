@@ -10,6 +10,9 @@ import ThemeToggle from './ThemeToggle'
 import HoverTip from './HoverTip'
 import WelcomeDialog from './WelcomeDialog'
 import { hasSeenWelcome, markWelcomeSeen } from '../lib/welcome'
+import { api } from '../lib/api'
+import { setSourceLabels } from '../lib/sources'
+import type { SourceList } from '../types'
 
 const isDemo = import.meta.env.VITE_DEMO === 'true'
 
@@ -25,6 +28,19 @@ export default function Shell() {
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const drawerRef = useRef<HTMLDivElement>(null)
   const [welcomeOpen, setWelcomeOpen] = useState(() => !hasSeenWelcome())
+
+  useEffect(() => {
+    let cancelled = false
+    api
+      .get<SourceList>('/sources')
+      .then((data) => {
+        if (!cancelled) setSourceLabels(data.items)
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   function closeWelcome() {
     markWelcomeSeen()
@@ -154,7 +170,7 @@ export default function Shell() {
         </div>
       )}
       <main className="min-h-0 min-w-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-[1400px] px-4 pb-12 pt-6 sm:px-6 lg:flex lg:min-h-full lg:flex-col lg:px-8 lg:pt-8">
+        <div className="mx-auto w-full max-w-[1400px] px-4 pb-6 pt-6 sm:px-6 sm:pb-12 lg:flex lg:min-h-full lg:flex-col lg:px-8 lg:pt-8">
           <Outlet />
         </div>
       </main>
