@@ -392,7 +392,6 @@ main {
 :where(
   [class*="overflow-y-auto"],
   [class*="overflow-auto"],
-  [class*="overflow-x-auto"],
   dialog,
   [role="menu"],
   [role="dialog"]

@@ -138,7 +138,6 @@ export default function Shell() {
           <HeaderSearch />
           <div className="flex items-center gap-0.5 rounded-full bg-surface p-1 shadow-card">
             <ThemeToggle />
-            {!isDemo && (
               <button
                 type="button"
                 aria-label="About this app"
@@ -148,7 +147,6 @@ export default function Shell() {
                 <Info size={18} aria-hidden="true" />
                 <HoverTip label="About this app" />
               </button>
-            )}
             <AccountLinks />
           </div>
         </div>
