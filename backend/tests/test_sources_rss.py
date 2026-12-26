@@ -104,8 +104,8 @@ def test_create_rejects_duplicate_name(client, headers, feed, second_name):
     "address, body, detail",
     [
         ("127.0.0.1", FEED_BODY, "Feed URL must point to a public address"),
-        ("93.184.216.34", b"<html></html>", "This link is not an RSS feed"),
-        ("93.184.216.34", b'<rss version="2.0"><channel></channel></rss>', "No jobs found in this feed"),
+        ("93.184.216.34", b"<html></html>", "This page cannot be read yet. Nothing was saved."),
+        ("93.184.216.34", b'<rss version="2.0"><channel></channel></rss>', "No jobs found for this link and date range. Nothing was saved."),
     ],
 )
 def test_create_rejects_bad_feed(client, headers, feed, address, body, detail):

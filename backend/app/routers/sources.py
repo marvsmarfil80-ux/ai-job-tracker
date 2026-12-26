@@ -18,7 +18,8 @@ from app.schemas.sources import (
 from app.security import require_api_key
 from app.services.feeds import FeedError
 from app.services.hunts import count_runs_today, effective_limit
-from app.services.rss import read_feed, source_name
+from app.services.rss import source_name
+from app.services.sites import read_site
 
 router = APIRouter(prefix="/sources", tags=["sources"], dependencies=[Depends(require_api_key)])
 
@@ -39,9 +40,12 @@ def to_out(db: Session, source: Source) -> SourceOut:
 
 def load_feed(client: httpx.Client, url: str):
     try:
-        return read_feed(client, url)
+        parsed = read_site(client, url, "rss_preview")
     except FeedError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from None
+    if not parsed.jobs:
+        raise HTTPException(status_code=400, detail="No jobs found for this link and date range. Nothing was saved.")
+    return url.strip(), parsed
 
 
 @router.get("", response_model=SourceList)

@@ -17,7 +17,7 @@ from app.services.feeds import (
     fetch_feed,
 )
 from app.services.jobs import priority_for_source
-from app.services.rss import parse_rss, validate_feed_url
+from app.services.sites import read_site
 from app.services.notifications import notify_hunt_done
 
 LOCK_KEY = 5150002
@@ -169,9 +169,7 @@ def run_source(
                     raw = fetch_feed(client, source, url)
                     parsed = PARSERS[source](raw)
                 else:
-                    validate_feed_url(url)
-                    raw = fetch_feed(client, source, url)
-                    parsed = parse_rss(raw, source)
+                    parsed = read_site(client, url, source)
             except FeedError as exc:
                 reasons.append(str(exc))
                 parts.append(f"{feed_label(url)} failed")
